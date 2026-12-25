@@ -1,6 +1,9 @@
 // Quello che dipende da chi sei: riferimenti, fabbisogno di partenza, allergie.
 import type { Nutriente, Profilo } from './tipi.ts';
-import { NUTRIENTI } from './tipi.ts';
+import { NUTRIENTI, RIF_ACQUA } from './tipi.ts';
+
+/** Da bere: la parte che non arriva dal cibo, secondo EFSA. 2 litri per un uomo, 1,6 per una donna. */
+export const rifAcqua = (p: Profilo) => (p.sesso === 'f' ? 1600 : RIF_ACQUA);
 
 export const etaDi = (p: Profilo, oggi = new Date()) =>
   p.anno_nascita ? oggi.getFullYear() - p.anno_nascita : undefined;
@@ -23,27 +26,25 @@ export const ATTIVITA = [
   { k: 1.7, nome: 'Tanto', dice: 'in piedi, o ti alleni spesso' },
   { k: 1.9, nome: 'Tantissimo', dice: 'lavoro fisico o sport ogni giorno' },
 ] as const;
-/** Mifflin-St Jeor per l'attività. È una stima: per una persona sola sbaglia facilmente del 10%, e poi la correggono i dati. */
-export function consumoFormula(p: Profilo, kg?: number, oggi = new Date()): number | null {
-  const eta = etaDi(p, oggi);
-  if (!kg || !p.altezza_cm || !eta || !p.sesso || eta < 18) return null;
-  return (10 * kg + 6.25 * p.altezza_cm - 5 * eta + (p.sesso === 'm' ? 5 : -161)) * (p.attivita ?? 1.55);
+/** La percentuale di grasso, solo se torna col peso e l'altezza: nessun corpo ha più di 28 kg di massa magra per metro quadro, o meno di 11. */
+export function grassoBuono(p: Profilo, kg?: number): number | undefined {
+  const g = p.grasso_pct;
+  if (g == null || !kg || !p.altezza_cm || g < (p.sesso === 'm' ? 3 : 8) || g > 65) return;
+  const magra = (kg * (1 - g / 100)) / (p.altezza_cm / 100) ** 2;
+  return magra >= 11 && magra <= 28 ? g : undefined;
 }
-/** Le proteine: 0,9 g per chilo bastano a un adulto (LARN); di più ha senso se il peso deve cambiare. */
-export function partenza(
-  p: Profilo,
-  kg?: number,
-  oggi = new Date(),
-): { energia_kcal: number; proteine_g: number } | null {
-  const c = consumoFormula(p, kg, oggi);
-  if (!c) return null;
-  const riposo = c / (p.attivita ?? 1.55);
-  const ritmo = p.ritmo_kg ?? 0;
-  // Chi vuole scendere non parte mai sotto quello che il corpo consuma da fermo.
-  return {
-    energia_kcal: Math.round(Math.max(riposo, c + (ritmo * 7700) / 7) / 50) * 50,
-    proteine_g: Math.round((kg! * (ritmo ? 1.6 : 1.1)) / 5) * 5,
-  };
+/** Quanto si spende da fermi. Con la percentuale di grasso si parte dalla massa magra (Katch-McArdle), altrimenti Mifflin-St Jeor. */
+export function riposoFormula(p: Profilo, kg?: number, oggi = new Date()): number | null {
+  const eta = etaDi(p, oggi);
+  if (!kg || !p.altezza_cm || !eta || !p.sesso || eta < 18 || p.gravidanza) return null;
+  const g = grassoBuono(p, kg);
+  if (g != null) return 370 + 21.6 * kg * (1 - g / 100);
+  return 10 * kg + 6.25 * p.altezza_cm - 5 * eta + (p.sesso === 'm' ? 5 : -161);
+}
+/** Il consumo di un giorno. È una stima: per una persona sola sbaglia facilmente del 10%, e poi la correggono i dati. */
+export function consumoFormula(p: Profilo, kg?: number, oggi = new Date()): number | null {
+  const r = riposoFormula(p, kg, oggi);
+  return r && r * (p.attivita ?? 1.55);
 }
 
 // ---- allergie ----

@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Check, ClipboardPaste, KeyRound } from 'lucide-react';
 import { nomeCervello } from '../../nucleo/cervelli.ts';
-import { app, useApp } from './stato.ts';
-import { copia, vibra } from './guscio.ts';
+import { app, CHAT, useApp, type ChatNota } from './stato.ts';
+import { copia, telefono, vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
 
 export const haScelto = () => !!app.pref.chat || app.pronti().length > 0;
@@ -16,12 +16,28 @@ export function SpiegaChat() {
       <ol className="tre-passi">
         <li>Copia le istruzioni qui sotto e incollale nella tua chat. Si fa una volta sola.</li>
         <li>Da lì in poi racconta i pasti a quella chat, con parole o foto.</li>
-        <li>Copia la sua risposta, apri Ciba e tocca «Incolla dalla chat».</li>
+        <li>
+          Copia la sua risposta e torna qui: {telefono ? 'entra da sola, o tocca «Incolla».' : 'tocca «Incolla».'} Va
+          bene anche tutta la giornata in una volta.
+        </li>
       </ol>
       <p>
         La risposta è un blocco con parentesi e numeri, chiamato <b>JSON</b>. Non devi leggerlo: è una scheda già
         compilata, con cibi, calorie e margine d’errore, scritta in un modo che Ciba capisce da sola. Copialo tutto.
       </p>
+      <div className="pastiglie" role="radiogroup" aria-label="Quale chat usi">
+        {(Object.keys(CHAT) as ChatNota[]).map(k => (
+          <button
+            type="button"
+            key={k}
+            role="radio"
+            aria-checked={(a.pref.chatQuale ?? 'chatgpt') === k}
+            aria-pressed={(a.pref.chatQuale ?? 'chatgpt') === k}
+            onClick={() => void a.preferenze({ chatQuale: k })}>
+            {CHAT[k].nome}
+          </button>
+        ))}
+      </div>
       <button
         type="button"
         className="secondario"

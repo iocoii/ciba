@@ -26,15 +26,15 @@ export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
   { campo: 'giorno', serve: false, cosa: 'solo se non è oggi: «ieri» oppure AAAA-MM-GG' },
   {
     campo: 'kcal_min, kcal_max',
-    serve: true,
-    cosa: 'il margine d’errore sulle calorie del pasto intero: lo stima chi scrive il JSON',
+    serve: false,
+    cosa: 'il margine d’errore sulle calorie del pasto intero, stimato da chi scrive il JSON. Assente se è certo',
   },
   { campo: 'stimati', serve: false, cosa: 'le chiavi di per_100g che l’etichetta non riporta e che sono stimate' },
   { campo: 'ora', serve: false, cosa: 'solo se la dici: HH:MM' },
   { campo: 'alimenti[]', serve: true, cosa: 'gli ingredienti che contano, condimenti compresi' },
   { campo: 'nome', serve: true, cosa: 'con lo stato: «riso bianco, secco», «zucchine, cotte»' },
   { campo: 'grammi', serve: false, cosa: 'sempre un numero, stimato se non lo sai' },
-  { campo: 'min, max', serve: false, cosa: 'fra quanto e quanto potrebbero essere i grammi' },
+  { campo: 'min, max', serve: false, cosa: 'fra quanto e quanto potrebbero essere i grammi. Assenti se sono certi' },
   { campo: 'come', serve: false, cosa: 'detta, etichetta, foto, abituale o stimata' },
   { campo: 'perche', serve: false, cosa: 'in poche parole, come sei arrivato ai grammi' },
   { campo: 'bevanda', serve: false, cosa: 'true se si beve: conta in quanto hai bevuto' },
@@ -205,7 +205,7 @@ export function schemaFormato() {
         minItems: 1,
         items: {
           type: 'object',
-          required: ['titolo', 'kcal_min', 'kcal_max', 'alimenti'],
+          required: ['titolo', 'alimenti'],
           properties: {
             titolo: { type: 'string', description: 'Nome breve del pasto' },
             momento: { enum: [...MOMENTI] },

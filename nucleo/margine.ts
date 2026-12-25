@@ -9,23 +9,59 @@ export interface Fascia {
 }
 const kcalDi = (l: Voce[]) => l.reduce((s, v) => s + (valoreVoce(v, 'energia_kcal') ?? 0), 0);
 
-/** Il margine del pasto intero; se manca, quello delle quantità dei singoli alimenti. Null: nessuno l'ha stimato. */
-export function fasciaPasto(p: Pick<Pasto, 'voci' | 'margine'>): Fascia | null {
-  const val = kcalDi(p.voci);
-  if (val <= 0) return null;
-  if (p.margine && p.margine.min <= val && p.margine.max >= val) return { min: p.margine.min, val, max: p.margine.max };
+/** Gli estremi di un alimento valgono solo se contengono la quantità e non coincidono. */
+export const haMargine = (v: Voce) =>
+  v.grammi > 0 && v.min != null && v.max != null && v.min <= v.grammi && v.max >= v.grammi && v.max > v.min;
+function estremi(l: Voce[]) {
   let min = 0,
     max = 0,
     uno = false;
-  for (const v of p.voci) {
+  for (const v of l) {
     const k = valoreVoce(v, 'energia_kcal') ?? 0;
-    const buoni =
-      v.grammi > 0 && v.min != null && v.max != null && v.min <= v.grammi && v.max >= v.grammi && v.max > v.min;
+    const buoni = haMargine(v);
     if (buoni) uno = true;
     min += buoni ? (k * v.min!) / v.grammi : k;
     max += buoni ? (k * v.max!) / v.grammi : k;
   }
-  return uno ? { min, val, max } : null;
+  return { min, max, uno };
+}
+const senza = ({ min: _a, max: _b, ...x }: Voce): Voce => x;
+/** Una quantità cambiata a mano porta con sé il suo margine, in proporzione: il dubbio resta quello, su un piatto più grande o più piccolo. */
+export function conGrammi(v: Voce, grammi: number): Voce {
+  const x: Voce = { ...v, grammi, come: 'corretta' };
+  if (!haMargine(v) || grammi <= 0) return senza(x);
+  const q = grammi / v.grammi;
+  return { ...x, min: Math.min(grammi, Math.round(v.min! * q)), max: Math.max(grammi, Math.round(v.max! * q)) };
+}
+/** Un estremo spostato a mano. Non passa mai dall'altra parte della stima; quando ci arrivano tutti e due, il margine non c'è più. */
+export function conEstremo(v: Voce, lato: 'min' | 'max', g: number): Voce {
+  const min = lato === 'min' ? Math.max(0, Math.min(v.grammi, g)) : haMargine(v) ? v.min! : v.grammi;
+  const max = lato === 'max' ? Math.max(v.grammi, g) : haMargine(v) ? v.max! : v.grammi;
+  return max > min ? { ...v, min, max } : senza(v);
+}
+export const senzaMargine = senza;
+/** Il margine del pasto dopo un ritocco agli alimenti: si sposta di quanto si sono spostati i loro estremi. */
+export function margineDopo(m: Pasto['margine'], prima: Voce[], dopo: Voce[]): Pasto['margine'] {
+  const a = estremi(prima),
+    b = estremi(dopo);
+  const v0 = kcalDi(prima),
+    v1 = kcalDi(dopo);
+  if (!m || v0 <= 0 || v1 <= 0 || (a.uno && !b.uno)) return undefined;
+  const lo = a.uno ? m.min + b.min - a.min : (m.min * v1) / v0,
+    hi = a.uno ? m.max + b.max - a.max : (m.max * v1) / v0;
+  const r = { min: Math.round(Math.max(0, Math.min(v1, lo))), max: Math.round(Math.max(v1, hi)) };
+  return r.max - r.min >= 5 ? r : undefined;
+}
+
+/** Il margine del pasto intero; se manca, quello delle quantità dei singoli alimenti. Null: nessuno l'ha stimato. */
+export function fasciaPasto(p: Pick<Pasto, 'voci' | 'margine'>): Fascia | null {
+  const val = kcalDi(p.voci);
+  if (val <= 0) return null;
+  const m = p.margine;
+  // Estremi uguali: chi ha stimato è sicuro, e non c'è niente da disegnare.
+  if (m && m.min <= val && m.max >= val) return m.max - m.min < 1 ? null : { min: m.min, val, max: m.max };
+  const e = estremi(p.voci);
+  return e.uno ? { min: e.min, val, max: e.max } : null;
 }
 /** Il giorno: la somma dei pasti. Un pasto senza margine conta per quello che dice, senza allargare né stringere. */
 export function fasciaGiorno(pasti: Pick<Pasto, 'voci' | 'margine'>[]): Fascia | null {

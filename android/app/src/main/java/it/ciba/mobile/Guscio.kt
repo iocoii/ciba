@@ -65,7 +65,7 @@ open class Guscio(protected val c: Context) {
             "riquadro" -> { c.getSharedPreferences("riquadro", Context.MODE_PRIVATE).edit().putString("giorno", o.getString("giorno")).putInt("kcal", o.getInt("kcal")).putInt("proteine", o.getInt("proteine")).putInt("obiettivo", o.optInt("obiettivo")).apply(); Riquadro.disegna(c) }
             "vecchi" -> return fatto.put("testo", File(c.filesDir, "pasti.json").takeIf { it.isFile }?.readText() ?: JSONObject.NULL)
             "coda" -> c.getSharedPreferences("sfondo", Context.MODE_PRIVATE).edit().putInt("coda", o.getInt("n")).apply()
-            "comeSfondo" -> { val s = c.getSharedPreferences("sfondo", Context.MODE_PRIVATE); return fatto.put("ultimo", s.getLong("ultimo", 0)).put("marca", Build.MANUFACTURER).put("avvisi", Avvisi.permesso(c)) }
+            "comeSfondo" -> { val s = c.getSharedPreferences("sfondo", Context.MODE_PRIVATE); return fatto.put("ultimo", s.getLong("ultimo", 0)).put("marca", Build.MANUFACTURER).put("avvisi", Avvisi.libere(c)).put("persi", Promemoria.persi(c)) }
             "provaSfondo" -> { c.getSharedPreferences("sfondo", Context.MODE_PRIVATE).edit().putBoolean("prova", true).apply() }
             "comandi" -> return fatto.put("comandi", Avvisi.prendiComandi(c))
             "avvisa" -> Avvisi.manda(c, o)

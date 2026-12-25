@@ -9,6 +9,8 @@ import { GiornoCompleto, RigaCorpo } from './corpo.tsx';
 import { bandDi } from '../../nucleo/band.ts';
 import { buco, completo, obiettivo } from '../../nucleo/corpo.ts';
 import { fasciaGiorno, fasciaPasto, type Fascia } from '../../nucleo/margine.ts';
+import { GuastoInOggi } from './guasti.tsx';
+import { CiStaInOggi } from './cista.tsx';
 import { ChiediPromemoria } from './promemoria.tsx';
 import { MiniMargine } from './fascia-margine.tsx';
 import { dataLunga, Foto, kcal, maiusc, n0, Rulli } from './pezzi.tsx';
@@ -223,6 +225,16 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
         )}
         {!attesa && i.errore && (
           <div className="azioni">
+            {/* Un errore della chiave non passa riprovando: si va dove si sistema. */}
+            {['chiave', 'quota', 'modello', 'assente'].includes(i.causa ?? '') && (
+              <button className="si" onClick={() => apri?.({ tipo: 'imp', k: 'stima' })}>
+                {i.causa === 'modello'
+                  ? 'Cambia modello'
+                  : i.causa === 'quota'
+                    ? 'Vedi il provider'
+                    : 'Controlla la chiave'}
+              </button>
+            )}
             <button onClick={() => void app.riprova(i.id)}>
               <RotateCcw size={15} />
               Riprova
@@ -401,6 +413,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           <b>Aggiorna</b>
         </button>
       )}
+      {giorno === oggi && <GuastoInOggi apri={apri} />}
       <Contatori giorno={giorno} apri={apri} />
       <RigaCorpo giorno={giorno} apri={apri} />
       {giorno === oggi && (
@@ -408,6 +421,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           <ChiediPromemoria apri={apri} />
           <RigaSettimana apri={apri} />
           <Buco />
+          <CiStaInOggi />
           <UnSegnale apri={apri} />
         </>
       )}
@@ -454,7 +468,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           <Clock size={22} />
           <p>
             {!a.conModello()
-              ? 'Qui non c’è ancora niente. Racconta il pasto alla tua chat, copia la risposta e tocca «Incolla dalla chat». Un prodotto confezionato lo leggi dal codice a barre.'
+              ? 'Qui non c’è ancora niente. Racconta il pasto alla tua chat, copia la risposta e tocca «Incolla». Puoi anche dirle tutta la giornata in una volta: entrano tutti i pasti insieme.'
               : giorno === oggi
                 ? 'Niente ancora per oggi. Scrivi come parli, per esempio «pasta al tonno e una mela»: alle quantità ci penso io. Se hai già un JSON, incollalo.'
                 : 'In questo giorno non c’è niente. Puoi ancora aggiungerlo dalla casella qui sotto.'}

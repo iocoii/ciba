@@ -21,6 +21,8 @@ object Avvisi {
     private const val CANALE = "pasti"; private const val RICORDA = "promemoria"; private const val N = 1
     private fun centro(c: Context) = c.getSystemService(NotificationManager::class.java)
     fun permesso(c: Context) = Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    /** Il permesso c'è, le notifiche dell'app sono accese e il canale dei promemoria non è stato spento. */
+    fun libere(c: Context) = permesso(c) && centro(c).areNotificationsEnabled() && centro(c).getNotificationChannel(RICORDA)?.importance != NotificationManager.IMPORTANCE_NONE
     fun togli(c: Context) = centro(c).cancelAll()
 
     private fun base(c: Context, titolo: String, testo: String, ricorda: Boolean = false): Notification.Builder {

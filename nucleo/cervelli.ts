@@ -69,7 +69,7 @@ export async function chiediATutti<T>(
   if (!fila.length)
     throw new ErroreMotore(
       'assente',
-      'Manca chi stima i pasti: imposta un provider API o collega il computer con Luna.',
+      'Manca chi stima i pasti: imposta un provider API.',
     );
   for (const c of fila) {
     const t = Date.now();

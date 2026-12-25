@@ -4948,34 +4948,6 @@ h2 + .sotto-t {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.da-fare {
-  margin-bottom: 14px;
-  padding: 15px 16px 7px;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--sole) 24%, var(--carta));
-}
-.da-fare h2 {
-  margin-bottom: 4px;
-}
-.da-fare button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 60px;
-  padding: 8px 0;
-  text-align: left;
-}
-.da-fare button + button {
-  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-}
-.da-fare span {
-  flex: 1;
-  display: grid;
-}
-.da-fare small {
-  color: var(--ink2);
-}
 .foglio-imp.uno .gruppo:first-child > h2 {
   display: none;
 }
@@ -5086,4 +5058,277 @@ h2 + .sotto-t {
 .modi article > button:has(.ottieni) {
   align-items: flex-start;
   padding-block: 16px;
+}
+
+/* ---- il consiglio di partenza ---- */
+.consiglio {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 22px;
+  padding: 16px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--sole) 20%, var(--carta));
+  line-height: 1.45;
+}
+.consiglio .tag {
+  font: 660 15px var(--num);
+}
+.conta-c {
+  display: flex;
+  align-items: center;
+  border-radius: 22px;
+  background: var(--carta);
+}
+.conta-c button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 66px;
+}
+.conta-c span {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+}
+.conta-c b {
+  font: 740 30px/1 var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.conta-c small {
+  display: block;
+  color: var(--ink2);
+}
+.consiglio p,
+.consiglio summary {
+  font-size: 15px;
+}
+.consiglio .freno {
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--carta);
+}
+.consiglio .link {
+  min-height: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.consiglio summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-weight: 640;
+  cursor: pointer;
+}
+.consiglio dl {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.consiglio dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.consiglio dt small {
+  display: block;
+  color: var(--ink2);
+}
+.consiglio dd {
+  font: 660 17px var(--num);
+}
+.modulo.una {
+  grid-template-columns: 1fr;
+}
+.scelte + .scelte {
+  margin-top: 8px;
+}
+.obiettivo-c {
+  margin-bottom: 6px;
+}
+
+/* ---- da sistemare ---- */
+.guasti {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.guasto {
+  display: flex;
+  gap: 12px;
+  padding: 15px 16px 13px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--sole) 24%, var(--carta));
+  line-height: 1.4;
+}
+.elenco > .guasto,
+.elenco > .cista {
+  margin: 8px 16px 4px;
+}
+.guasto > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.guasto > div {
+  flex: 1;
+}
+.guasto b {
+  font: 680 17px/1.25 var(--num);
+}
+.guasto p {
+  margin: 3px 0 10px;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.guasto .fila {
+  align-items: center;
+  gap: 6px 16px;
+}
+.guasto .principale {
+  min-height: 44px;
+}
+.guasto .link {
+  color: var(--ink);
+}
+.cervelli [data-rotto] {
+  box-shadow: inset 0 0 0 2px #d5452f;
+  border-radius: 20px;
+}
+/* ---- che cosa ci sta ---- */
+.cista {
+  display: grid;
+  gap: 7px;
+  padding: 13px 14px 14px 17px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--blu) 8%, var(--carta));
+}
+.cista header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cista header b {
+  flex: 1;
+  font: 680 17px/1.25 var(--num);
+}
+.cista .tondo {
+  width: 40px;
+  height: 40px;
+}
+.cista p {
+  font-size: 14.5px;
+  color: var(--ink2);
+}
+.cista > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 6px 16px;
+  border-radius: 18px;
+  background: var(--carta);
+  text-align: left;
+}
+.cista small {
+  flex: none;
+  color: var(--ink2);
+}
+.strade .chat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  width: auto;
+  font-weight: 640;
+}
+.ritocchi,
+.doppi {
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--blu) 8%, var(--carta));
+  line-height: 1.42;
+}
+.ritocchi .secondario,
+.doppi .secondario {
+  margin-top: 10px;
+  background: var(--carta);
+}
+.doppi h3 {
+  margin: 0 0 6px;
+  font: 660 17px var(--num);
+}
+.doppi ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  font-size: 15px;
+}
+.doppi s {
+  color: var(--ink2);
+}
+.strade .chat {
+  padding: 0 12px;
+}
+.inizio .nota-g + .pastiglie {
+  margin-top: 12px;
+}
+
+/* ---- il margine a mano ---- */
+.tasto-m {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 22px;
+  background: var(--carta);
+  font-weight: 640;
+  font-size: 15px;
+}
+.tasto-m[aria-pressed='true'] {
+  background: var(--blu);
+  color: var(--carta);
+}
+.fine .nota-g {
+  width: 100%;
+  margin: 0;
+}
+.presa-m {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  margin-left: -2.5px;
+  background: var(--blu);
+}
+.presa-m::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: var(--blu);
+  border: 3px solid var(--carta);
+  transition: transform 0.16s var(--molla);
+}
+.presa-m.viva::after {
+  transform: scale(1.35);
+}
+.voce.a-margine {
+  box-shadow: 0 0 0 2px var(--blu);
+}
+.voce.a-margine .linea-q {
+  background: var(--ink);
 }

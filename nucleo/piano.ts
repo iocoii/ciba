@@ -1,0 +1,128 @@
+// Il punto di partenza: quanto mangiare, ricavato da chi sei e da che cosa vuoi. Sono formule note, scritte qui, e sono consigli:
+// chi usa l'app li cambia come vuole, e dopo un paio di settimane contano i suoi dati.
+import { consumoFormula, etaDi, grassoBuono, rifAcqua, riposoFormula } from './persona.ts';
+import type { Profilo } from './tipi.ts';
+
+export type Meta = 'giu' | 'fermo' | 'su';
+/** I passi sono in percentuale del proprio peso: mezzo chilo a settimana è poco per chi ne pesa cento e tanto per chi ne pesa cinquanta. */
+export const RITMI: Record<Meta, { k: number; nome: string }[]> = {
+  giu: [
+    { k: -0.003, nome: 'Con calma' },
+    { k: -0.005, nome: 'Normale' },
+    { k: -0.0075, nome: 'Deciso' },
+  ],
+  fermo: [{ k: 0, nome: 'Fermo' }],
+  su: [
+    { k: 0.002, nome: 'Con calma' },
+    { k: 0.0035, nome: 'Deciso' },
+  ],
+};
+export const ritmoDa = (kg: number, k: number) => Math.round(kg * k * 20) / 20;
+const KCAL_KG = 7700;
+const a50 = (x: number) => Math.round(x / 50) * 50,
+  a5 = (x: number) => Math.round(x / 5) * 5;
+
+export type Freno = 'minore' | 'gravidanza' | 'sottopeso' | 'riposo' | 'quarto' | 'sopra' | 'meta-bassa';
+export interface Piano {
+  riposo: number;
+  /** con quale formula: la massa magra se si sa il grasso, altrimenti peso, altezza, età e sesso */ da:
+    'magra' | 'corpo';
+  consumo: number;
+  energia: number;
+  /** entro il 10%: è quanto sbagliano di solito queste formule su una persona sola */ fra: [number, number];
+  /** kg a settimana, dopo gli eventuali freni */ ritmo: number;
+  proteine: number;
+  grassi: number;
+  carboidrati: number;
+  fibra: number;
+  acqua_ml: number;
+  /** quanto pesa ciascun motivo, da far leggere */ bmi: number;
+  pesoSano: [number, number];
+  freni: Freno[];
+  settimane?: number;
+}
+export const bmi = (kg: number, cm: number) => kg / (cm / 100) ** 2;
+/** Fra i pesi che a questa altezza vanno di solito bene. Dopo i 65 anni un po' di peso in più protegge. */
+export function pesoSano(cm: number, eta = 30): [number, number] {
+  const m2 = (cm / 100) ** 2;
+  const [a, b] = eta >= 65 ? [22, 27] : [18.5, 25];
+  return [Math.ceil(a * m2), Math.floor(b * m2)];
+}
+/** Il grasso a occhio da peso, altezza, età e sesso (Deurenberg 1991). Sbaglia di 4 o 5 punti, e di più in chi è molto muscoloso: serve solo a dare un'idea. */
+export function grassoAOcchio(p: Profilo, kg?: number, oggi = new Date()): [number, number] | null {
+  const eta = etaDi(p, oggi);
+  if (!kg || !p.altezza_cm || !eta || eta < 18 || !p.sesso || p.gravidanza) return null;
+  const x = 1.2 * bmi(kg, p.altezza_cm) + 0.23 * eta - (p.sesso === 'm' ? 10.8 : 0) - 5.4;
+  const minimo = p.sesso === 'm' ? 4 : 11;
+  return [Math.max(minimo, Math.round(x - 4)), Math.max(minimo + 4, Math.round(x + 4))];
+}
+export function piano(p: Profilo, kg?: number, oggi = new Date()): Piano | null {
+  const eta = etaDi(p, oggi);
+  const riposo = riposoFormula(p, kg, oggi);
+  const consumo = consumoFormula(p, kg, oggi);
+  if (!riposo || !consumo || !kg || !p.altezza_cm || !eta) return null;
+  const freni: Freno[] = [];
+  const g = grassoBuono(p, kg);
+  const b = bmi(kg, p.altezza_cm);
+  const sano = pesoSano(p.altezza_cm, eta);
+  let ritmo = p.ritmo_kg ?? 0;
+  // Chi è già sotto il peso sano non riceve un piano per dimagrire. Se si conosce il grasso, è quello a dirlo e non il peso.
+  if (ritmo < 0 && b < 18.5) {
+    ritmo = 0;
+    freni.push('sottopeso');
+  }
+  let energia = consumo + (ritmo * KCAL_KG) / 7;
+  // Mai sotto quello che il corpo spende da fermo, e mai più di un quarto in meno: oltre si perde muscolo e non si regge.
+  if (ritmo < 0) {
+    const quarto = consumo * 0.75;
+    if (energia < Math.max(riposo, quarto)) {
+      freni.push(riposo >= quarto ? 'riposo' : 'quarto');
+      energia = Math.max(riposo, quarto);
+      ritmo = Math.round((((energia - consumo) * 7) / KCAL_KG) * 20) / 20;
+    }
+  }
+  // Chi sale troppo in fretta mette soprattutto grasso.
+  const tetto = consumo * 1.15;
+  if (ritmo > 0 && energia > tetto) {
+    freni.push('sopra');
+    energia = tetto;
+    ritmo = Math.round((((energia - consumo) * 7) / KCAL_KG) * 20) / 20;
+  }
+  // Chi scende arrotonda in su: nel dubbio si mangia un po' di più.
+  energia = ritmo < 0 ? Math.ceil(energia / 50) * 50 : a50(energia);
+  // Le proteine servono ai muscoli, non al grasso: con un peso alto si conta un peso intermedio.
+  const alto = 25 * (p.altezza_cm / 100) ** 2;
+  const conta = g != null ? undefined : kg > alto * 1.08 ? alto + (kg - alto) * 0.25 : kg;
+  const proteine = a5(
+    g != null
+      ? kg * (1 - g / 100) * (ritmo < 0 ? 2.1 : ritmo > 0 ? 2 : 1.4)
+      : conta! * (ritmo ? 1.6 : eta >= 65 ? 1.2 : 1.1),
+  );
+  const grassi = a5((energia * 0.3) / 9);
+  const r: Piano = {
+    riposo: Math.round(riposo),
+    da: g != null ? 'magra' : 'corpo',
+    consumo: a50(consumo),
+    energia,
+    fra: [a50(energia * 0.9), a50(energia * 1.1)],
+    ritmo,
+    proteine,
+    grassi,
+    carboidrati: Math.max(0, a5((energia - proteine * 4 - grassi * 9) / 4)),
+    fibra: Math.max(25, Math.round((energia * 14) / 1000)),
+    acqua_ml: rifAcqua(p),
+    bmi: Math.round(b * 10) / 10,
+    pesoSano: sano,
+    freni,
+  };
+  if (p.peso_meta && ritmo) {
+    if (ritmo < 0 && p.peso_meta < Math.floor(18.5 * (p.altezza_cm / 100) ** 2)) freni.push('meta-bassa');
+    else if (Math.sign(p.peso_meta - kg) === Math.sign(ritmo)) r.settimane = Math.ceil((p.peso_meta - kg) / ritmo);
+  }
+  return r;
+}
+/** Quando non si danno numeri, e perché. */
+export function senzaPiano(p: Profilo, oggi = new Date()): 'minore' | 'gravidanza' | null {
+  const eta = etaDi(p, oggi);
+  return eta != null && eta < 18 ? 'minore' : p.gravidanza ? 'gravidanza' : null;
+}

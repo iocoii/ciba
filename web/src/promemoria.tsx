@@ -1,5 +1,6 @@
 // I promemoria dei pasti. Sul telefono li manda Android, anche ad app chiusa, e tacciono se quel pasto c'è già. Nel browser si mettono nel calendario.
 import { BellRing, CalendarPlus } from 'lucide-react';
+import { ritocchi } from '../../nucleo/abitudini.ts';
 import type { Momento } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
 import { nativo, salvaFile, telefono } from './guscio.ts';
@@ -100,6 +101,7 @@ export function ScegliPromemoria() {
           </label>
         </div>
       ))}
+      <Ritocchi l={l} metti={n => void a.preferenze({ promemoria: n })} />
       {telefono ? (
         <p className="nota-g">Se quel pasto l’hai già segnato, il promemoria non arriva.</p>
       ) : (
@@ -125,6 +127,42 @@ export function ScegliPromemoria() {
     </div>
   );
 }
+/** Gli orari che non somigliano a come mangia davvero: si propone, non si cambia da soli. */
+function Ritocchi({ l, metti }: { l: Promemoria[]; metti: (l: Promemoria[]) => void }) {
+  const a = useApp();
+  const r = ritocchi(a.a, l);
+  if (!r.length) return null;
+  return (
+    <div className="ritocchi">
+      {r.map(x => (
+        <p key={x.k}>
+          {x.ora
+            ? `Di solito segni ${ARTICOLO[x.k]} alle ${x.solita}: te lo ricorderei alle ${x.ora}.`
+            : `In due settimane non hai mai segnato ${ARTICOLO[x.k]}: toglierei il promemoria.`}
+        </p>
+      ))}
+      <button
+        type="button"
+        className="secondario"
+        onClick={() =>
+          metti(
+            l.map(p => {
+              const y = r.find(z => z.k === p.k);
+              return !y ? p : y.ora ? { ...p, ora: y.ora } : { ...p, si: false };
+            }),
+          )
+        }>
+        Adattali a me
+      </button>
+    </div>
+  );
+}
+const ARTICOLO: Record<Momento, string> = {
+  colazione: 'la colazione',
+  pranzo: 'il pranzo',
+  spuntino: 'lo spuntino',
+  cena: 'la cena',
+};
 /** A chi usava già Ciba si chiede una volta sola, in Oggi. */
 export function ChiediPromemoria({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();

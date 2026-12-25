@@ -145,7 +145,7 @@ class MainActivity : Activity() {
                 // La versione nuova arriva da un tuo computer. Android la accetta solo se ha la stessa firma, e chiede conferma.
                 "aggiorna" -> {
                     val f = File(File(cacheDir, "scatti").apply { mkdirs() }, "ciba.apk"); val k = URL(o.getString("url")).openConnection() as HttpURLConnection; k.connectTimeout = 5000; k.readTimeout = 60_000
-                    try { check(k.responseCode == 200) { "Il computer non ha la versione nuova" }; k.inputStream.use { da -> f.outputStream().use { da.copyTo(it) } } } finally { k.disconnect() }
+                    try { check(k.responseCode == 200) { "Non riesco a scaricare la versione nuova" }; k.inputStream.use { da -> f.outputStream().use { da.copyTo(it) } } } finally { k.disconnect() }
                     val u = FileProvider.getUriForFile(this@MainActivity, "$packageName.foto", f); runOnUiThread { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
                 }
                 "barre" -> runOnUiThread { (web.parent as View).setBackgroundColor(if (o.optBoolean("chiareSotto")) 0xFF0E0E13.toInt() else 0xFFFFFFFF.toInt()); WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = !o.optBoolean("chiare"); isAppearanceLightNavigationBars = !o.optBoolean("chiareSotto") } }
@@ -157,6 +157,7 @@ class MainActivity : Activity() {
                     val vie = when (cosa) {
                         "salute" -> listOf(Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"), scheda)
                         "avvio" -> listOf("com.hihonor.systemmanager", "com.huawei.systemmanager").flatMap { p -> listOf("appcontrol.activity.StartupAppControlActivity", "startupmgr.ui.StartupNormalAppListActivity").map { a -> Intent().setClassName(p, "$p.$a") } } + scheda
+                        "avvisi" -> listOf(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName), scheda)
                         else -> listOf(packageManager.getLaunchIntentForPackage(cosa) ?: error("Questa app non è installata"))
                     }
                     runOnUiThread { val k = vie.indexOfFirst { i -> runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }; if (k < 0) rispondi(id, false, "Non riesco ad aprirla") else rispondi(id, true, JSONObject().put("generica", vie.size > 1 && k == vie.lastIndex).toString()) }; return null

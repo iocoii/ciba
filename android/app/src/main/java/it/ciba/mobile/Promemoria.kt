@@ -30,19 +30,25 @@ class Promemoria : BroadcastReceiver() {
         fun salva(c: Context, o: JSONObject) {
             val l = o.getJSONArray("lista").toString(); val nuovi = l != casa(c).getString("lista", "[]")
             casa(c).edit().putString("lista", l).putString("giorno", o.getString("giorno")).putString("fatti", o.getJSONArray("fatti").toString()).putBoolean("scrivi", o.optBoolean("scrivi")).apply()
-            if (nuovi) pianifica(c)
+            // Una sveglia passata da mezz'ora e mai suonata vuol dire che il telefono ha fermato Ciba.
+            val adesso = System.currentTimeMillis(); val saltate = TUTTI.count { casa(c).getLong("prossima-$it", Long.MAX_VALUE) < adesso - 1_800_000 }
+            if (saltate > 0) casa(c).edit().putInt("persi", persi(c) + saltate).apply()
+            if (nuovi || saltate > 0) pianifica(c)
         }
+        fun persi(c: Context) = casa(c).getInt("persi", 0)
         private fun intento(c: Context, k: String) = PendingIntent.getBroadcast(c, TUTTI.indexOf(k), Intent(c, Promemoria::class.java).setAction(SUONA).putExtra("k", k), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         /** Una sveglia per pasto, sempre la prossima. Si rifà quando suona, al riavvio, a un aggiornamento e se cambia l'ora. */
         fun pianifica(c: Context) {
-            val s = c.getSystemService(AlarmManager::class.java); TUTTI.forEach { s.cancel(intento(c, it)) }
+            val s = c.getSystemService(AlarmManager::class.java); val e = casa(c).edit(); TUTTI.forEach { s.cancel(intento(c, it)); e.remove("prossima-$it") }
             for (p in lista(c)) runCatching {
                 val (h, m) = p.getString("ora").split(":").map { it.toInt() }
                 val q = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1) }
-                s.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, q.timeInMillis, intento(c, p.getString("k")))
+                s.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, q.timeInMillis, intento(c, p.getString("k"))); e.putLong("prossima-${p.getString("k")}", q.timeInMillis)
             }
+            e.apply()
         }
         private fun suona(c: Context, k: String) {
+            casa(c).edit().putInt("persi", 0).apply()
             if (MainActivity.viva?.davanti == true) return
             val s = casa(c); val fatti = JSONArray(s.getString("fatti", "[]"))
             if (s.getString("giorno", "") == oggi() && (0 until fatti.length()).any { fatti.getString(it) == k }) return

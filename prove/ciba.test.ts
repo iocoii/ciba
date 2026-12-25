@@ -12,7 +12,8 @@ import { Archivio, nonTorna, somma } from '../nucleo/calcoli.ts';
 import { bandDi, pocoPortata, quantoFa, righeBand, statoBand } from '../nucleo/band.ts';
 import { datiPerAnalisi } from '../nucleo/formato.ts';
 import type { Riga } from '../nucleo/tipi.ts';
-import { fasciaGiorno, fasciaPasto } from '../nucleo/margine.ts';
+import { conEstremo, conGrammi, fasciaGiorno, fasciaPasto, margineDopo } from '../nucleo/margine.ts';
+import { CODEX } from '../nucleo/casa.ts';
 import { regolaBere, totaleBere } from '../nucleo/bere.ts';
 const ora = new Date(2026, 11, 23, 21, 0);
 const primo = (t: string) => {
@@ -963,10 +964,7 @@ test(
         c.coda,
         c.acceso,
       ]),
-      [
-        ['prima', '1234', true],
-        ['luna', undefined, false],
-      ],
+      [['prima', '1234', true], ...(CODEX ? [['luna', undefined, false]] : [])],
     );
     assert.match((await fai({ azione: 'prova', id: 'prima' })).testo, /"ms":\d/);
     assert.match(
@@ -1004,7 +1002,7 @@ test(
     const fin = JSON.parse((await fai({ azione: 'togli', id: 'due-prova' })).testo) as { cervelli: { id: string }[] };
     assert.deepEqual(
       fin.cervelli.map(c => c.id),
-      ['prima', 'luna'],
+      CODEX ? ['prima', 'luna'] : ['prima'],
     );
     assert.doesNotMatch(readFileSync(cfg, 'utf8'), /sbagliata/);
   },
@@ -1462,7 +1460,14 @@ test('i tetti si dicono solo se superati davvero e con abbastanza dati; un chilo
 });
 
 // ---- chi sei, dispositivi, segnali ----
-const { allergieIn, consumoFormula, partenza, rifDi } = await import('../nucleo/persona.ts');
+const { allergieIn, consumoFormula, rifDi } = await import('../nucleo/persona.ts');
+const { grassoAOcchio, piano, ritmoDa, senzaPiano } = await import('../nucleo/piano.ts');
+const partenza = (p: Parameters<typeof piano>[0], kg: number, o: Date) => {
+  const x = piano(p, kg, o);
+  return x && { energia_kcal: x.energia, proteine_g: x.proteine };
+};
+const { doppioni, unisci } = await import('../nucleo/doppioni.ts');
+const { ciSta, ritocchi } = await import('../nucleo/abitudini.ts');
 const { giornoIn, leggiCsv, nomeDispositivo, nomeFonte } = await import('../nucleo/dispositivi.ts');
 const { daMostrare, domandaSegnale, segnali } = await import('../nucleo/segnali.ts');
 const { etichettaDa } = await import('../nucleo/etichetta.ts');
@@ -1777,7 +1782,11 @@ test('il margine d’errore sta nel JSON e non lo calcola l’app; cambia piatto
   assert.deepEqual([esporta(p, p.voci).kcal_min, esporta(p, p.voci).kcal_max], [210, 340]);
   metti({ azioni: [{ tipo: 'correggi', id, alimenti: [{ ...riso, grammi: 100 }] }] });
   assert.equal(a.prendi('pasto', id)!.d.margine, undefined, 'il margine del piatto di prima non resta');
-  for (const t of [SISTEMA, promptEsterno()]) assert.match(t, /"kcal_min":520,"kcal_max":760[\s\S]*margine d'errore/);
+  for (const t of [SISTEMA, promptEsterno()])
+    assert.match(
+      t,
+      /"alimenti":\[\{"nome":"pasta di semola, cotta","perche"[\s\S]*"kcal_min":520,"kcal_max":760[\s\S]*margine d'errore/,
+    );
   assert.ok(!/BILANCIA/.test(promptEsterno()) && /BILANCIA/.test(promptEsterno(undefined, true)));
 
   // Sul consumo: vale solo se contiene il numero a cui si riferisce.
@@ -1879,4 +1888,196 @@ test('acqua e caffeina col dito: al millilitro, senza toccare quello che sta nei
   assert.deepEqual(a.prendi('sorso', 'e')!.d.ml, 15);
   va('caffe', 71, 6e6);
   assert.equal(totaleBere(a, g, 'caffe').tot, 71);
+});
+
+test('il piano di partenza non dice cose stupide, per nessun corpo', () => {
+  for (const sesso of ['m', 'f'] as const)
+    for (const anno_nascita of [2006, 1990, 1955])
+      for (const altezza_cm of [148, 165, 182, 200])
+        for (const b of [17, 21, 27, 35, 45])
+          for (const attivita of [1.4, 1.9])
+            for (const k of [-0.0075, -0.003, 0, 0.0035])
+              for (const grasso_pct of [undefined, sesso === 'm' ? 12 : 22, 40]) {
+                const kg = Math.round(b * (altezza_cm / 100) ** 2);
+                const u = { sesso, anno_nascita, altezza_cm, attivita, grasso_pct, ritmo_kg: ritmoDa(kg, k) };
+                const x = piano(u, kg, ora)!;
+                const chi = JSON.stringify({ ...u, kg, x });
+                assert.ok(x.energia >= x.riposo - 25, `sotto il riposo: ${chi}`);
+                assert.ok(x.energia >= x.consumo * 0.73, `taglio troppo grande: ${chi}`);
+                assert.ok(x.energia <= x.consumo * 1.2, `troppo sopra: ${chi}`);
+                if (b < 18.5) assert.ok(x.ritmo >= 0, `dimagrire da sottopeso: ${chi}`);
+                assert.ok(x.proteine >= kg * 0.55 && x.proteine <= 230, `proteine: ${chi}`);
+                assert.ok(x.carboidrati >= 80, `carboidrati: ${chi}`);
+                const somma = x.proteine * 4 + x.grassi * 9 + x.carboidrati * 4;
+                assert.ok(Math.abs(somma - x.energia) < 60, `i macro non fanno le calorie: ${chi}`);
+              }
+});
+test('grasso, gravidanza, età e meta cambiano il piano come devono', () => {
+  const u = { sesso: 'm' as const, anno_nascita: 1990, altezza_cm: 180, attivita: 1.55, ritmo_kg: 0 };
+  assert.ok(piano({ ...u, grasso_pct: 10 }, 85, ora)!.energia > piano({ ...u, grasso_pct: 30 }, 85, ora)!.energia);
+  assert.equal(piano({ ...u, grasso_pct: 10 }, 85, ora)!.da, 'magra');
+  assert.equal(piano({ ...u, grasso_pct: 1 }, 85, ora)!.da, 'corpo', 'un numero impossibile si ignora');
+  assert.equal(piano({ ...u, sesso: 'f', gravidanza: true }, 65, ora), null);
+  assert.equal(senzaPiano({ sesso: 'f', gravidanza: true }, ora), 'gravidanza');
+  assert.equal(senzaPiano({ anno_nascita: 2012 }, ora), 'minore');
+  const [a, b] = grassoAOcchio(u, 80, ora)!;
+  assert.ok(a > 10 && b < 30);
+  assert.equal(piano({ ...u, ritmo_kg: -0.4, peso_meta: 80 }, 88, ora)!.settimane, 20);
+  assert.ok(piano({ ...u, ritmo_kg: -0.4, peso_meta: 50 }, 88, ora)!.freni.includes('meta-bassa'));
+  assert.equal(
+    piano({ ...u, ritmo_kg: -0.4, peso_meta: 95 }, 88, ora)!.settimane,
+    undefined,
+    'meta dalla parte sbagliata',
+  );
+});
+test('doppioni: si riconoscono, cotto e crudo restano due, e unire non cambia i pasti', () => {
+  const a = new Archivio();
+  const al = (id: string, nome: string, energia_kcal: number, x = {}) =>
+    a.accogli({
+      t: 'alimento',
+      id,
+      agg: 1,
+      d: { nome, per100: { energia_kcal, proteine_g: 5 }, fonte: 'stima', ...x },
+    });
+  al('mela', 'Mela', 52);
+  al('pasta-cotta', 'Pasta cotta', 158);
+  al('pasta-cruda', 'Pasta cruda', 353);
+  al('riso-basmati-cotto', 'Riso basmati cotto', 130);
+  al('cotto-basmati-riso', 'Riso cotto, basmati', 128, { fonte: 'etichetta' });
+  al('cola-a', 'Cola', 42, { codice: '1' });
+  al('cola-b', 'Cola ', 40, { codice: '2' });
+  const e = applica(
+    a,
+    leggi({ pasti: [{ titolo: 'M', alimenti: [{ nome: 'Mele', grammi: 100, per_100g: { energia_kcal: 54 } }] }] }, ora),
+    { fonte: { tipo: 'json' } },
+  );
+  e.righe.forEach(r => a.accogli(r));
+  assert.equal(a.prendi('pasto', e.pasti[0])!.d.voci[0].alimento, 'mela');
+  a.accogli({
+    t: 'pasto',
+    id: 'p',
+    agg: 1,
+    d: {
+      giorno: '2026-12-23',
+      ora: '13:00',
+      momento: 'pranzo',
+      titolo: 'R',
+      creato: 1,
+      fonte: { tipo: 'mano' },
+      voci: [
+        {
+          nome: 'Riso basmati cotto',
+          alimento: 'riso-basmati-cotto',
+          grammi: 200,
+          come: 'detta',
+          per100: { energia_kcal: 130 },
+        },
+      ],
+    },
+  });
+  const d = doppioni(a);
+  assert.deepEqual(
+    d.map(x => [x.tieni, x.via]),
+    [['cotto-basmati-riso', 'riso-basmati-cotto']],
+  );
+  unisci(a, d).forEach(r => a.accogli(r));
+  const v = a.prendi('pasto', 'p')!.d.voci[0];
+  assert.deepEqual([v.alimento, v.grammi, v.per100.energia_kcal], ['cotto-basmati-riso', 200, 130]);
+  assert.equal(doppioni(a).length, 0);
+});
+test('che cosa ci sta a cena, e i promemoria che seguono le abitudini', () => {
+  const a = new Archivio();
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { energia_kcal: 2000, proteine_g: 100, allergie: ['pesce'] } });
+  const pasto = (
+    giorno: string,
+    ora: string,
+    momento: 'colazione' | 'pranzo' | 'cena',
+    titolo: string,
+    kcal: number,
+    prot = 30,
+  ) =>
+    a.accogli({
+      t: 'pasto',
+      id: `${giorno}-${momento}`,
+      agg: 1,
+      d: {
+        giorno,
+        ora,
+        momento,
+        titolo,
+        creato: 1,
+        fonte: { tipo: 'mano' },
+        voci: [
+          {
+            nome: titolo,
+            alimento: titolo,
+            grammi: 100,
+            come: 'detta',
+            per100: { energia_kcal: kcal, proteine_g: prot },
+          },
+        ],
+      },
+    });
+  const sera = new Date(2026, 11, 23, 19, 30);
+  assert.equal(ciSta(a, sera), null, 'giornata vuota: non si sa niente');
+  for (let i = 1; i <= 12; i++) {
+    const g = `2026-12-${String(23 - i).padStart(2, '0')}`;
+    pasto(g, '14:10', 'pranzo', i % 2 ? 'Riso e ceci' : 'Pasta al sugo', 700);
+    pasto(g, '20:00', 'cena', ['Frittata e pane', 'Tonno e patate', 'Pizza'][i % 3], [690, 700, 1300][i % 3]);
+  }
+  assert.equal(ciSta(a, sera), null, 'senza il pranzo di oggi non si può dire quanto resta');
+  pasto('2026-12-23', '13:30', 'pranzo', 'Insalatona', 1280);
+  const c = ciSta(a, sera)!;
+  assert.deepEqual([c.momento, c.kcal, c.proteine], ['cena', 720, 70]);
+  assert.ok(c.tuoi.some(x => x.r.d.titolo === 'Frittata e pane'));
+  assert.ok(!c.tuoi.some(x => /Tonno|Pizza/.test(x.r.d.titolo)), 'niente allergie, niente fuori misura');
+  const l = [
+    { k: 'colazione' as const, ora: '08:30', si: true },
+    { k: 'pranzo' as const, ora: '13:30', si: true },
+    { k: 'cena' as const, ora: '20:30', si: true },
+  ];
+  assert.deepEqual(ritocchi(a, l, sera), [{ k: 'colazione' }, { k: 'pranzo', ora: '14:30', solita: '14:10' }]);
+  pasto('2026-12-23', '13:30', 'pranzo', 'Insalatona', 1650);
+  assert.equal(ciSta(a, sera), null, 'resta poco: non si invita a mangiare meno del solito');
+  pasto('2026-12-23', '20:00', 'cena', 'Uova', 300);
+  assert.equal(ciSta(a, sera), null, 'la cena c’è già');
+});
+
+test('il margine a mano: segue la quantità, si regola agli estremi, e sulla linea sparisce', () => {
+  const v = (grammi: number, min?: number, max?: number) => ({
+    nome: 'x',
+    alimento: 'x',
+    grammi,
+    ...(min != null ? { min, max } : {}),
+    come: 'stimata' as const,
+    per100: { energia_kcal: 100 },
+  });
+  const q = (x: { grammi: number; min?: number; max?: number }) => [x.grammi, x.min, x.max];
+  assert.deepEqual(q(conGrammi(v(200, 150, 300), 100)), [100, 75, 150]);
+  assert.deepEqual(q(conGrammi(v(200), 100)), [100, undefined, undefined]);
+  assert.deepEqual(q(conEstremo(v(200, 150, 300), 'max', 260)), [200, 150, 260]);
+  assert.deepEqual(
+    q(conEstremo(v(200, 150, 300), 'max', 90)),
+    [200, 150, 200],
+    'non passa dall’altra parte della linea',
+  );
+  assert.deepEqual(
+    q(conEstremo(v(200, 150, 200), 'min', 230)),
+    [200, undefined, undefined],
+    'tutti e due sulla linea: niente margine',
+  );
+  assert.deepEqual(q(conEstremo(v(200), 'min', 160)), [200, 160, 200], 'si può anche aggiungere');
+  const p = [v(200, 150, 300), v(100)];
+  assert.deepEqual(margineDopo({ min: 240, max: 380 }, p, [conGrammi(p[0], 100), p[1]]), { min: 165, max: 230 });
+  assert.deepEqual(margineDopo({ min: 240, max: 380 }, p, [conEstremo(p[0], 'max', 220), p[1]]), {
+    min: 240,
+    max: 300,
+  });
+  assert.equal(margineDopo({ min: 240, max: 380 }, p, [v(200), v(100)]), undefined);
+  assert.deepEqual(
+    margineDopo({ min: 80, max: 130 }, [v(100)], [v(200)]),
+    { min: 160, max: 260 },
+    'solo quello del pasto: in proporzione',
+  );
+  assert.equal(fasciaPasto({ voci: [v(300)], margine: { min: 300, max: 300 } }), null, 'il modello è certo');
 });

@@ -3,9 +3,8 @@
 import type { Archivio } from './calcoli.ts';
 import { bereDel, dataDi, dosi, giornoDi, sommaPasti, spostaGiorno } from './calcoli.ts';
 import { bandDi, giorniBand, pocoPortata, quantoFa, statoBand } from './band.ts';
-import { consumoFormula } from './persona.ts';
+import { consumoFormula, rifAcqua, riposoFormula } from './persona.ts';
 import { daSola } from './ripete.ts';
-import { RIF_ACQUA } from './tipi.ts';
 
 const ore = (o: string) => Number(o.slice(0, 2)) + Number(o.slice(3, 5)) / 60;
 const mediana = (l: number[]) => {
@@ -227,13 +226,24 @@ export interface Obiettivo {
   consumo: Consumo;
   /** la base viene dai tuoi dati e non dal numero scritto a mano */ adattato: boolean;
 }
+const riposoDi = (a: Archivio, giorno: string) =>
+  riposoFormula(
+    a.profilo(),
+    a
+      .tutte('peso')
+      .filter(x => x.d.giorno <= giorno)
+      .sort((x, y) => x.id.localeCompare(y.id))
+      .at(-1)?.d.kg,
+  ) ?? 0;
 export function obiettivo(a: Archivio, giorno: string, adesso = new Date()): Obiettivo {
   const p = a.profilo();
   const m = movimento(a, giorno, adesso);
   const c = consumo(a, giorno);
   const adattato = !p.obiettivo_fisso && c.kcal != null;
   const base = adattato
-    ? Math.round((c.kcal! + ((p.ritmo_kg ?? 0) * KCAL_KG) / 7) / 50) * 50
+    ? // Anche con i suoi dati, un obiettivo non scende sotto quello che il corpo spende da fermo.
+      Math.round(Math.max(c.kcal! + ((p.ritmo_kg ?? 0) * KCAL_KG) / 7, Math.min(c.kcal!, riposoDi(a, giorno))) / 50) *
+      50
     : (p.energia_kcal ?? null);
   return { energia: base == null ? null : base + m.extra, base, extra: m.extra, movimento: m, consumo: c, adattato };
 }
@@ -315,7 +325,7 @@ export function saltoPeso(a: Archivio, giorno: string, kg: number): string | nul
 
 /** Un millilitro in più per ogni caloria spesa oltre il solito, arrotondato al bicchiere. */
 export function acquaDi(a: Archivio, giorno: string, adesso = new Date()) {
-  const base = a.profilo().acqua_ml ?? RIF_ACQUA;
+  const base = a.profilo().acqua_ml ?? rifAcqua(a.profilo());
   const extra = Math.round(movimento(a, giorno, adesso).oltre / 100) * 100;
   return { base, extra, ml: base + extra };
 }

@@ -1,4 +1,4 @@
-// Il server di Ciba. Non è indispensabile: l'app vive sul telefono. Serve a dare Luna (Codex) al telefono,
+// Il server di Ciba. Non è indispensabile: l'app vive sul telefono. Serve a rispondere al telefono,
 // a tenere una copia dei dati, a portare dentro la band e a far lavorare gli agenti.
 import { spesa, spesaParole } from '../nucleo/spesa.ts';
 import { frasi, lunediDi, settimana } from '../nucleo/settimana.ts';
@@ -8,6 +8,7 @@ import { homedir, hostname, networkInterfaces } from 'node:os';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CODEX } from '../nucleo/casa.ts';
 import { chiediCodex, type ConfigCodex } from './codex.ts';
 import { Deposito, idFotoValido } from './deposito.ts';
 import { copiaGiornaliera } from './copie.ts';
@@ -77,7 +78,7 @@ function caricaConfig(): Config {
     chiave: randomBytes(24).toString('base64url'),
     band: true,
     reteDiCasa: false,
-    cervelli: [luna()],
+    cervelli: CODEX ? [luna()] : [],
     codex: { modello: 'gpt-6-luna', sforzo: 'low' },
     nodi: [],
   };
@@ -101,6 +102,7 @@ function caricaConfig(): Config {
         });
     }
     c = { ...base, ...x, codex };
+    if (!CODEX) c.cervelli = c.cervelli.filter(z => z.id !== LUNA);
   }
   salvaConfig(c);
   return c;
@@ -400,7 +402,7 @@ const codiceApk = () => {
   }
 };
 /** Chi scarica Ciba di solito non ha Codex: allora Luna non va mostrata come pronta. */
-const codexCe = () => (E.PATH ?? '').split(':').some(p => p && existsSync(join(p, 'codex')));
+const codexCe = () => CODEX && (E.PATH ?? '').split(':').some(p => p && existsSync(join(p, 'codex')));
 const statoPubblico = () => ({
   ciba: 1,
   nome: hostname(),

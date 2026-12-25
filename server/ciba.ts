@@ -18,7 +18,7 @@ const AIUTO = `ciba — il diario alimentare (stessi dati dell'app)
   ciba analisi [N]                  dati degli ultimi N giorni con le regole per leggerli (default 30)
   ciba prompt                       il prompt da incollare in una chat qualsiasi per avere quel JSON
 
-Un giorno senza pasti è un giorno senza dati, non un digiuno. «scrivi» usa Luna sul PC: scrive davvero nel diario.`;
+Un giorno senza pasti è un giorno senza dati, non un digiuno. «scrivi» usa il modello impostato sul computer: scrive davvero nel diario.`;
 async function chiama(p: string, corpo?: unknown) {
   let r: Response;
   try {

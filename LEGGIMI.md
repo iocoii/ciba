@@ -5,13 +5,12 @@ Diario alimentare che capisce da solo: scrivi, detti o fotografi, un modello ric
 ## Com'è fatta
 - `nucleo/` — la logica, uguale per tutti: tipi, prompt, lettura del JSON, applicazione delle azioni, calcoli, fornitori LLM.
 - `web/` — l'interfaccia (React). La stessa sta nell'APK e sul PC.
-- `server/` — un nodo: dà Luna (Codex) agli altri, tiene una copia, importa la band, serve gli agenti. Node senza dipendenze, SQLite.
+- `server/` — un nodo: tiene una copia, importa la band, serve gli agenti. Node senza dipendenze, SQLite.
 - `android/` — il guscio: pagina dentro l'APK, fotocamera, dettatura, condivisione, chiave API cifrata, riquadro per la Home.
 
 Ogni nodo (telefono, PC, server) ha tutti i dati e funziona da solo. Quando due si vedono si scambiano le righe mancanti; fra due copie della stessa riga vince la più recente, le cancellazioni restano come segno.
 
 ## Cervelli
-- **Luna**: `codex exec` con `gpt-6-luna` sul nodo, senza terminale né plugin. Finita la quota diretta prova la configurazione di `~/.codex/config.toml`.
 - **Fornitori con chiave API**: OpenAI, Gemini, Anthropic, OpenRouter, DeepSeek, Mistral o un indirizzo compatibile, quanti se ne vuole. Sul telefono partono diretti, senza PC. Ogni dispositivo ha i suoi: le chiavi non si sincronizzano.
 - **Ordine e riserve** (`nucleo/cervelli.ts`, uguale per telefono e PC): si prova dall'alto. Se uno non risponde, ha finito la quota o rifiuta la chiave si passa al successivo. Chi ha finito la quota si salta per mezz'ora, chi non vede le foto si salta quando ce n'è una. Se non risponde nessuno, il messaggio resta in coda.
 - **Chiavi**: una per fornitore, cifrate sul telefono (`Chiave.kt`) e in `config.json` a 0600 sul PC. Entrano e non escono: l'app mostra solo le ultime quattro lettere. Ognuna vale solo per l'indirizzo con cui è stata salvata.
@@ -75,8 +74,19 @@ Alla prima apertura serve almeno una delle due strade; si possono usare insieme.
 ## Promemoria (`web/src/promemoria.tsx`, `Promemoria.kt`)
 Colazione, pranzo, spuntino e cena, chiesti alla prima apertura o una volta sola in Oggi. Le sveglie le tiene Android, inesatte di qualche minuto; tacciono se quel pasto c'è già, e con un provider si risponde dalla notifica. Dal browser si scarica un calendario.
 
-## Da sistemare (`web/src/sistemare.ts`)
-In cima alle Impostazioni, solo quando serve: chiave rifiutata o quota finita, notifiche negate, band ferma, dispositivo che non si vede da una settimana, copia mancante nel browser. Ogni voce porta al blocco giusto.
+## Da sistemare (`web/src/sistemare.ts`, `guasti.tsx`)
+Quello che ha bisogno di una persona: provider che rifiuta la chiave, ha finito la quota o ha perso il modello; notifiche bloccate; promemoria inghiottiti dal telefono (una sveglia passata e mai suonata, `Promemoria.persi`); band senza dati da più di due giorni; istruzioni della chat superate; copia mancante nel browser; alimenti doppi. I gravi si vedono in Oggi, uno alla volta; provider e band arrivano anche come notifica, subito e poi ogni tre giorni, mai di notte. Un computer spento non è un guasto: Ciba non ne ha bisogno.
+
+- `ISTRUZIONI` in `nucleo/prompt.ts` va alzato quando le istruzioni per le chat cambiano davvero: la risposta riporta il numero.
+- `nucleo/doppioni.ts`: `gemello()` riconosce lo stesso cibo all'arrivo, `doppioni()` e `unisci()` sistemano quelli già entrati. Cotto e crudo hanno calorie lontane e restano due.
+- `versionePubblica()`: solo nei rilasci pubblici, una domanda al giorno a GitHub.
+
+## Il consiglio di partenza (`nucleo/piano.ts`, `web/src/piano.tsx`)
+Da fermo con Mifflin-St Jeor, o Katch-McArdle se si sa la percentuale di grasso e torna con peso e altezza; per l'attività; più il passo, che è una percentuale del proprio peso. Freni: mai sotto il consumo da fermo, mai più di un quarto in meno, mai più del 15% in più, niente dimagrimento sotto il peso sano, niente numeri a minorenni, in gravidanza e in allattamento. Il grasso a occhio (Deurenberg) si mostra soltanto. È un consiglio: si cambia, e dopo due settimane contano i dati. Le prove lo passano su migliaia di corpi.
+
+## Senza modello, ma attenta (`nucleo/abitudini.ts`)
+- `ciSta()`: a pranzo e a cena, quanto resta e quali dei suoi piatti ci stanno. Tace se la giornata è incompleta o se resta poco: non deve mai sembrare un invito a mangiare meno.
+- `ritocchi()`: promemoria lontani dagli orari veri, o per pasti che non segna mai. Propone, non cambia da sola.
 
 ## Acqua e caffeina col dito (`nucleo/bere.ts`, `web/src/trascina.ts`)
 Si trascina la pastiglia in Oggi o la barra in «Da bere»: piano si va di uno in uno, in fretta si copre tutta la barra. In più nasce un sorso, in meno si accorciano gli ultimi; quello che sta dentro i pasti non si tocca.
@@ -84,7 +94,7 @@ Si trascina la pastiglia in Oggi o la barra in «Da bere»: piano si va di uno i
 ## Il margine d'errore
 Si disegna sempre uguale: pieno fino al minimo, trasparente fino al massimo, una linea sulla stima (`fascia-margine.tsx`). Il giorno è la somma dei margini dei pasti (`nucleo/margine.ts`).
 
-Lo stima sempre il modello, mai l'app. Per un pasto sta nel JSON (`kcal_min`, `kcal_max`, sul pasto intero); se si cambiano le quantità a mano sparisce, perché parlava di un altro piatto. Per il consumo si manda al modello il numero ricavato dai dati, con giorni e pesate, e torna `{"consumo":{"min","max","perche"}}`; un margine che non contiene il numero si scarta.
+Lo stima il modello, caso per caso e senza percentuali fisse; la persona può ritoccarlo, l'app non lo inventa mai. Per un pasto sta nel JSON (`kcal_min`, `kcal_max`, sul pasto intero); se il modello è certo lo lascia fuori, e non si disegna niente. Se si cambia una quantità a mano il margine la segue in proporzione (`conGrammi`); col pulsante «Margine» si trascinano i due estremi, che si fermano sulla linea della stima: quando ci arrivano tutti e due sparisce (`conEstremo`). Quello del pasto si sposta di conseguenza (`margineDopo`). Per il consumo si manda al modello il numero ricavato dai dati, con giorni e pesate, e torna `{"consumo":{"min","max","perche"}}`; un margine che non contiene il numero si scarta.
 
 ## Funzioni in più
 Spente di partenza, spiegate nelle Impostazioni: **piatto sulla bilancia** (una foto per ingrediente, pesi per differenza) e **copia i pasti di un giorno**.
@@ -129,6 +139,7 @@ Il nodo ascolta su questo computer e su Tailscale; la rete di casa si accende da
 
 ## Aperta da un link
 `npm run pagina` prepara in `dist-web/` la versione senza server (`web/src/vetrina.ts`): dati nel browser, chat con copia e incolla o chiamate dirette ai provider, chiave non cifrata (`web/src/chiavi.ts`), e un service worker per usarla senza rete. DeepSeek non accetta chiamate dalle pagine web e non si vede. `#esempio` apre un diario inventato (`web/src/esempio.ts`) in un archivio a parte che si rifà a ogni apertura.
+
 
 ## Pubblicare
 - `strumenti/immagini.ts` rifà icone, schermate e anteprima dal diario d'esempio.

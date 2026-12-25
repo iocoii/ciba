@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { CalendarCheck, ChevronLeft, ChevronRight, Scale, ScanText, Watch } from 'lucide-react';
 import { dataDi, giornoDi, sommaPasti, spostaGiorno, valoreVoce } from '../../nucleo/calcoli.ts';
-import { NUTRIENTI, RIF_ACQUA, RIF_CAFFEINA, type Nutriente } from '../../nucleo/tipi.ts';
+import { NUTRIENTI, RIF_CAFFEINA, type Nutriente } from '../../nucleo/tipi.ts';
 import { quantoFa, statoBand } from '../../nucleo/band.ts';
-import { rifDi } from '../../nucleo/persona.ts';
+import { rifAcqua, rifDi } from '../../nucleo/persona.ts';
 import { completo } from '../../nucleo/corpo.ts';
 import { lunediDi } from '../../nucleo/settimana.ts';
 import { app, useApp } from './stato.ts';
@@ -381,7 +381,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
               u="l"
               tinta="acqua"
               v={D.acqua.map(x => (x == null ? null : x / 1000))}
-              rif={(p.acqua_ml ?? RIF_ACQUA) / 1000}
+              rif={(p.acqua_ml ?? rifAcqua(p)) / 1000}
               f={n1}
               vuoto="Si riempie col primo bicchiere"
               larga

@@ -162,6 +162,9 @@ function Ciba() {
       else if (x.tipo === 'pasto' && x.id?.startsWith('settimana:')) {
         const lun = x.id.slice(10);
         setTimeout(() => apri({ tipo: 'settimana', lun }), 60);
+      } else if (x.tipo === 'pasto' && x.id?.startsWith('sistema:')) {
+        const k = x.id.slice(8) as Blocco;
+        setTimeout(() => apri({ tipo: 'imp', k }), 60);
       } else if (x.tipo === 'pasto' && x.id === 'spesa') {
         history.pushState({ v: 'spesa' }, '');
         setVista('spesa');

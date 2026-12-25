@@ -26,7 +26,7 @@ import { soloWeb } from './vetrina.ts';
 import type { Vai } from './main.tsx';
 import { giornoDi, nuovoId, dataDi, oraDi } from '../../nucleo/calcoli.ts';
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
-import { ALLERGENI, ATTIVITA, partenza } from '../../nucleo/persona.ts';
+import { ALLERGENI, ATTIVITA, grassoBuono } from '../../nucleo/persona.ts';
 import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
 import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
 import { promptScontrino } from '../../nucleo/prompt.ts';
@@ -35,8 +35,11 @@ import { app, useApp, type Preferenze } from './stato.ts';
 import { copia, nativo, salvaFile, telefono } from './guscio.ts';
 import { dataMedia, Foglio, n0 } from './pezzi.tsx';
 import { nomeCervello } from '../../nucleo/cervelli.ts';
+import { piano, RITMI, ritmoDa } from '../../nucleo/piano.ts';
+import { Consiglio, metaDi, Passo } from './piano.tsx';
 import { accesi, ScegliPromemoria } from './promemoria.tsx';
-import { daSistemare } from './sistemare.ts';
+import { TuttiGuasti } from './guasti.tsx';
+import { doppioni, unisci } from '../../nucleo/doppioni.ts';
 import { giorniDetti } from './ripete.tsx';
 
 const Gruppo = ({ t, children, nota }: { t: string; children: ReactNode; nota?: ReactNode }) => (
@@ -143,7 +146,7 @@ const TITOLI: Record<Blocco, string> = {
   corpo: 'Band e orologio',
   persona: 'Su di te',
   consigli: 'Consigli e funzioni',
-  dispositivi: 'Dispositivi',
+  dispositivi: 'Altri dispositivi',
   formato: 'Chat e agenti',
   dati: 'Dati e copie',
   aspetto: 'Aspetto',
@@ -161,26 +164,9 @@ const ICONE: Record<Blocco, typeof Bell> = {
 };
 const TEMI: Record<Preferenze['tema'], string> = { sistema: 'Come il telefono', chiaro: 'Chiaro', scuro: 'Scuro' };
 
-function useAvvisi() {
-  const [si, setSi] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!telefono) return;
-    const g = () => {
-      if (!document.hidden)
-        void nativo<{ avvisi: boolean }>('comeSfondo')
-          .then(x => setSi(x.avvisi))
-          .catch(() => {});
-    };
-    g();
-    document.addEventListener('visibilitychange', g);
-    return () => document.removeEventListener('visibilitychange', g);
-  }, []);
-  return si;
-}
 /** Un blocco per argomento, e sotto al nome come sta adesso: spesso basta leggerlo, senza aprire. */
 export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
-  const avvisi = useAvvisi();
   useEffect(() => {
     void a.ricaricaPc();
   }, []);
@@ -188,7 +174,6 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
   const sb = statoBand(a.a, giornoDi(new Date()));
   const pronti = a.pronti();
   const quanti = accesi().length;
-  const fare = daSistemare(a, avvisi);
   const come: [Blocco, string][] = [
     [
       'stima',
@@ -205,7 +190,16 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
         : 'Senza obiettivo',
     ],
     ...(telefono || soloWeb
-      ? ([['notifiche', quanti ? `${quanti} promemoria al giorno` : 'Nessun promemoria']] as [Blocco, string][])
+      ? ([
+          [
+            'notifiche',
+            a.tel && !a.tel.avvisi
+              ? 'Bloccate da Android'
+              : quanti
+                ? `${quanti} promemoria al giorno`
+                : 'Nessun promemoria',
+          ],
+        ] as [Blocco, string][])
       : []),
     ...(telefono
       ? ([
@@ -224,7 +218,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
             telefono
               ? a.nodi.length
                 ? a.nodi.map(n => n.nome).join(', ')
-                : 'Solo questo telefono'
+                : 'Facoltativo'
               : (a.pc?.nodi?.map(n => n.nome).join(', ') ?? '') || 'Collega il telefono',
           ],
         ] as [Blocco, string][])),
@@ -237,20 +231,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
       <header className="cima">
         <h1>Impostazioni</h1>
       </header>
-      {fare.length > 0 && (
-        <section className="da-fare" aria-label="Da sistemare">
-          <h2>Da sistemare</h2>
-          {fare.map(x => (
-            <button key={x.id} onClick={() => apri({ tipo: 'imp', k: x.dove })}>
-              <span>
-                <b>{x.t}</b>
-                <small>{x.dice}</small>
-              </span>
-              <ChevronRight size={18} />
-            </button>
-          ))}
-        </section>
-      )}
+      <TuttiGuasti apri={apri} />
       <div className="blocchi">
         {come.map(([k, dice]) => {
           const I = ICONE[k];
@@ -416,7 +397,7 @@ function Nodi({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
   return (
     <Gruppo
       t="I tuoi dispositivi"
-      nota="Ognuno ha una copia completa e funziona da solo. Quando si vedono, si scambiano quello che manca.">
+      nota="Ciba funziona tutta da sola qui: questo serve solo a chi vuole gli stessi dati anche su un altro dispositivo. Ognuno ha una copia completa, e quando si vedono si scambiano quello che manca.">
       {telefono ? (
         <div className="righe-imp">
           {a.nodi.map(n => (
@@ -641,13 +622,15 @@ function Persona() {
   const a = useApp();
   const p = a.a.profilo();
   const [t, setT] = useState('');
-  const stima = partenza(
-    p,
-    a.a
-      .tutte('peso')
-      .sort((x, y) => x.id.localeCompare(y.id))
-      .at(-1)?.d.kg,
-  );
+  const peso = a.a
+    .tutte('peso')
+    .sort((x, y) => x.id.localeCompare(y.id))
+    .at(-1)?.d.kg;
+  const conto = piano(p, peso);
+  const metti = (x: Partial<Profilo>) => {
+    const n = { ...p, ...x };
+    void a.metti('profilo', 'io', n);
+  };
   const campo = (k: keyof Profilo, nome: string, u: string) => (
     <label key={k}>
       {nome}
@@ -676,13 +659,53 @@ function Persona() {
           ? 'Puoi anche dirlo nella casella: «oggi peso 70,5», «voglio 110 g di proteine», «il caffè lo prendo amaro».'
           : undefined
       }>
+      <div className="obiettivo-c">
+        <div className="scelte" role="radiogroup" aria-label="Che cosa vuoi">
+          {(
+            [
+              ['giu', 'Dimagrire'],
+              ['fermo', 'Restare così'],
+              ['su', 'Mettere muscolo'],
+            ] as const
+          ).map(([k, nome]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={metaDi(p) === k}
+              onClick={() => metti({ ritmo_kg: ritmoDa(peso ?? 70, RITMI[k][k === 'giu' ? 1 : 0].k) })}>
+              <b>{nome}</b>
+            </button>
+          ))}
+        </div>
+        <Passo p={p} peso={peso} metti={ritmo_kg => metti({ ritmo_kg })} />
+        {p.grasso_pct != null && peso && p.altezza_cm && grassoBuono(p, peso) == null && (
+          <p className="nota-g">La percentuale di grasso non torna con peso e altezza: la ignoro.</p>
+        )}
+        <Consiglio
+          x={conto}
+          p={p}
+          peso={peso}
+          energia={p.energia_kcal}
+          proteine={p.proteine_g}
+          metti={v =>
+            metti({
+              energia_kcal: v.energia ?? conto?.energia,
+              proteine_g: v.proteine ?? conto?.proteine,
+              ...(v.energia == null && conto ? { ritmo_kg: conto.ritmo } : {}),
+            })
+          }
+        />
+      </div>
       <div className="modulo griglia">
-        {campo('energia_kcal', 'Energia', 'kcal')}
-        {campo('proteine_g', 'Proteine', 'g')}
+        {!conto && campo('energia_kcal', 'Energia', 'kcal')}
+        {!conto && campo('proteine_g', 'Proteine', 'g')}
         {campo('carboidrati_g', 'Carboidrati', 'g')}
         {campo('grassi_g', 'Grassi', 'g')}
         {campo('altezza_cm', 'Altezza', 'cm')}
         {campo('anno_nascita', 'Nato nel', '')}
+        {campo('grasso_pct', 'Grasso, se lo sai', '%')}
+        {campo('peso_meta', 'Peso meta', 'kg')}
         <label>
           Sesso
           <select
@@ -696,6 +719,17 @@ function Persona() {
             <option value="m">Uomo</option>
           </select>
         </label>
+        {p.sesso === 'f' && (
+          <label className="interruttore tutto">
+            <span>Sono incinta o allatto</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={!!p.gravidanza}
+              onChange={e => metti({ gravidanza: e.target.checked || undefined })}
+            />
+          </label>
+        )}
         <label className="tutto">
           Quanto ti muovi
           <select
@@ -710,14 +744,6 @@ function Persona() {
             ))}
           </select>
         </label>
-        {stima && stima.energia_kcal !== p.energia_kcal && (
-          <p className="nota-g">
-            Con questi dati la formula dà {stima.energia_kcal} kcal e {stima.proteine_g} g di proteine.{' '}
-            <button type="button" className="link" onClick={() => void a.metti('profilo', 'io', { ...p, ...stima })}>
-              Usa questi
-            </button>
-          </p>
-        )}
         <div className="tutto allergie">
           <span>Allergie o intolleranze</span>
           <div className="pastiglie">
@@ -863,7 +889,10 @@ function Corpo() {
   if (s && !s.c_e)
     return (
       <Gruppo t="Band e corpo">
-        <p className="detto-da">Health Connect non c’è su questo telefono: i dati arrivano dal computer.</p>
+        <p className="detto-da">
+          Health Connect c’è da Android 14 in poi, e su questo telefono manca. Passi, sonno e peso possono entrare da un
+          file: Dati e copie → Apri un file.
+        </p>
       </Gruppo>
     );
   return (
@@ -1073,6 +1102,37 @@ const Prova = ({ avvisi }: { avvisi: boolean }) => (
   </button>
 );
 
+/** Lo stesso cibo scritto in due modi: si vede quali, e si uniscono insieme. */
+function Doppi() {
+  const a = useApp();
+  const l = doppioni(a.a);
+  if (!l.length) return null;
+  const fai = async () => {
+    const r = unisci(a.a, l);
+    const prima = r.map(x => a.a.righe.get(`${x.t}/${x.id}`)!);
+    await a.scrivi(r);
+    a.di(l.length === 1 ? 'Uniti' : `Uniti ${l.length} alimenti`, {
+      nome: 'Annulla',
+      fai: () => void a.scrivi(prima.map((x, i) => ({ ...x, agg: Math.max(Date.now(), r[i].agg + 1) }) as Riga)),
+    });
+  };
+  return (
+    <div className="doppi">
+      <h3>Scritti in due modi</h3>
+      <ul>
+        {l.slice(0, 8).map(x => (
+          <li key={x.via}>
+            <s>{x.nomi[1]}</s> diventa <b>{x.nomi[0]}</b>
+          </li>
+        ))}
+      </ul>
+      {l.length > 8 && <p className="nota-g">E altri {l.length - 8}.</p>}
+      <button className="secondario" onClick={() => void fai().catch(errore)}>
+        {l.length === 1 ? 'Uniscili' : 'Uniscili tutti'}
+      </button>
+    </div>
+  );
+}
 function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
   const a = useApp();
   const f = useRef<HTMLInputElement>(null);
@@ -1109,6 +1169,7 @@ function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
           ? `Band: ${sb.giorni} giorni di dati, gli ultimi del ${dataMedia(dataDi(sb.ultimo))} (${quantoFa(sb.ultimo, oggi)}).`
           : undefined
       }>
+      <Doppi />
       <p className="detto-da">
         {telefono
           ? 'Ogni giorno una copia va da sola in Documenti/Ciba, e resta anche se togli l’app.'

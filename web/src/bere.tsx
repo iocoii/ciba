@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Coffee, Droplet, Minus, Plus, X } from 'lucide-react';
 import { bereDel, bevandeRapide, dosi, giornoDi, residuo, ultimoSorso, type Bevuta } from '../../nucleo/calcoli.ts';
-import { ACQUA, RIF_ACQUA, RIF_CAFFEINA } from '../../nucleo/tipi.ts';
+import { ACQUA, RIF_CAFFEINA } from '../../nucleo/tipi.ts';
 import { useApp } from './stato.ts';
 import { Foglio, n0, n1, useLarghezza } from './pezzi.tsx';
+import { rifAcqua } from '../../nucleo/persona.ts';
 import { acquaDi, caffe as limiteCaffe, hm } from '../../nucleo/corpo.ts';
 import { dettoCaffe } from './corpo.tsx';
 import { vibra } from './guscio.ts';
@@ -412,7 +413,7 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
       <details className="altro">
         <summary>Riferimenti</summary>
         <div className="modulo griglia">
-          {rif('acqua_ml', RIF_ACQUA, 'ml', 'Da bere al giorno')}
+          {rif('acqua_ml', rifAcqua(p), 'ml', 'Da bere al giorno')}
           {rif('caffeina_mg', RIF_CAFFEINA, 'mg', 'Caffeina al giorno')}
         </div>
         <p className="nota-g">

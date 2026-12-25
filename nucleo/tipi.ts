@@ -163,6 +163,8 @@ export interface Profilo {
   /** quanto ci si muove di solito: moltiplica il consumo a riposo */ attivita?: number;
   /** chiavi di ALLERGENI */ allergie?: string[];
   /** il peso a cui si vuole arrivare, se si vuole */ peso_meta?: number;
+  /** percentuale di grasso, se la si sa: rende il conto più preciso */ grasso_pct?: number;
+  /** incinta o in allattamento: le formule non valgono e non si danno obiettivi */ gravidanza?: boolean;
   /** ha già visto la schermata di benvenuto */ iniziato?: boolean;
 }
 /** Una cosa comprata, se si ha voglia di dirlo. È un indizio, non un inventario: scade da sola dopo `dura` giorni. */

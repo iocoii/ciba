@@ -3,6 +3,7 @@
 import { soloWeb } from './vetrina.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUp, Check, ChevronRight, KeyRound, Laptop, Plus, Trash2 } from 'lucide-react';
+import { CODEX } from '../../nucleo/casa.ts';
 import { host, indirizzoBuono, LUNA, nomeCervello, type Cervello } from '../../nucleo/cervelli.ts';
 import { FORNITORI, modelloBuono } from '../../nucleo/motori.ts';
 import { giornoDi, nuovoId, oraDi } from '../../nucleo/calcoli.ts';
@@ -41,7 +42,8 @@ const sotto = (c: Cervello) =>
 
 export function Cervelli({ apri, locale }: { apri: Vai['apri']; locale: boolean }) {
   const a = useApp();
-  const l = a.cervelli();
+  // Senza un computer collegato Luna non esiste, e non se ne parla.
+  const l = a.cervelli().filter(c => c.id !== LUNA || !telefono || a.nodi.length > 0);
   const accesi = l.filter(c => c.acceso && (c.id !== LUNA || !telefono || a.nodi.length > 0));
   const chi = (c: Cervello) =>
     l.filter(x => nomeCervello(x) === nomeCervello(c)).length > 1
@@ -56,6 +58,7 @@ export function Cervelli({ apri, locale }: { apri: Vai['apri']; locale: boolean 
             <li key={c.id} className={c.acceso ? '' : 'spento'}>
               <button
                 className="apri"
+                data-rotto={s.tono === 'male' || undefined}
                 disabled={!telefono && !locale}
                 onClick={() => apri({ tipo: 'cervello', id: c.id })}>
                 <span className="posto">{c.id === LUNA ? <Laptop size={19} /> : <KeyRound size={19} />}</span>
@@ -189,7 +192,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
       {dice.t}
     </p>
   );
-  if (id === LUNA)
+  if (CODEX && id === LUNA)
     return (
       <Foglio titolo="Luna" chiudi={chiudi} alto>
         <p className="detto-da">

@@ -1,5 +1,6 @@
 // Il cuore dell'app: tiene l'archivio in memoria, lo salva qui, manda i messaggi al cervello e si allinea con gli altri nodi.
 // Nessun nodo è necessario agli altri: ognuno ha tutti i dati e quando ne incontra un altro si scambiano le novità.
+import { CODEX } from '../../nucleo/casa.ts';
 import { chiaveQui, httpQui } from './chiavi.ts';
 import { diretto, esempio, soloWeb, tieniSenzaRete } from './vetrina.ts';
 import { useSyncExternalStore } from 'react';
@@ -32,6 +33,7 @@ import {
   messaggioMargine,
   messaggioSpesa,
   SISTEMA_MARGINE,
+  ISTRUZIONI,
   promptEsterno,
   promptScontrino,
   SISTEMA,
@@ -51,10 +53,12 @@ import {
   type Valori,
   type Voce,
 } from '../../nucleo/tipi.ts';
-import { copia, nativo, rete, telefono, vibra } from './guscio.ts';
+import { copia, incolla, nativo, rete, telefono, vibra } from './guscio.ts';
 import { allenamentoStrano, righeBand } from '../../nucleo/band.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
+import { chiediAvvisi, daSistemare } from './sistemare.ts';
 import { DOMANDA, type Promemoria } from './promemoria.tsx';
+import { margineDopo } from '../../nucleo/margine.ts';
 import { regolaBere, type CosaBevi } from '../../nucleo/bere.ts';
 import { compra } from '../../nucleo/dispensa.ts';
 import { avanzi, daSegnare, radiceRip } from '../../nucleo/ripete.ts';
@@ -100,6 +104,9 @@ export interface Nodo {
 export interface Preferenze {
   /** l'ultimo riepilogo aperto, dal suo lunedì */ settimanaVista?: string;
   /** false: niente notifica la domenica */ riepilogo?: boolean;
+  /** l'ultima risposta incollata veniva da istruzioni superate */ istruzioniVecchie?: boolean;
+  /** quale chat apre il pulsante */ chatQuale?: ChatNota;
+  /** l'ultimo «che cosa ci sta» chiuso */ ciStaVia?: string;
   /** i promemoria dei pasti. Assente: non gliel'ho ancora chiesto. Vuoto: ha detto di no */ promemoria?: Promemoria[];
   /** l'ultima volta che ha scaricato una copia */ copiaFatta?: string;
   /** false: niente segnali in Oggi */ segnali?: boolean;
@@ -131,6 +138,13 @@ export interface Avviso {
   tono?: 'errore';
 }
 
+export const CHAT = {
+  chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/' },
+  gemini: { nome: 'Gemini', url: 'https://gemini.google.com/app' },
+  claude: { nome: 'Claude', url: 'https://claude.ai/new' },
+} as const;
+export type ChatNota = keyof typeof CHAT;
+
 /** Capita di incollare qui il prompt invece della risposta. */
 export const ePrompt = (t: string) =>
   t.includes('sei il mio stimatore di pasti') || t.includes('leggi i miei scontrini della spesa');
@@ -156,6 +170,10 @@ export class App {
   /** lo stato del computer, quando l'app è aperta nel suo browser */
   pc: StatoPc | null = null;
   /** che cosa non si è riusciti a leggere da Health Connect */ erroriCorpo: string[] = [];
+  /** che cosa permette Android adesso, e quanti promemoria ha inghiottito */ tel: {
+    avvisi: boolean;
+    persi: number;
+  } | null = null;
   pref: Preferenze = {
     tema: 'sistema',
     motore: 'luna',
@@ -252,7 +270,21 @@ export class App {
     }
     this.risveglia();
   }
+  async guardaTelefono() {
+    if (!telefono) return;
+    const x = await nativo<{ avvisi: boolean; persi?: number }>('comeSfondo').catch(() => null);
+    if (x && (x.avvisi !== this.tel?.avvisi || (x.persi ?? 0) !== this.tel?.persi)) {
+      this.tel = { avvisi: x.avvisi, persi: x.persi ?? 0 };
+      this.cambia();
+    }
+  }
+  async sbloccaAvvisi() {
+    await chiediAvvisi();
+    await this.guardaTelefono();
+  }
   risveglia() {
+    void this.guardaTelefono();
+    void this.rispostaPronta();
     void this.comandi()
       .then(() => this.corpo())
       .then(() => this.sincronizza())
@@ -277,6 +309,7 @@ export class App {
       await this.interpretaDaSolo().catch(() => {});
       await this.inCoda;
       await this.avvisaSettimana().catch(() => {});
+      await this.avvisaGuasti().catch(() => {});
       await this.copiaGiornaliera();
       await this.sincronizza();
       return this.invii.filter(i => i.stato === 'coda').length;
@@ -378,7 +411,33 @@ export class App {
   completo(giorno: string, si: boolean) {
     return this.metti('giorno', giorno, { completo: si });
   }
+  /** Chi l'ha scaricata da GitHub non deve andare a cercare le versioni nuove: una domanda al giorno, senza dire chi è. */
+  private async versionePubblica() {
+    const repo = import.meta.env.VITE_REPO as string;
+    if (!telefono || !repo || this.nuova) return;
+    const oggi = giornoDi(new Date());
+    if ((await leggiCosa('versione-chiesta')) === oggi) return;
+    const x = await rete({
+      url: `https://api.github.com/repos/${repo}/releases/latest`,
+      metodo: 'GET',
+      intestazioni: { 'user-agent': 'Ciba' },
+    });
+    if (x.stato !== 200) return;
+    await salvaCosa('versione-chiesta', oggi);
+    const d = JSON.parse(x.testo) as { tag_name: string; assets?: { name: string; browser_download_url: string }[] };
+    const apk = d.assets?.find(z => z.name.endsWith('.apk'))?.browser_download_url;
+    const n = (v: string) =>
+      v
+        .replace(/^v/, '')
+        .split('.')
+        .reduce((s, y) => s * 1000 + (Number.parseInt(y) || 0), 0);
+    if (apk && n(d.tag_name) > n(import.meta.env.VITE_VERSIONE as string)) {
+      this.nuova = { url: apk, codice: Infinity };
+      this.cambia();
+    }
+  }
   private async versioni() {
+    void this.versionePubblica().catch(() => {});
     if (!telefono || Date.now() - this.controllo < 10 * 60_000 || !this.nodi.some(n => n.vivo)) return;
     this.controllo = Date.now();
     const { codice } = await nativo<{ codice: number }>('versione').catch(() => ({ codice: Infinity }));
@@ -1017,6 +1076,15 @@ export class App {
           ? new Date(inv.creato)
           : dataDi(inv.giorno);
     const l = inv && !inv.spesa ? leggi(trovaJson(testo), quando) : letto;
+    // Chi segue istruzioni vecchie non mette il numero, e i pasti arrivano senza margine.
+    if (!soloSpesa && l.azioni.some(z => z.tipo === 'pasto')) {
+      const q = trovaJson(testo) as { istruzioni?: unknown };
+      const vecchie =
+        q.istruzioni != null
+          ? Number(q.istruzioni) < ISTRUZIONI
+          : !l.azioni.some(z => z.tipo === 'pasto' && z.pasto.margine);
+      if (vecchie !== !!this.pref.istruzioniVecchie) await this.preferenze({ istruzioniVecchie: vecchie });
+    }
     // Era la correzione di un pasto già segnato: la risposta lo sostituisce, non ne aggiunge un altro.
     if (inv?.pastoId && this.a.prendi('pasto', inv.pastoId))
       l.azioni = l.azioni.map((z, i) => {
@@ -1262,7 +1330,7 @@ export class App {
       'pasto',
       pid,
       c
-        ? { ...c.d, voci: [...c.d.voci, voce], margine: undefined }
+        ? { ...c.d, voci: [...c.d.voci, voce], margine: margineDopo(c.d.margine, c.d.voci, [...c.d.voci, voce]) }
         : { giorno, ora, momento, titolo: d.nome, voci: [voce], fonte: { tipo: 'mano' }, creato: Date.now() },
     );
     vibra(12);
@@ -1321,6 +1389,44 @@ export class App {
     return gruppoDi(nome);
   }
   /** La domenica sera, una volta sola. Se il telefono dormiva arriva appena si sveglia, ma non oltre il lunedì. */
+  /** Un guasto serio si dice anche ad app chiusa: subito, e poi ogni tre giorni finché resta. */
+  private async avvisaGuasti() {
+    if (!telefono) return;
+    const detti = (await leggiCosa<Record<string, number>>('guasti-detti')) ?? {};
+    const l = daSistemare(this).filter(x => x.avvisa);
+    const ora = new Date().getHours();
+    for (const x of l) {
+      // Di notte si aspetta: non è mai così urgente.
+      if (Date.now() - (detti[x.id] ?? 0) < 3 * 864e5 || ora < 8 || ora >= 22) continue;
+      await nativo('avvisa', { id: `guasto-${x.id}`, pasto: `sistema:${x.dove}`, titolo: x.t, testo: x.dice });
+      detti[x.id] = Date.now();
+    }
+    for (const k of Object.keys(detti)) if (!l.some(x => x.id === k)) delete detti[k];
+    await salvaCosa('guasti-detti', detti);
+  }
+  // ---- il giro con la chat ----
+  /** Apre la chat scelta. Al ritorno, sul telefono, se negli appunti c'è una risposta nuova entra da sola. */
+  apriChat() {
+    this.attesaChat = Date.now();
+    const x = document.createElement('a');
+    x.href = CHAT[this.pref.chatQuale ?? 'chatgpt'].url;
+    x.target = '_blank';
+    x.rel = 'noreferrer';
+    x.click();
+  }
+  private attesaChat = 0;
+  private async rispostaPronta() {
+    if (!telefono || !this.attesaChat || document.hidden) return;
+    if (Date.now() - this.attesaChat < 3000) return;
+    const da = this.attesaChat;
+    this.attesaChat = 0;
+    if (Date.now() - da > 60 * 60_000) return;
+    const t = (await incolla().catch(() => '')).trim();
+    if (!t || !sembraJson(t) || ePrompt(t)) return;
+    const h = impronta(t);
+    if (((await leggiCosa<{ h: string }[]>('importati')) ?? []).some(x => x.h === h)) return;
+    await this.importa(t).catch(e => this.di((e as Error).message, undefined, 'errore'));
+  }
   private async avvisaSettimana() {
     if (!telefono || this.pref.riepilogo === false) return;
     const adesso = new Date();
@@ -1352,7 +1458,8 @@ export class App {
   // ---- cervelli ----
   /** I fornitori in ordine d'uso. Sul computer sono i suoi, sul telefono quelli del telefono. */
   cervelli(): Cervello[] {
-    return diretto ? (this.pref.cervelli ?? (telefono ? [luna()] : [])) : (this.pc?.cervelli ?? []);
+    const l = diretto ? (this.pref.cervelli ?? (telefono ? [luna()] : [])) : (this.pc?.cervelli ?? []);
+    return CODEX ? l : l.filter(c => c.id !== LUNA);
   }
   private salvaCervelli(l: Cervello[]) {
     return this.preferenze({ cervelli: l });

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import { daMostrare, segnali, type Segnale } from '../../nucleo/segnali.ts';
+import { ciSta } from '../../nucleo/abitudini.ts';
 import { app, useApp } from './stato.ts';
 import { Scheda } from './grafici.tsx';
 import { vibra } from './guscio.ts';
@@ -62,7 +63,12 @@ export function UnSegnale({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
   const l = useSegnali();
   // Un dubbio che nessuno può sciogliere non si mostra in prima pagina.
-  const s = daMostrare(a.a, a.conModello() ? l : l.filter(x => x.certo))[0];
+  // Se c'è già «che cosa ci sta a cena», le proteine della sera direbbero la stessa cosa.
+  const doppio = !!ciSta(a.a);
+  const s = daMostrare(
+    a.a,
+    l.filter(x => (x.certo || a.conModello()) && !(doppio && x.id === 'sera-proteine')),
+  )[0];
   if (!s || a.pref.segnali === false || a.invii.some(i => i.segnale === s.id)) return null;
   return (
     <article className={`segnale ${s.certo ? '' : 'incerto'} ${s.peso >= 90 ? 'forte' : ''}`} key={s.id}>

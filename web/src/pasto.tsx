@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Braces, ChevronRight, Minus, Plus, Repeat2, Trash2 } from 'lucide-react';
+import { ArrowUp, Braces, ChevronRight, Minus, MoveHorizontal, Plus, Repeat2, Trash2 } from 'lucide-react';
 import { giornoDi, momentoDa, nonTorna, somma, sommaPasti, valoreVoce } from '../../nucleo/calcoli.ts';
 import { MOMENTI, NUTRIENTI, type Alimento, type Nutriente, type Valori, type Voce } from '../../nucleo/tipi.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
+import { ISTRUZIONI } from '../../nucleo/prompt.ts';
 import { esporta } from '../../nucleo/formato.ts';
 import { rifDi } from '../../nucleo/persona.ts';
 import { daTabella } from '../../nucleo/tabella.ts';
@@ -10,7 +11,7 @@ import type { Vai } from './main.tsx';
 import { app, useApp } from './stato.ts';
 import { Barra, Foglio, Foto, kcal, maiusc, n0, n1 } from './pezzi.tsx';
 import { copia, vibra } from './guscio.ts';
-import { fasciaPasto } from '../../nucleo/margine.ts';
+import { conEstremo, conGrammi, fasciaPasto, haMargine, margineDopo, senzaMargine } from '../../nucleo/margine.ts';
 import { FasciaMargine } from './fascia-margine.tsx';
 import { SiSegna } from './ripete.tsx';
 
@@ -73,26 +74,42 @@ function RigaVoce({
   apriAlimento,
 }: {
   v: Voce;
-  cambia: (g: number) => void;
+  cambia: (v: Voce) => void;
   fine: () => void;
   togli: () => void;
   apriAlimento: () => void;
 }) {
   const [aperta, setAperta] = useState(false);
   const [max, setMax] = useState(() => Math.max(20, (v.max ?? 0) * 1.25, v.grammi * 1.9));
-  const da = useRef<{ x: number; g: number; mosso: boolean; l: number } | null>(null);
+  const da = useRef<{ x: number; g: number; mosso: boolean; l: number; sx: number } | null>(null);
   const [tira, setTira] = useState(false);
-  const largo = v.min != null && v.max != null && v.max > v.min && v.min <= v.grammi && v.max >= v.grammi;
+  const largo = haMargine(v);
+  // Con «Margine» premuto il dito sposta un estremo, e la stima resta dov'è.
+  const [estremi, setEstremi] = useState(false);
+  const [lato, setLato] = useState<'min' | 'max' | null>(null);
+  // Si scala sempre dalla voce com'era quando il dito si è posato: arrotondando a ogni passo il margine si perderebbe per strada.
+  const parte = useRef(v);
+  const lati = useRef<'min' | 'max' | null>(null);
   const metti = (g: number) => {
     const p = passoDi(g);
     const q = Math.max(0, Math.min(5000, Math.round(g / p) * p));
     if (q !== v.grammi) {
       vibra(4);
-      cambia(q);
+      cambia(conGrammi(parte.current, q));
+    }
+  };
+  const sposta = (l: 'min' | 'max', g: number) => {
+    const p = passoDi(v.grammi) > 1 ? passoDi(v.grammi) / 5 : 1;
+    // Vicino alla linea si aggancia: è lì che il margine finisce.
+    const q = Math.abs(g - v.grammi) < max * 0.02 ? v.grammi : Math.max(0, Math.round(g / p) * p);
+    const n = conEstremo(v, l, q);
+    if (n.min !== v.min || n.max !== v.max) {
+      vibra(q === v.grammi ? 12 : 4);
+      cambia(n);
     }
   };
   return (
-    <div className={`voce ${aperta ? 'aperta' : ''} ${tira ? 'tira' : ''}`}>
+    <div className={`voce ${aperta ? 'aperta' : ''} ${tira ? 'tira' : ''} ${estremi ? 'a-margine' : ''}`}>
       <div
         className="corsa"
         role="slider"
@@ -103,25 +120,40 @@ function RigaVoce({
         aria-valuenow={Math.round(v.grammi)}
         aria-valuetext={`${n0(v.grammi)} grammi`}
         onPointerDown={e => {
-          da.current = { x: e.clientX, g: v.grammi, mosso: false, l: e.currentTarget.clientWidth };
+          const b = e.currentTarget.getBoundingClientRect();
+          parte.current = v;
+          da.current = { x: e.clientX, g: v.grammi, mosso: false, l: b.width, sx: b.left };
         }}
         onPointerMove={e => {
           const d = da.current;
           if (!d) return;
           if (!d.mosso && Math.abs(e.clientX - d.x) > 6) {
             d.mosso = true;
+            if (estremi) {
+              // Si prende l'estremo dalla parte in cui è il dito; se sono tutti e due sulla linea, quello verso cui si tira.
+              const qui = ((e.clientX - d.sx) / d.l) * max;
+              const l = largo ? (qui < v.grammi ? 'min' : 'max') : e.clientX < d.x ? 'min' : 'max';
+              setLato(l);
+              lati.current = l;
+              d.g = largo ? v[l]! : v.grammi;
+            }
             d.x = e.clientX;
             setTira(true);
             e.currentTarget.setPointerCapture(e.pointerId);
           }
-          if (d.mosso) metti(d.g + ((e.clientX - d.x) / d.l) * max);
+          if (d.mosso) {
+            const g = d.g + ((e.clientX - d.x) / d.l) * max;
+            if (estremi && lati.current) sposta(lati.current, g);
+            else metti(g);
+          }
         }}
         onPointerUp={() => {
           const d = da.current;
           da.current = null;
           if (d?.mosso) {
             setTira(false);
-            setMax(Math.max(20, v.grammi) * 1.9);
+            setLato(null);
+            setMax(Math.max(20, v.grammi * 1.9, (v.max ?? 0) * 1.25));
             fine();
           } else if (d) setAperta(!aperta);
         }}
@@ -129,8 +161,10 @@ function RigaVoce({
           if (da.current?.mosso) fine();
           da.current = null;
           setTira(false);
+          setLato(null);
         }}
         onKeyDown={e => {
+          parte.current = v;
           const s = passoDi(v.grammi) * (e.shiftKey ? 5 : 1);
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
             e.preventDefault();
@@ -145,12 +179,25 @@ function RigaVoce({
         }}>
         {largo && <span className="forse" style={{ transform: `scaleX(${Math.min(1, v.max! / max)})` }} />}
         <span className="pieno" style={{ transform: `scaleX(${Math.min(1, (largo ? v.min! : v.grammi) / max)})` }} />
-        {largo && <span className="linea-q" style={{ left: `${Math.min(100, (v.grammi / max) * 100)}%` }} />}
+        {(largo || estremi) && (
+          <span className="linea-q" style={{ left: `${Math.min(100, (v.grammi / max) * 100)}%` }} />
+        )}
+        {estremi &&
+          (['min', 'max'] as const).map(l => (
+            <span
+              key={l}
+              className={`presa-m ${l} ${lato === l ? 'viva' : ''}`}
+              style={{ left: `${Math.min(100, ((largo ? v[l]! : v.grammi) / max) * 100)}%` }}
+            />
+          ))}
         <span className="nome">
           <b>{v.nome}</b>
           <small>
-            {COME[v.come]}
-            {v.perche && v.come !== 'corretta' ? `: ${v.perche}` : ''}
+            {estremi
+              ? largo
+                ? `fra ${n0(v.min)} e ${n0(v.max)} g`
+                : 'nessun margine: è certo'
+              : `${COME[v.come]}${v.perche && v.come !== 'corretta' ? `: ${v.perche}` : ''}`}
           </small>
         </span>
         <span className="gr">
@@ -163,6 +210,7 @@ function RigaVoce({
             <button
               aria-label="Meno"
               onClick={() => {
+                parte.current = v;
                 metti(v.grammi - passoDi(v.grammi));
                 fine();
               }}>
@@ -178,7 +226,7 @@ function RigaVoce({
                 onBlur={e => {
                   const g = Number(e.target.value.replace(',', '.'));
                   if (g >= 0 && g !== v.grammi && Number.isFinite(g)) {
-                    cambia(g);
+                    cambia(conGrammi(v, g));
                     fine();
                   }
                 }}
@@ -191,16 +239,40 @@ function RigaVoce({
             <button
               aria-label="Più"
               onClick={() => {
+                parte.current = v;
                 metti(v.grammi + passoDi(v.grammi));
                 fine();
               }}>
               <Plus size={18} />
             </button>
           </div>
-          {v.min != null && (
-            <span className="fra">
-              fra {n0(v.min)} e {n0(v.max)} g
-            </span>
+          <button
+            type="button"
+            className="tasto-m"
+            aria-pressed={estremi}
+            onClick={() => {
+              vibra(8);
+              setEstremi(!estremi);
+            }}>
+            <MoveHorizontal size={17} />
+            Margine
+          </button>
+          {estremi && (
+            <p className="nota-g">
+              Trascina i due estremi sulla barra: la stima resta ferma. Portandoli tutti e due sulla linea il margine
+              sparisce.{' '}
+              {largo && (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    cambia(senzaMargine(v));
+                    fine();
+                  }}>
+                  Toglilo subito
+                </button>
+              )}
+            </p>
           )}
           <button className="link" onClick={apriAlimento}>
             Valori per 100 g
@@ -279,18 +351,15 @@ export function FoglioPasto({
   if (!r) return null;
   const p = r.d;
   const s = somma(voci).valori;
-  const largo = fasciaPasto({ voci, margine: p.margine });
+  const largo = fasciaPasto({ voci, margine: voci === p.voci ? p.margine : margineDopo(p.margine, p.voci, voci) });
   const inv = a.invii.find(i => i.pastoId === id);
   const av = a.a.prendi('avanzo', id)?.d.porzioni ?? 0;
-  const cambia = (i: number, g: number) =>
-    setVoci(l =>
-      l.map((v, j) => {
-        if (j !== i) return v;
-        const { min: _a, max: _b, ...x } = v;
-        return { ...x, grammi: g, come: 'corretta' as const };
-      }),
-    );
-  const salva = (v = ult.current) => void app.pasto(id, { voci: v, margine: undefined }); // cambiate le quantità, il margine di prima non vale più
+  // «fine» arriva nello stesso gesto dell'ultimo cambiamento: si tiene aggiornato subito, senza aspettare il disegno.
+  const cambia = (i: number, v: Voce) => {
+    ult.current = ult.current.map((x, j) => (j === i ? v : x));
+    setVoci(ult.current);
+  };
+  const salva = (v = ult.current) => void app.pasto(id, { voci: v, margine: margineDopo(p.margine, p.voci, v) });
   const oggi = giornoDi(new Date());
   return (
     <Foglio titolo={p.titolo} chiudi={chiudi} alto>
@@ -350,7 +419,7 @@ export function FoglioPasto({
           <RigaVoce
             key={`${v.alimento}-${i}`}
             v={v}
-            cambia={g => cambia(i, g)}
+            cambia={x => cambia(i, x)}
             fine={() => salva()}
             togli={() => {
               const x = voci.filter((_, j) => j !== i);
@@ -442,8 +511,8 @@ export function FoglioPasto({
         </button>
         <button
           onClick={() =>
-            void copia(JSON.stringify({ ciba: 2, pasti: [esporta(p, voci)] }, null, 1)).then(() =>
-              app.di('JSON copiato'),
+            void copia(JSON.stringify({ ciba: 2, istruzioni: ISTRUZIONI, pasti: [esporta(p, voci)] }, null, 1)).then(
+              () => app.di('JSON copiato'),
             )
           }>
           <Braces size={18} />

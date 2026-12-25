@@ -20,7 +20,7 @@ import { cercaPasti, momentoDa, oraDi, giornoDi, soliti, sommaPasti } from '../.
 import { giorniFa } from '../../nucleo/band.ts';
 import { avanzi } from '../../nucleo/ripete.ts';
 import { sembraJson } from '../../nucleo/json.ts';
-import { app, useApp } from './stato.ts';
+import { app, CHAT, useApp } from './stato.ts';
 import { prendiFoto, type FotoPresa } from './foto.ts';
 import { copia, nativo, telefono, vibra } from './guscio.ts';
 import { incollaSubito } from './json.tsx';
@@ -78,6 +78,9 @@ function SenzaModello({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         </div>
       )}
       <div className="strade">
+        <button className="chat" onClick={() => a.apriChat()}>
+          {CHAT[a.pref.chatQuale ?? 'chatgpt'].nome}
+        </button>
         <button
           className="principale"
           onClick={() => {
@@ -85,7 +88,7 @@ function SenzaModello({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
             void incollaSubito((testo, perche) => apri({ tipo: 'json', testo, perche }));
           }}>
           <ClipboardPaste size={19} />
-          Incolla dalla chat
+          Incolla
         </button>
         <button aria-label="Codice a barre" onClick={() => apri({ tipo: 'barre', giorno })}>
           <ScanBarcode size={22} />

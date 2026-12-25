@@ -1,7 +1,9 @@
 // La prima volta: quattro passi, tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
-import { ALLERGENI, ATTIVITA, etaDi, partenza } from '../../nucleo/persona.ts';
+import { ALLERGENI, ATTIVITA, etaDi, grassoBuono } from '../../nucleo/persona.ts';
+import { grassoAOcchio, piano, RITMI, ritmoDa, type Meta } from '../../nucleo/piano.ts';
+import { Consiglio, metaDi, Passo } from './piano.tsx';
 import { haScelto, SceltaStima } from './scelta.tsx';
 import { accendi, accesi, ScegliPromemoria } from './promemoria.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
@@ -16,10 +18,10 @@ export const serveInizio = () => {
   const p = app.a.profilo();
   return !p.iniziato && p.energia_kcal == null && !app.a.tutte('pasto').length;
 };
-const METE = [
-  { r: 0, nome: 'Restare così' },
-  { r: 0.25, nome: 'Salire di peso' },
-  { r: -0.4, nome: 'Scendere di peso' },
+const METE: { k: Meta; nome: string }[] = [
+  { k: 'giu', nome: 'Dimagrire' },
+  { k: 'fermo', nome: 'Restare così' },
+  { k: 'su', nome: 'Mettere muscolo' },
 ];
 const num = (t: string) => {
   const v = Number(t.replace(',', '.'));
@@ -63,8 +65,9 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     [kg, setKg] = useState('');
   const [link, setLink] = useState<string | null>(null);
   const [salute, setSalute] = useState<boolean | null>(null);
-  const [en, setEn] = useState(''),
-    [pr, setPr] = useState('');
+  const [grasso, setGrasso] = useState(''),
+    [meta, setMeta] = useState('');
+  const [mio, setMio] = useState<{ energia?: number; proteine?: number }>({});
   useEffect(() => {
     if (telefono)
       void nativo<{ c_e: boolean }>('salute', { azione: 'stato' })
@@ -75,16 +78,36 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   useEffect(() => {
     if (!serveInizio()) fatto();
   }, [a.versione()]);
-  const intero = useMemo<Profilo>(() => ({ ...p, anno_nascita: num(anno), altezza_cm: num(alt) }), [p, anno, alt]);
+  const intero = useMemo<Profilo>(
+    () => ({ ...p, anno_nascita: num(anno), altezza_cm: num(alt), grasso_pct: num(grasso), peso_meta: num(meta) }),
+    [p, anno, alt, grasso, meta],
+  );
   const eta = etaDi(intero);
-  const conto = partenza(intero, num(kg));
-  const piccolo = eta != null && eta < 18;
+  const peso = num(kg);
+  // Cambiando il peso, il passo scelto resta la stessa percentuale.
+  const prima = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (peso && peso >= 30) {
+      const r = p.ritmo_kg ?? 0;
+      if (r) setP(x => ({ ...x, ritmo_kg: ritmoDa(peso, r / (prima.current ?? 70)) }));
+      prima.current = peso;
+    }
+  }, [peso]);
+  const conto = piano(intero, peso);
+  const occhio = grassoAOcchio(intero, peso);
+  const grassoStrano = num(grasso) != null && !!peso && !!num(alt) && grassoBuono(intero, peso) == null;
   const chiudi = async () => {
-    const e = num(en) ?? conto?.energia_kcal,
-      q = num(pr) ?? conto?.proteine_g;
-    const pulito = Object.fromEntries(Object.entries(intero).filter(([, v]) => v != null)) as Profilo;
+    const e = mio.energia ?? conto?.energia,
+      q = mio.proteine ?? conto?.proteine;
+    const pulito = Object.fromEntries(
+      Object.entries({
+        ...intero,
+        ritmo_kg: conto?.ritmo ?? 0,
+        ...(grassoStrano ? { grasso_pct: undefined } : {}),
+        ...(conto?.freni.includes('meta-bassa') || !conto?.settimane ? { peso_meta: undefined } : {}),
+      }).filter(([, v]) => v != null),
+    ) as Profilo;
     const oggi = giornoDi(new Date());
-    const peso = num(kg);
     if (peso && peso > 20 && peso < 300) await a.metti('peso', oggi, { giorno: oggi, kg: Math.round(peso * 10) / 10 });
     await a.metti('profilo', 'io', {
       ...a.a.profilo(),
@@ -149,7 +172,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     },
     {
       t: 'Per partire da un numero sensato',
-      s: 'Serve a stimare quanto ti occorre. Poi si corregge da solo con il tuo peso e quello che mangi.',
+      s: 'Serve a proporti quanto mangiare. È tutto facoltativo, e resta qui.',
       avanti: 'Avanti',
       c: (
         <>
@@ -167,6 +190,26 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
             {campo('alt', 'Altezza', 'cm', alt, setAlt, '170')}
             {campo('kg', 'Peso', 'kg', kg, setKg, '65')}
           </div>
+          <div className="modulo una">
+            {campo('gr', 'Percentuale di grasso, se la sai', '%', grasso, setGrasso, '–')}
+          </div>
+          <p className="nota-g">
+            {grassoStrano
+              ? 'Con questo peso e questa altezza quella percentuale non torna: la ignoro.'
+              : occhio
+                ? `Facoltativa: rende il conto più preciso. A occhio la tua è fra ${occhio[0]} e ${occhio[1]}%, ma se hai molti muscoli può essere più bassa.`
+                : 'Facoltativa: rende il conto più preciso.'}
+          </p>
+          {p.sesso === 'f' && (eta == null || (eta >= 18 && eta < 55)) && (
+            <div className="pastiglie">
+              <button
+                type="button"
+                aria-pressed={!!p.gravidanza}
+                onClick={() => setP({ ...p, gravidanza: !p.gravidanza })}>
+                Sono incinta o allatto
+              </button>
+            </div>
+          )}
           <h2>Quanto ti muovi</h2>
           <Scelte
             nome="Quanto ti muovi"
@@ -184,51 +227,32 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       c: (
         <>
           <Scelte
-            nome="Il peso"
-            l={METE.map(x => ({ k: x.r, nome: x.nome }))}
-            v={p.ritmo_kg}
-            metti={x => setP({ ...p, ritmo_kg: x })}
+            nome="Che cosa vuoi"
+            l={METE}
+            v={metaDi(p)}
+            metti={m => {
+              setMio({});
+              const l = RITMI[m];
+              // Senza il peso si parte da una persona di 70 kg: appena c'è, si rifà il conto.
+              setP({ ...p, ritmo_kg: ritmoDa(peso ?? 70, l[m === 'giu' ? 1 : 0].k) });
+            }}
           />
-          {piccolo ? (
-            <p className="detto-da">
-              Sotto i 18 anni il fabbisogno cambia in fretta con la crescita e queste formule non valgono: Ciba tiene il
-              diario senza darti un obiettivo di calorie.
-            </p>
-          ) : conto ? (
-            <div className="modulo conto">
-              <label>
-                Energia al giorno
-                <span className="campo">
-                  <input
-                    id="in-en"
-                    inputMode="numeric"
-                    value={en || String(conto.energia_kcal)}
-                    onChange={e => setV(setEn, e.target.value)}
-                  />
-                  <small>kcal</small>
-                </span>
-              </label>
-              <label>
-                Proteine
-                <span className="campo">
-                  <input
-                    id="in-pr"
-                    inputMode="numeric"
-                    value={pr || String(conto.proteine_g)}
-                    onChange={e => setV(setPr, e.target.value)}
-                  />
-                  <small>g</small>
-                </span>
-              </label>
-              <p className="nota-g">
-                È una stima, e può sbagliare di un 10%. Dopo due settimane con qualche pesata Ciba la ricava da te.
-              </p>
-            </div>
-          ) : (
-            <p className="detto-da">
-              Senza sesso, età, altezza e peso non faccio conti: vedrai quanto mangi, senza un traguardo.
-            </p>
+          {conto && (
+            <Passo
+              p={p}
+              peso={peso}
+              metti={r => {
+                setMio({});
+                setP({ ...p, ritmo_kg: r });
+              }}
+            />
           )}
+          {conto && metaDi(p) !== 'fermo' && (
+            <div className="modulo una">
+              {campo('meta', 'Un peso a cui vorresti arrivare, se ce l’hai', 'kg', meta, setMeta, '–')}
+            </div>
+          )}
+          <Consiglio x={conto} p={intero} peso={peso} {...mio} metti={setMio} />
           <h2>
             Allergie o intolleranze <small>se ne hai</small>
           </h2>

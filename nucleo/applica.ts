@@ -3,6 +3,7 @@ import type { Lettura, PastoLetto, VoceLetta } from './json.ts';
 import { ACQUA, titoloDa } from './json.ts';
 import type { Archivio } from './calcoli.ts';
 import { consumo } from './corpo.ts';
+import { gemello } from './doppioni.ts';
 import { compra, stessaCosa } from './dispensa.ts';
 import { verifica, type Tabella } from './tabella.ts';
 import { bevandaNota, giornoDi, nonTorna, nuovoId, oraDi } from './calcoli.ts';
@@ -63,7 +64,9 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
     (nuove.get(`alimento/${id}`) as Riga<'alimento'> | undefined)?.d ?? a.prendi('alimento', id)?.d;
 
   const risolvi = (v: VoceLetta, salva = true): Voce => {
-    const id = v.id && alimento(v.id) ? v.id : slug(v.nome);
+    const scritto = v.id && alimento(v.id) ? v.id : slug(v.nome);
+    // «Mele» quando c'è già «Mela», o le stesse parole in un altro ordine: è lo stesso alimento.
+    const id = alimento(scritto) ? scritto : (gemello(a, v.nome, v.per100) ?? scritto);
     const noto = alimento(id);
     const haValori = Object.keys(v.per100).length > 0;
     const esterno = m.fonte.tipo === 'json';
