@@ -12,6 +12,8 @@ import { Archivio, nonTorna, somma } from '../nucleo/calcoli.ts';
 import { bandDi, pocoPortata, quantoFa, righeBand, statoBand } from '../nucleo/band.ts';
 import { datiPerAnalisi } from '../nucleo/formato.ts';
 import type { Riga } from '../nucleo/tipi.ts';
+import { fasciaGiorno, fasciaPasto } from '../nucleo/margine.ts';
+import { regolaBere, totaleBere } from '../nucleo/bere.ts';
 const ora = new Date(2026, 11, 23, 21, 0);
 const primo = (t: string) => {
   const z = leggi(trovaJson(t), ora).azioni[0];
@@ -1836,4 +1838,45 @@ test('un’etichetta letta porta anche quello che non c’è scritto, segnato co
     { fonte: { tipo: 'json' } },
   ).righe.forEach(r => a.accogli(r));
   assert.deepEqual(a.prendi('alimento', 'biscotti-x')!.d.stimati, ['calcio_mg']);
+});
+test('margine del giorno: somma quelli del modello, e chi non ce l’ha non lo allarga', () => {
+  const v = (grammi: number, min?: number, max?: number) =>
+    ({ nome: 'x', alimento: 'x', grammi, min, max, come: 'stimata', per100: { energia_kcal: 100 } }) as const;
+  assert.deepEqual(fasciaPasto({ voci: [v(500)], margine: { min: 400, max: 700 } }), { min: 400, val: 500, max: 700 });
+  assert.deepEqual(fasciaPasto({ voci: [v(200, 150, 300), v(100)] }), { min: 250, val: 300, max: 400 });
+  assert.equal(fasciaPasto({ voci: [v(500)] }), null, 'nessuno l’ha stimato: non si inventa');
+  assert.deepEqual(
+    fasciaPasto({ voci: [v(500, 450, 600)], margine: { min: 600, max: 900 } }),
+    { min: 450, val: 500, max: 600 },
+    'un margine che non contiene il numero non vale',
+  );
+  assert.deepEqual(fasciaGiorno([{ voci: [v(500)], margine: { min: 400, max: 700 } }, { voci: [v(100)] }]), {
+    min: 500,
+    val: 600,
+    max: 800,
+  });
+  assert.equal(fasciaGiorno([{ voci: [v(100)] }]), null);
+});
+test('acqua e caffeina col dito: al millilitro, senza toccare quello che sta nei pasti', () => {
+  const a = new Archivio();
+  const g = '2026-12-25';
+  const va = (c: 'acqua' | 'caffe', meta: number, t: number) =>
+    regolaBere(a, g, c, meta, '10:00', t).forEach(r => a.accogli(r));
+  const quanti = () => a.tutte('sorso').length;
+  va('acqua', 537, 1000);
+  assert.equal(totaleBere(a, g, 'acqua').tot, 537);
+  va('acqua', 612, 2000);
+  assert.equal(quanti(), 1, 'due ritocchi di fila sono lo stesso sorso');
+  va('acqua', 900, 2000 + 11 * 60_000);
+  assert.equal(quanti(), 2);
+  va('acqua', 600, 3000 + 11 * 60_000);
+  assert.deepEqual([totaleBere(a, g, 'acqua').tot, quanti()], [600, 1], 'si accorciano gli ultimi');
+  a.accogli({ t: 'sorso', id: 'e', agg: 5, d: { giorno: g, ora: '11:00', nome: 'Espresso', ml: 30, caffeina_mg: 60 } });
+  assert.deepEqual(totaleBere(a, g, 'acqua'), { tot: 630, minimo: 30 }, 'il caffè è bevuto, ma non è acqua');
+  va('acqua', 0, 4e6);
+  assert.equal(totaleBere(a, g, 'acqua').tot, 30);
+  va('caffe', 30, 5e6);
+  assert.deepEqual(a.prendi('sorso', 'e')!.d.ml, 15);
+  va('caffe', 71, 6e6);
+  assert.equal(totaleBere(a, g, 'caffe').tot, 71);
 });

@@ -1,6 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import qrcode from 'qrcode-generator';
-import { Check, Copy, Download, Laptop, Plus, Smartphone, Upload, Watch, X } from 'lucide-react';
+import {
+  Bell,
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  HardDrive,
+  Laptop,
+  Lightbulb,
+  MessageCircle,
+  Palette,
+  Plus,
+  Smartphone,
+  Sparkles,
+  Upload,
+  UserRound,
+  Watch,
+  X,
+} from 'lucide-react';
 import { SpiegaChat } from './scelta.tsx';
 import { Cervelli } from './cervelli.tsx';
 import { chiama, type StatoPc } from './pc.ts';
@@ -15,7 +33,10 @@ import { promptScontrino } from '../../nucleo/prompt.ts';
 import type { Profilo, Riga } from '../../nucleo/tipi.ts';
 import { app, useApp, type Preferenze } from './stato.ts';
 import { copia, nativo, salvaFile, telefono } from './guscio.ts';
-import { dataMedia } from './pezzi.tsx';
+import { dataMedia, Foglio, n0 } from './pezzi.tsx';
+import { nomeCervello } from '../../nucleo/cervelli.ts';
+import { accesi, ScegliPromemoria } from './promemoria.tsx';
+import { daSistemare } from './sistemare.ts';
 import { giorniDetti } from './ripete.tsx';
 
 const Gruppo = ({ t, children, nota }: { t: string; children: ReactNode; nota?: ReactNode }) => (
@@ -53,13 +74,15 @@ function InPiu() {
   const a = useApp();
   return (
     <Gruppo t="Funzioni in più">
-      <Interruttore
-        id="bilancia"
-        t="Piatto sulla bilancia"
-        s="Metti il piatto sulla bilancia da cucina e fai una foto dopo ogni ingrediente, col display in vista. Mandi le foto insieme: il modello ricava il peso di ciascuno dalla differenza, senza che tu scriva niente."
-        si={!!a.pref.bilancia}
-        metti={bilancia => void a.preferenze({ bilancia })}
-      />
+      {a.conModello() && (
+        <Interruttore
+          id="bilancia"
+          t="Piatto sulla bilancia"
+          s="Metti il piatto sulla bilancia da cucina e fai una foto dopo ogni ingrediente, col display in vista. Mandi le foto insieme: il modello ricava il peso di ciascuno dalla differenza, senza che tu scriva niente."
+          si={!!a.pref.bilancia}
+          metti={bilancia => void a.preferenze({ bilancia })}
+        />
+      )}
       <Interruttore
         id="copia-giorno"
         t="Copia i pasti di un giorno"
@@ -90,78 +113,156 @@ function Segnali() {
           onChange={e => void a.preferenze({ segnali: e.target.checked })}
         />
       </label>
-      <label className="interruttore">
-        <span>
-          <b>I dubbi li chiede al modello</b>
-          <small>
-            Quando i numeri mostrano qualcosa ma non dicono perché. Al massimo una domanda ogni tre giorni; spento, c’è
-            il pulsante.
-          </small>
-        </span>
-        <input
-          id="interpreta-i"
-          type="checkbox"
-          role="switch"
-          checked={a.pref.interpreta === true}
-          onChange={e => void a.preferenze({ interpreta: e.target.checked })}
-        />
-      </label>
+      {a.conModello() && (
+        <label className="interruttore">
+          <span>
+            <b>I dubbi li chiede al modello</b>
+            <small>
+              Quando i numeri mostrano qualcosa ma non dicono perché. Al massimo una domanda ogni tre giorni; spento,
+              c’è il pulsante.
+            </small>
+          </span>
+          <input
+            id="interpreta-i"
+            type="checkbox"
+            role="switch"
+            checked={a.pref.interpreta === true}
+            onChange={e => void a.preferenze({ interpreta: e.target.checked })}
+          />
+        </label>
+      )}
     </Gruppo>
   );
 }
 
+export type Blocco =
+  'stima' | 'notifiche' | 'corpo' | 'persona' | 'consigli' | 'dispositivi' | 'formato' | 'dati' | 'aspetto';
+const TITOLI: Record<Blocco, string> = {
+  stima: 'Chi stima i pasti',
+  notifiche: 'Notifiche',
+  corpo: 'Band e orologio',
+  persona: 'Su di te',
+  consigli: 'Consigli e funzioni',
+  dispositivi: 'Dispositivi',
+  formato: 'Chat e agenti',
+  dati: 'Dati e copie',
+  aspetto: 'Aspetto',
+};
+const ICONE: Record<Blocco, typeof Bell> = {
+  stima: Sparkles,
+  notifiche: Bell,
+  corpo: Watch,
+  persona: UserRound,
+  consigli: Lightbulb,
+  dispositivi: Laptop,
+  formato: MessageCircle,
+  dati: HardDrive,
+  aspetto: Palette,
+};
+const TEMI: Record<Preferenze['tema'], string> = { sistema: 'Come il telefono', chiaro: 'Chiaro', scuro: 'Scuro' };
+
+function useAvvisi() {
+  const [si, setSi] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!telefono) return;
+    const g = () => {
+      if (!document.hidden)
+        void nativo<{ avvisi: boolean }>('comeSfondo')
+          .then(x => setSi(x.avvisi))
+          .catch(() => {});
+    };
+    g();
+    document.addEventListener('visibilitychange', g);
+    return () => document.removeEventListener('visibilitychange', g);
+  }, []);
+  return si;
+}
+/** Un blocco per argomento, e sotto al nome come sta adesso: spesso basta leggerlo, senza aprire. */
 export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
-  const pc = a.pc;
-  const ricarica = () => void a.ricaricaPc();
+  const avvisi = useAvvisi();
   useEffect(() => {
     void a.ricaricaPc();
   }, []);
+  const p = a.a.profilo();
+  const sb = statoBand(a.a, giornoDi(new Date()));
+  const pronti = a.pronti();
+  const quanti = accesi().length;
+  const fare = daSistemare(a, avvisi);
+  const come: [Blocco, string][] = [
+    [
+      'stima',
+      pronti.length
+        ? `${nomeCervello(pronti[0])}${pronti.length > 1 ? ` e ${pronti.length - 1} di riserva` : ''}${a.pref.chat ? ', più la chat' : ''}`
+        : a.pref.chat
+          ? 'La tua chat'
+          : 'Da scegliere',
+    ],
+    [
+      'persona',
+      p.energia_kcal
+        ? `${n0(p.energia_kcal)} kcal${p.proteine_g ? `, ${n0(p.proteine_g)} g di proteine` : ''}`
+        : 'Senza obiettivo',
+    ],
+    ...(telefono || soloWeb
+      ? ([['notifiche', quanti ? `${quanti} promemoria al giorno` : 'Nessun promemoria']] as [Blocco, string][])
+      : []),
+    ...(telefono
+      ? ([
+          [
+            'corpo',
+            a.pref.salute ? (sb ? `Ultimi dati ${quantoFa(sb.ultimo)}` : 'Collegata, ancora vuota') : 'Non collegata',
+          ],
+        ] as [Blocco, string][])
+      : []),
+    ['consigli', a.pref.segnali === false ? 'Consigli spenti' : 'Una cosa alla volta'],
+    ...(soloWeb
+      ? []
+      : ([
+          [
+            'dispositivi',
+            telefono
+              ? a.nodi.length
+                ? a.nodi.map(n => n.nome).join(', ')
+                : 'Solo questo telefono'
+              : (a.pc?.nodi?.map(n => n.nome).join(', ') ?? '') || 'Collega il telefono',
+          ],
+        ] as [Blocco, string][])),
+    ['formato', 'Istruzioni da copiare'],
+    ['dati', telefono ? 'Copia automatica ogni giorno' : soloWeb ? 'In questo browser' : 'Su questo computer'],
+    ['aspetto', TEMI[a.pref.tema]],
+  ];
   return (
     <div className="vista impostazioni">
       <header className="cima">
         <h1>Impostazioni</h1>
       </header>
-      <Gruppo t="Chi stima i pasti">
-        <h3 className="sotto-t">Provider API</h3>
-        <Cervelli apri={apri} locale={soloWeb || !!pc?.locale} />
-        <h3 className="sotto-t">ChatGPT o un’altra chat</h3>
-        <Interruttore
-          id="chat"
-          t="Usala con copia e incolla"
-          s={
-            a.pronti().length
-              ? 'Quando scrivi un pasto compare anche «Stima con la chat», e decidi volta per volta.'
-              : 'Finché non c’è un provider, ogni messaggio passa di qui.'
-          }
-          si={!!a.pref.chat}
-          metti={chat => void a.preferenze({ chat })}
-        />
-        {a.pref.chat && (
-          <details className="altro spiega">
-            <summary>Come funziona</summary>
-            <SpiegaChat />
-          </details>
-        )}
-      </Gruppo>
-      {telefono && <Corpo />}
-      {telefono && <Chiusa />}
-      {!soloWeb && <Nodi pc={pc} ricarica={ricarica} />}
-      <Formato />
-      <Persona />
-      <Segnali />
-      <InPiu />
-      <SiRipete />
-      <Gruppo t="Aspetto">
-        <div className="segmenti larghi" role="tablist">
-          {(['sistema', 'chiaro', 'scuro'] as Preferenze['tema'][]).map(t => (
-            <button key={t} role="tab" aria-selected={a.pref.tema === t} onClick={() => void a.preferenze({ tema: t })}>
-              {t === 'sistema' ? 'Come il telefono' : t === 'chiaro' ? 'Chiaro' : 'Scuro'}
+      {fare.length > 0 && (
+        <section className="da-fare" aria-label="Da sistemare">
+          <h2>Da sistemare</h2>
+          {fare.map(x => (
+            <button key={x.id} onClick={() => apri({ tipo: 'imp', k: x.dove })}>
+              <span>
+                <b>{x.t}</b>
+                <small>{x.dice}</small>
+              </span>
+              <ChevronRight size={18} />
             </button>
           ))}
-        </div>
-      </Gruppo>
-      <Dati pc={pc} ricarica={ricarica} />
+        </section>
+      )}
+      <div className="blocchi">
+        {come.map(([k, dice]) => {
+          const I = ICONE[k];
+          return (
+            <button key={k} onClick={() => apri({ tipo: 'imp', k })}>
+              <I size={23} />
+              <b>{TITOLI[k]}</b>
+              <small>{dice}</small>
+            </button>
+          );
+        })}
+      </div>
       {import.meta.env.VITE_REPO && (
         <p className="nota-g">
           Ciba {import.meta.env.VITE_VERSIONE}. È gratuita e il codice è aperto:{' '}
@@ -172,6 +273,109 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
         </p>
       )}
     </div>
+  );
+}
+
+function Stima({ apri }: { apri: Vai['apri'] }) {
+  const a = useApp();
+  return (
+    <>
+      <Gruppo
+        t="Provider API"
+        nota={
+          a.pronti().length
+            ? undefined
+            : 'Finché non ne colleghi uno, la casella per scrivere e le funzioni che ne hanno bisogno restano nascoste.'
+        }>
+        <Cervelli apri={apri} locale={soloWeb || !!a.pc?.locale} />
+      </Gruppo>
+      <Gruppo t="ChatGPT o un’altra chat">
+        <Interruttore
+          id="chat"
+          t="Usala con copia e incolla"
+          s={
+            a.pronti().length
+              ? 'Quando scrivi un pasto compare anche «Stima con la chat», e decidi volta per volta.'
+              : 'Racconti i pasti alla chat e incolli qui la risposta.'
+          }
+          si={!!a.pref.chat}
+          metti={chat => void a.preferenze({ chat })}
+        />
+        {a.pref.chat && (
+          <div className="spiega">
+            <SpiegaChat />
+          </div>
+        )}
+      </Gruppo>
+    </>
+  );
+}
+function Notifiche() {
+  const a = useApp();
+  return (
+    <>
+      <Gruppo t="Promemoria dei pasti">
+        <ScegliPromemoria />
+      </Gruppo>
+      {telefono && (
+        <Gruppo t="Riepilogo">
+          <Interruttore
+            id="riepilogo"
+            t="La settimana, domenica sera"
+            s="Una notifica sola, e solo se hai segnato almeno due giorni."
+            si={a.pref.riepilogo !== false}
+            metti={riepilogo => void a.preferenze({ riepilogo })}
+          />
+        </Gruppo>
+      )}
+      {telefono && <Chiusa />}
+    </>
+  );
+}
+function Aspetto() {
+  const a = useApp();
+  return (
+    <div className="segmenti larghi" role="tablist">
+      {(['sistema', 'chiaro', 'scuro'] as const).map(t => (
+        <button key={t} role="tab" aria-selected={a.pref.tema === t} onClick={() => void a.preferenze({ tema: t })}>
+          {TEMI[t]}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function FoglioImpostazioni({ k, chiudi, apri }: { k: Blocco; chiudi: () => void; apri: Vai['apri'] }) {
+  const a = useApp();
+  const ricarica = () => void a.ricaricaPc();
+  const uno = !['stima', 'notifiche', 'consigli'].includes(k);
+  return (
+    <Foglio titolo={TITOLI[k]} chiudi={chiudi} alto>
+      <div className={`impostazioni foglio-imp ${uno ? 'uno' : ''}`}>
+        {k === 'stima' ? (
+          <Stima apri={apri} />
+        ) : k === 'notifiche' ? (
+          <Notifiche />
+        ) : k === 'corpo' ? (
+          <Corpo />
+        ) : k === 'persona' ? (
+          <Persona />
+        ) : k === 'consigli' ? (
+          <>
+            <Segnali />
+            <InPiu />
+            <SiRipete />
+          </>
+        ) : k === 'dispositivi' ? (
+          <Nodi pc={a.pc} ricarica={ricarica} />
+        ) : k === 'formato' ? (
+          <Formato />
+        ) : k === 'dati' ? (
+          <Dati pc={a.pc} ricarica={ricarica} />
+        ) : (
+          <Aspetto />
+        )}
+      </div>
+    </Foglio>
   );
 }
 
@@ -467,7 +671,11 @@ function Persona() {
   return (
     <Gruppo
       t="Su di te"
-      nota="Puoi anche dirlo nella casella: «oggi peso 70,5», «voglio 110 g di proteine», «il caffè lo prendo amaro».">
+      nota={
+        a.conModello()
+          ? 'Puoi anche dirlo nella casella: «oggi peso 70,5», «voglio 110 g di proteine», «il caffè lo prendo amaro».'
+          : undefined
+      }>
       <div className="modulo griglia">
         {campo('energia_kcal', 'Energia', 'kcal')}
         {campo('proteine_g', 'Proteine', 'g')}
@@ -728,8 +936,8 @@ function Corpo() {
             </dl>
             <p className="nota-g">
               Vale anche per un’app che non è in elenco, se scrive in Health Connect. Per tutto il resto c’è un file:
-              Impostazioni → Dati → Apri un file, con una colonna della data e passi, calorie attive, sonno, battito a
-              riposo o peso.
+              Impostazioni → Dati e copie → Apri un file, con una colonna della data e passi, calorie attive, sonno,
+              battito a riposo o peso.
             </p>
           </details>
         </li>
@@ -899,7 +1107,7 @@ function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
       nota={
         sb
           ? `Band: ${sb.giorni} giorni di dati, gli ultimi del ${dataMedia(dataDi(sb.ultimo))} (${quantoFa(sb.ultimo, oggi)}).`
-          : 'I grafici della band restano vuoti finché non arrivano i suoi dati.'
+          : undefined
       }>
       <p className="detto-da">
         {telefono
@@ -913,7 +1121,10 @@ function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
           className="secondario"
           onClick={() =>
             void salvaFile(`ciba-${oggi}.json`, JSON.stringify({ ciba_copia: 1, righe: [...a.a.righe.values()] }))
-              .then(() => a.di(telefono ? 'Salvato in Download' : 'Copia scaricata'))
+              .then(() => {
+                a.di(telefono ? 'Salvato in Download' : 'Copia scaricata');
+                return a.preferenze({ copiaFatta: oggi });
+              })
               .catch(errore)
           }>
           <Download size={18} />

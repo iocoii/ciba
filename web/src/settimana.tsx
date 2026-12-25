@@ -9,7 +9,7 @@ import { dataBreve, Foglio, kcal, n0, n1 } from './pezzi.tsx';
 import { Giorni, raccogli, Scheda, type Mira } from './grafici.tsx';
 import { RigaConsiglio, Strisce, Troppo, Varieta } from './spesa.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
-import { telefono, vibra } from './guscio.ts';
+import { vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
 
 /** In «Oggi», dalla domenica sera al mercoledì, finché non l'hai aperto. */
@@ -170,21 +170,23 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
             )}
             <Troppo d={s.dieta} />
             <Varieta d={s.dieta} larga />
-            <Scheda larga t="Una lettura più a fondo">
-              {inv ? (
-                <SchedaInvio i={inv} apri={apri} />
-              ) : nota ? (
-                <SchedaNota r={nota} />
-              ) : (
-                <p className="dettaglio">
-                  Il modello legge i giorni uno per uno e dice che cosa si vede, con due o tre proposte.
-                </p>
-              )}
-              <button className="secondario" disabled={!!inv} onClick={leggi}>
-                <ScanText size={18} />
-                {nota ? 'Rileggila' : 'Falla leggere'}
-              </button>
-            </Scheda>
+            {(a.conModello() || inv || nota) && (
+              <Scheda larga t="Una lettura più a fondo">
+                {inv ? (
+                  <SchedaInvio i={inv} apri={apri} />
+                ) : nota ? (
+                  <SchedaNota r={nota} />
+                ) : (
+                  <p className="dettaglio">
+                    Il modello legge i giorni uno per uno e dice che cosa si vede, con due o tre proposte.
+                  </p>
+                )}
+                <button className="secondario" disabled={!!inv} onClick={leggi}>
+                  <ScanText size={18} />
+                  {nota ? 'Rileggila' : 'Falla leggere'}
+                </button>
+              </Scheda>
+            )}
           </div>
           {s.consigli.length > 0 && (
             <section className="gruppo">
@@ -197,21 +199,6 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
             </section>
           )}
         </>
-      )}
-      {telefono && (
-        <label className="interruttore">
-          <span>
-            <b>Avvisami la domenica sera</b>
-            <small>Una notifica sola a settimana, e solo se hai segnato almeno due giorni.</small>
-          </span>
-          <input
-            id="riepilogo"
-            type="checkbox"
-            role="switch"
-            checked={a.pref.riepilogo !== false}
-            onChange={x => void a.preferenze({ riepilogo: x.target.checked })}
-          />
-        </label>
       )}
     </Foglio>
   );

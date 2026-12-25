@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Coffee, Droplet, Minus, Plus, X } from 'lucide-react';
 import { bereDel, bevandeRapide, dosi, giornoDi, residuo, ultimoSorso, type Bevuta } from '../../nucleo/calcoli.ts';
 import { ACQUA, RIF_ACQUA, RIF_CAFFEINA } from '../../nucleo/tipi.ts';
@@ -8,6 +8,8 @@ import { acquaDi, caffe as limiteCaffe, hm } from '../../nucleo/corpo.ts';
 import { dettoCaffe } from './corpo.tsx';
 import { vibra } from './guscio.ts';
 import { SiSegna } from './ripete.tsx';
+import { totaleBere, type CosaBevi } from '../../nucleo/bere.ts';
+import { useTrascina } from './trascina.ts';
 import type { Vai } from './main.tsx';
 
 export const litri = (ml: number) => (ml < 1000 ? `${n0(ml)} ml` : `${n1(ml / 1000)} l`);
@@ -15,7 +17,6 @@ export const litri = (ml: number) => (ml < 1000 ? `${n0(ml)} ml` : `${n1(ml / 10
 /** Due righe sottili sotto la curva: il livello si vede, il + aggiunge l'ultima cosa che hai usato, il − toglie l'ultima segnata. */
 export function Contatori({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
   const a = useApp();
-  const b = bereDel(a.a, giorno);
   const p = a.a.profilo();
   const ra = acquaDi(a.a, giorno).ml,
     rc = p.caffeina_mg ?? RIF_CAFFEINA;
@@ -40,47 +41,125 @@ export function Contatori({ giorno, apri }: { giorno: string; apri: Vai['apri'] 
       )
     );
   };
-  const mA = meno(false),
-    mC = meno(true);
   return (
     <div className="contatori" data-id="bere">
-      <div className="conta acqua">
-        <i style={{ transform: `scaleX(${Math.min(1, b.ml / ra)})` }} />
-        {mA}
-        <button
-          className={`dato ${mA ? 'stretto' : ''}`}
-          onClick={foglio}
-          aria-label={`Bevuti ${litri(b.ml)} su ${litri(ra)}. Apri`}>
-          <Droplet size={mA ? 15 : 19} />
-          <span>
-            <b>{litri(b.ml)}</b>
-            <small>su {litri(ra)}</small>
-          </span>
-        </button>
-        <button
-          className="tondo"
-          aria-label={`Aggiungi ${a.pref.acqua} ml di acqua`}
-          onClick={() => void a.bevi({ nome: 'Acqua', ml: a.pref.acqua }, giorno)}>
-          <Plus size={20} />
-        </button>
+      <Conta
+        c="acqua"
+        giorno={giorno}
+        pieno={ra}
+        apri={foglio}
+        meno={meno(false)}
+        dice={`su ${litri(ra)}`}
+        piu={`Aggiungi ${a.pref.acqua} ml di acqua`}
+        aggiungi={() => void a.bevi({ nome: 'Acqua', ml: a.pref.acqua }, giorno)}
+      />
+      <Conta
+        c="caffe"
+        giorno={giorno}
+        pieno={rc}
+        apri={foglio}
+        meno={meno(true)}
+        dice={oggi && lim.noto ? dettoCaffe(lim) : 'caffeina'}
+        piu={`Aggiungi ${caffe.nome}`}
+        aggiungi={() => void a.bevi(caffe, giorno)}
+      />
+    </div>
+  );
+}
+const scritto = (c: CosaBevi, v: number, tira = false) =>
+  c === 'caffe' ? `${n0(v)} mg` : tira ? `${n0(v)} ml` : litri(v);
+/** La pastiglia in Oggi: un tocco apre, il + e il − segnano, e trascinando si sceglie il totale. */
+function Conta({
+  c,
+  giorno,
+  pieno,
+  apri,
+  meno,
+  dice,
+  piu,
+  aggiungi,
+}: {
+  c: CosaBevi;
+  giorno: string;
+  pieno: number;
+  apri: () => void;
+  meno: ReactNode;
+  dice: string;
+  piu: string;
+  aggiungi: () => void;
+}) {
+  const a = useApp();
+  const { tot, minimo } = totaleBere(a.a, giorno, c);
+  const t = useTrascina({ v: tot, min: minimo, pieno, fine: q => void a.regola(c, q, giorno) });
+  const I = c === 'acqua' ? Droplet : Coffee;
+  return (
+    <div className={`conta ${c} ${t.tira ? 'tira' : ''}`} {...t.gesti}>
+      <i style={{ transform: `scaleX(${Math.min(1, t.v / pieno)})` }} />
+      {meno}
+      <button
+        className={`dato ${meno ? 'stretto' : ''}`}
+        onClick={apri}
+        aria-label={`${c === 'acqua' ? 'Bevuti' : 'Caffeina'} ${scritto(c, tot)}. Apri`}>
+        <I size={meno ? 15 : 19} />
+        <span>
+          <b>{scritto(c, t.v, t.tira)}</b>
+          <small>{dice}</small>
+        </span>
+      </button>
+      <button className="tondo" aria-label={piu} onClick={aggiungi}>
+        <Plus size={20} />
+      </button>
+    </div>
+  );
+}
+/** La barra grande nel foglio: la stessa cosa, con più spazio per il dito. */
+function Regola({ c, giorno, pieno }: { c: CosaBevi; giorno: string; pieno: number }) {
+  const a = useApp();
+  const { tot, minimo } = totaleBere(a.a, giorno, c);
+  const fine = (q: number) => void a.regola(c, q, giorno);
+  const t = useTrascina({ v: tot, min: minimo, pieno, fine });
+  const u = c === 'acqua' ? 'ml' : 'mg';
+  const [scrivo, setScrivo] = useState(false);
+  return (
+    <div className={`regola ${t.tira ? 'tira' : ''}`}>
+      <div
+        className="binario"
+        {...t.gesti}
+        {...t.tasti}
+        aria-label={c === 'acqua' ? 'Quanto hai bevuto oggi' : 'Caffeina di oggi'}
+        aria-valuetext={`${n0(t.v)} ${u}`}
+        onDoubleClick={() => setScrivo(true)}>
+        <i style={{ transform: `scaleX(${Math.min(1, t.v / pieno)})` }} />
+        <span>
+          <b>{n0(t.v)}</b> {u}
+          <small>su {n0(pieno)}</small>
+        </span>
+        <em aria-hidden>‹ trascina ›</em>
       </div>
-      <div className="conta caffe">
-        <i style={{ transform: `scaleX(${Math.min(1, b.caffeina / rc)})` }} />
-        {mC}
-        <button
-          className={`dato ${mC ? 'stretto' : ''}`}
-          onClick={foglio}
-          aria-label={`Caffeina ${n0(b.caffeina)} milligrammi. Apri`}>
-          <Coffee size={mC ? 15 : 19} />
-          <span>
-            <b>{n0(b.caffeina)} mg</b>
-            <small>{oggi && lim.noto ? dettoCaffe(lim) : 'caffeina'}</small>
-          </span>
+      {scrivo ? (
+        <form
+          className="scrivi-q"
+          onSubmit={e => {
+            e.preventDefault();
+            const q = Number(new FormData(e.currentTarget).get('q'));
+            if (q >= 0) fine(Math.max(minimo, Math.round(q)));
+            setScrivo(false);
+          }}>
+          <input
+            name="q"
+            type="number"
+            inputMode="numeric"
+            autoFocus
+            defaultValue={tot}
+            aria-label={`Totale in ${u}`}
+          />
+          <button className="secondario">Fatto</button>
+        </form>
+      ) : (
+        <button className="link" onClick={() => setScrivo(true)}>
+          Scrivi il totale
         </button>
-        <button className="tondo" aria-label={`Aggiungi ${caffe.nome}`} onClick={() => void a.bevi(caffe, giorno)}>
-          <Plus size={20} />
-        </button>
-      </div>
+      )}
     </div>
   );
 }
@@ -268,7 +347,6 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
   const a = useApp();
   const b = bereDel(a.a, giorno);
   const p = a.a.profilo();
-  const [ml, setMl] = useState('');
   const solo = b.voci.filter(v => v.acqua).reduce((s, v) => s + v.ml, 0);
   const rif = (k: 'acqua_ml' | 'caffeina_mg', def: number, u: string, nome: string) => (
     <label>
@@ -291,12 +369,12 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
   return (
     <Foglio titolo="Da bere" chiudi={chiudi} alto>
       <section className="bevi acqua">
-        <div className="capo">
-          <span className="kc">
-            <b>{litri(b.ml)}</b>
-          </span>
-          <small>{b.ml > solo ? `di cui acqua ${litri(solo)}` : `su ${litri(acquaDi(a.a, giorno).ml)}`}</small>
-        </div>
+        <h3>
+          <Droplet size={20} />
+          Acqua e altro
+          {b.ml > solo && solo > 0 && <small>di cui acqua {litri(solo)}</small>}
+        </h3>
+        <Regola c="acqua" giorno={giorno} pieno={acquaDi(a.a, giorno).ml} />
         <div className="tocchi">
           {ACQUA.map(q => (
             <button key={q} onClick={() => void a.bevi({ nome: 'Acqua', ml: q }, giorno)}>
@@ -306,36 +384,14 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
             </button>
           ))}
         </div>
-        <form
-          className="correggi"
-          onSubmit={e => {
-            e.preventDefault();
-            const q = Number(ml.replace(',', '.'));
-            if (q > 0) {
-              void a.bevi({ nome: 'Acqua', ml: q }, giorno);
-              setMl('');
-            }
-          }}>
-          <input
-            id="ml"
-            inputMode="numeric"
-            value={ml}
-            onChange={e => setMl(e.target.value)}
-            placeholder="Un’altra quantità, in ml"
-            aria-label="Quantità di acqua in millilitri"
-          />
-          <button className="tondo invia" aria-label="Aggiungi" disabled={!(Number(ml.replace(',', '.')) > 0)}>
-            <Plus size={20} />
-          </button>
-        </form>
         <Segnati voci={b.voci.filter(v => !v.caffeina)} />
       </section>
       <section className="bevi caffe">
-        <div className="capo">
-          <span className="kc">
-            <b>{n0(b.caffeina)}</b> mg di caffeina
-          </span>
-        </div>
+        <h3>
+          <Coffee size={20} />
+          Caffeina
+        </h3>
+        <Regola c="caffe" giorno={giorno} pieno={p.caffeina_mg ?? RIF_CAFFEINA} />
         <div className="tocchi">
           {bevandeRapide(a.a).map(q => (
             <button key={q.nome} onClick={() => void a.bevi(q, giorno)}>
@@ -344,10 +400,12 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
             </button>
           ))}
         </div>
-        <p className="nota-g">
-          Per qualsiasi altra cosa scrivila nella casella, per esempio «un ginseng»: ml e caffeina li stima l’IA, e poi
-          la trovi qui.
-        </p>
+        {a.conModello() && (
+          <p className="nota-g">
+            Per qualsiasi altra cosa scrivila nella casella, per esempio «un ginseng»: ml e caffeina li stima l’IA, e
+            poi la trovi qui.
+          </p>
+        )}
         <Segnati caffe voci={b.voci.filter(v => v.caffeina > 0)} />
         <Circolo giorno={giorno} />
       </section>

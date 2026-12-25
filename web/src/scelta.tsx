@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Check, ClipboardPaste, KeyRound } from 'lucide-react';
 import { nomeCervello } from '../../nucleo/cervelli.ts';
 import { app, useApp } from './stato.ts';
-import { copia, telefono, vibra } from './guscio.ts';
+import { copia, vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
 
 export const haScelto = () => !!app.pref.chat || app.pronti().length > 0;
@@ -14,13 +14,9 @@ export function SpiegaChat() {
   return (
     <>
       <ol className="tre-passi">
-        <li>Scrivi il pasto qui, come sempre.</li>
-        <li>
-          {telefono
-            ? 'Ciba ti fa scegliere la chat e le passa il messaggio già pronto.'
-            : 'Ciba copia il messaggio già pronto: incollalo nella chat.'}
-        </li>
-        <li>Copia la risposta, torna qui e tocca «Incolla la risposta».</li>
+        <li>Copia le istruzioni qui sotto e incollale nella tua chat. Si fa una volta sola.</li>
+        <li>Da lì in poi racconta i pasti a quella chat, con parole o foto.</li>
+        <li>Copia la sua risposta, apri Ciba e tocca «Incolla dalla chat».</li>
       </ol>
       <p>
         La risposta è un blocco con parentesi e numeri, chiamato <b>JSON</b>. Non devi leggerlo: è una scheda già
@@ -42,6 +38,13 @@ export function SceltaStima({ apri }: { apri: Vai['apri'] }) {
   const chat = !!a.pref.chat;
   const [vedi, setVedi] = useState<'api' | null>(null);
   const api = vedi === 'api' || pronti.length > 0;
+  const Ha = ({ l }: { l: string[] }) => (
+    <ul className="ottieni">
+      {l.map(x => (
+        <li key={x}>{x}</li>
+      ))}
+    </ul>
+  );
   return (
     <div className="modi">
       <article className={pronti.length ? 'si' : ''}>
@@ -55,7 +58,15 @@ export function SceltaStima({ apri }: { apri: Vai['apri'] }) {
           <KeyRound size={22} />
           <span>
             <b>Imposta un provider API</b>
-            <small>OpenAI, Gemini, Anthropic e altri. La stima arriva direttamente qui.</small>
+            <small>OpenAI, Gemini, Anthropic e altri. Resti sempre in Ciba.</small>
+            <Ha
+              l={[
+                'Scrivi, detti o fotografi qui',
+                'Scontrini ed etichette',
+                'Correggi a parole',
+                'Domande sui tuoi dati',
+              ]}
+            />
           </span>
           <i>{pronti.length > 0 && <Check size={16} strokeWidth={3} />}</i>
         </button>
@@ -92,7 +103,8 @@ export function SceltaStima({ apri }: { apri: Vai['apri'] }) {
           <ClipboardPaste size={22} />
           <span>
             <b>Usa ChatGPT o un’altra chat</b>
-            <small>Senza chiave, con copia e incolla. Va bene anche insieme a un provider, quando vuoi tu.</small>
+            <small>Gratis, con copia e incolla.</small>
+            <Ha l={['I pasti li racconti alla chat', 'Qui incolli la risposta', 'Diario, grafici e spesa uguali']} />
           </span>
           <i>{chat && <Check size={16} strokeWidth={3} />}</i>
         </button>

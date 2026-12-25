@@ -69,6 +69,7 @@ open class Guscio(protected val c: Context) {
             "provaSfondo" -> { c.getSharedPreferences("sfondo", Context.MODE_PRIVATE).edit().putBoolean("prova", true).apply() }
             "comandi" -> return fatto.put("comandi", Avvisi.prendiComandi(c))
             "avvisa" -> Avvisi.manda(c, o)
+            "promemoria" -> Promemoria.salva(c, o)
             "togliAvvisi" -> Avvisi.togli(c)
             "sfondoFatto" -> sulPrincipale { Sfondo.ora?.fatto(o.optInt("restano")) }
             "salute" -> return salute(id, o)

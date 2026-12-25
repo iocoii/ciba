@@ -40,8 +40,68 @@ const ConChat = ({ fai }: { fai: () => void }) => (
     <b>Stima con la chat</b>
   </button>
 );
+/** Senza un provider non c'è nessuno che capisca un testo o una foto: al posto della casella ci sono solo le strade che funzionano. */
+function SenzaModello({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
+  const a = useApp();
+  useEffect(() => {
+    const no = () =>
+      app.di('Per testi e foto serve un provider API', {
+        nome: 'Imposta',
+        fai: () => apri({ tipo: 'imp', k: 'stima' }),
+      });
+    composizione.scrivi = composizione.foto = composizione.scatta = no;
+    composizione.fuoco = () => {};
+  }, []);
+  const oggi = giornoDi(new Date());
+  const mom = giorno === oggi ? momentoDa(oraDi(new Date())) : 'pranzo';
+  const l = soliti(a.a, mom, giorno);
+  const av = giorno === oggi ? avanzi(a.a, oggi) : [];
+  return (
+    <div className="componi senza">
+      {(l.length > 0 || av.length > 0) && (
+        <div className="pronti">
+          {av.map(x => (
+            <button key={x.id} className="avanzo" onClick={() => void app.mangiaAvanzo(x.id)}>
+              <CookingPot size={16} />
+              <b>{x.d.titolo}</b>
+              <span>{x.d.porzioni === 1 ? 'l’ultima' : `ne restano ${x.d.porzioni}`}</span>
+            </button>
+          ))}
+          {l.map(s => (
+            <button
+              key={s.r.id}
+              onClick={() => void app.ripeti(s.r.d, giorno, giorno === oggi ? undefined : s.r.d.momento)}>
+              <b>{s.r.d.titolo}</b>
+              <span>{kcal(sommaPasti([s.r.d]).valori.energia_kcal)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="strade">
+        <button
+          className="principale"
+          onClick={() => {
+            vibra(8);
+            void incollaSubito((testo, perche) => apri({ tipo: 'json', testo, perche }));
+          }}>
+          <ClipboardPaste size={19} />
+          Incolla dalla chat
+        </button>
+        <button aria-label="Codice a barre" onClick={() => apri({ tipo: 'barre', giorno })}>
+          <ScanBarcode size={22} />
+        </button>
+        <button aria-label="Il tuo peso" onClick={() => apri({ tipo: 'peso' })}>
+          <Scale size={21} />
+        </button>
+      </div>
+    </div>
+  );
+}
+export function Componi(p: { giorno: string; apri: Vai['apri'] }) {
+  return useApp().conModello() ? <Casella {...p} /> : <SenzaModello {...p} />;
+}
 /** Una casella sola: pasti, peso, allenamento, correzioni, domande, foto e JSON passano tutti da qui. */
-export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
+function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
   const a = useApp();
   const [t, setT] = useState('');
   const [foto, setFoto] = useState<FotoPresa[]>([]);

@@ -169,7 +169,7 @@ class MainActivity : Activity() {
                     return fatto.put("app", JSONArray(tutte.map { JSONObject().put("app", it).put("nome", Salute.nomeApp(this@MainActivity, it) ?: it).put("scrive", it in parla) }))
                 }
                 "permessoCamera" -> { chiedi(arrayOf(Manifest.permission.CAMERA)) { rispondi(id, it, if (it) "{}" else "La fotocamera non è permessa") }; return null }
-                "permessoAvvisi" -> { if (Build.VERSION.SDK_INT < 33) return fatto; chiedi(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) { rispondi(id, true, "{}") }; return null }
+                "permessoAvvisi" -> { if (Build.VERSION.SDK_INT < 33) return fatto; chiedi(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) { si -> rispondi(id, true, JSONObject().put("si", si).toString()) }; return null }
                 else -> return super.esegui(id, nome, o)
             }
             return fatto

@@ -54,6 +54,8 @@ import {
 import { copia, nativo, rete, telefono, vibra } from './guscio.ts';
 import { allenamentoStrano, righeBand } from '../../nucleo/band.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
+import { DOMANDA, type Promemoria } from './promemoria.tsx';
+import { regolaBere, type CosaBevi } from '../../nucleo/bere.ts';
 import { compra } from '../../nucleo/dispensa.ts';
 import { avanzi, daSegnare, radiceRip } from '../../nucleo/ripete.ts';
 import { gruppoDi, prodotto, valoriDi } from '../../nucleo/scaffale.ts';
@@ -98,6 +100,8 @@ export interface Nodo {
 export interface Preferenze {
   /** l'ultimo riepilogo aperto, dal suo lunedì */ settimanaVista?: string;
   /** false: niente notifica la domenica */ riepilogo?: boolean;
+  /** i promemoria dei pasti. Assente: non gliel'ho ancora chiesto. Vuoto: ha detto di no */ promemoria?: Promemoria[];
+  /** l'ultima volta che ha scaricato una copia */ copiaFatta?: string;
   /** false: niente segnali in Oggi */ segnali?: boolean;
   /** usa anche ChatGPT o un'altra chat, con copia e incolla. Se non c'è un provider API, i messaggi vanno lì */ chat?: boolean;
   /** facoltative, spente di partenza */ bilancia?: boolean;
@@ -136,7 +140,7 @@ const impronta = (t: string) => {
   return `${h}-${t.length}`;
 };
 
-class App {
+export class App {
   a = new Archivio();
   invii: Invio[] = [];
   nodi: Nodo[] = [];
@@ -232,6 +236,7 @@ class App {
     if (telefono) await this.vecchiaApp().catch(() => {});
     if (sfondo) return;
     void nativo('togliAvvisi').catch(() => {});
+    this.avvisaAndroid();
     addEventListener('online', () => this.risveglia());
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) this.risveglia();
@@ -450,6 +455,7 @@ class App {
     this.pref = { ...this.pref, ...p };
     this.cambia();
     await salvaCosa('preferenze', this.pref);
+    if (p.promemoria || p.cervelli) this.avvisaAndroid();
   }
 
   // ---- dal messaggio al diario ----
@@ -527,6 +533,14 @@ class App {
   /** C'è almeno un modello a cui si può chiedere? */
   puoChiedere() {
     return this.pronti().length > 0;
+  }
+  /** Se mostrare quello che ha bisogno di un modello. Finché il computer non ha risposto si suppone di sì, così niente lampeggia. */
+  conModello() {
+    return this.puoChiedere() || (!diretto && !this.pc);
+  }
+  /** Una band o un orologio ci sono: collegati adesso, oppure hanno già lasciato dei dati. */
+  conBand() {
+    return !!this.pref.salute || this.a.tutte('band').length > 0;
   }
   /** Nessun provider pronto, ma la chat sì: tutto passa di lì. Con tutti e due decide la persona, messaggio per messaggio. */
   inChat() {
@@ -1198,6 +1212,32 @@ class App {
       },
     });
   }
+  /** Il totale di acqua o caffeina, portato dove si è lasciato il dito. */
+  async regola(c: CosaBevi, meta: number, giorno: string) {
+    const adesso = Date.now();
+    const l = regolaBere(
+      this.a,
+      giorno,
+      c,
+      meta,
+      giorno === giornoDi(new Date()) ? oraDi(new Date()) : '12:00',
+      adesso,
+    );
+    if (!l.length) return;
+    const prima = l.map(r => this.a.righe.get(`sorso/${r.id}`));
+    await this.scrivi(l);
+    vibra(10);
+    this.di(c === 'acqua' ? `Bevuti ${meta} ml` : `Caffeina ${meta} mg`, {
+      nome: 'Annulla',
+      fai: () =>
+        void this.scrivi(
+          l.map((r, i) => {
+            const agg = Math.max(Date.now(), r.agg + 1);
+            return (prima[i] ? { ...prima[i], agg } : { ...r, via: true, agg }) as Riga;
+          }),
+        ),
+    });
+  }
   /** Un prodotto letto dal codice a barre: entra nel pasto appena segnato, se è dello stesso momento, altrimenti ne fa uno. */
   async mangiaProdotto(id: string, d: Alimento, grammi: number, giorno: string) {
     await this.metti('alimento', id, d);
@@ -1566,8 +1606,27 @@ class App {
   }
 
   // ---- guscio ----
+  /** Ad Android servono gli orari e che cosa è già segnato: il promemoria di un pasto fatto non parte. */
+  private avvisaAndroid() {
+    if (!telefono) return;
+    const oggi = giornoDi(new Date());
+    void nativo('promemoria', {
+      lista: (this.pref.promemoria ?? [])
+        .filter(p => p.si)
+        .map(p => ({
+          k: p.k,
+          ora: p.ora,
+          titolo: DOMANDA[p.k],
+          testo: this.conModello() ? 'Rispondi qui sotto, o tocca per aprire Ciba.' : 'Tocca per segnarlo.',
+        })),
+      scrivi: this.puoChiedere(),
+      giorno: oggi,
+      fatti: this.a.pastiDel(oggi).map(p => p.d.momento),
+    }).catch(() => {});
+  }
   private riquadro() {
     if (!telefono) return;
+    this.avvisaAndroid();
     const ps = this.a.pastiDel(giornoDi(new Date()));
     let k = 0,
       p = 0;

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
 import { ALLERGENI, ATTIVITA, etaDi, partenza } from '../../nucleo/persona.ts';
 import { haScelto, SceltaStima } from './scelta.tsx';
+import { accendi, accesi, ScegliPromemoria } from './promemoria.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import type { Profilo } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
@@ -92,6 +93,8 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ...(q ? { proteine_g: Math.round(q) } : {}),
       iniziato: true,
     });
+    // Ha visto la domanda: non gliela si rifà in Oggi.
+    if (!a.pref.promemoria) await a.preferenze({ promemoria: [] });
     vibra(14);
     fatto();
   };
@@ -257,17 +260,43 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     },
     {
       t: 'Chi stima i pasti',
-      s: 'Cibi, calorie e margine d’errore li stima un’intelligenza artificiale. Ne basta una, ma puoi usarle tutte e due.',
-      avanti: 'Ho finito',
+      s: 'Cibi, calorie e margine d’errore li stima un’intelligenza artificiale. Scegli quale: ne basta una, e puoi averle tutte e due.',
+      avanti: 'Avanti',
       c: (
         <>
           <SceltaStima apri={apri} />
+          {!a.pronti().length && (
+            <p className="nota-g spiega-senza">
+              <b>Ciba ti mostra solo quello che puoi usare.</b> Senza un provider la casella per scrivere e le funzioni
+              che ne hanno bisogno non ci sono. Compaiono da sole il giorno in cui ne colleghi uno.
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      t: 'Segnare un pasto è facile, ricordarsene meno',
+      s: telefono
+        ? 'Un promemoria all’ora giusta, che tace se quel pasto c’è già. Cambia gli orari, o spegnili.'
+        : 'Scegli gli orari e mettili nel calendario: ti avvisa lui.',
+      avanti: 'Ho finito',
+      c: (
+        <>
+          <ScegliPromemoria />
+          {telefono && !accesi().length && (
+            <button type="button" className="principale" onClick={() => void accendi()}>
+              Ricordameli tutti e quattro
+            </button>
+          )}
           {telefono && salute && (
             <div className="copie">
+              <h2>
+                Hai una band o un orologio? <small>facoltativo</small>
+              </h2>
               <Riga
                 I={Watch}
-                t="Band o orologio"
-                s="Facoltativo. Passi, sonno e battito per regolare l’obiettivo"
+                t="Collega band o orologio"
+                s="Passi, sonno e battito regolano l’obiettivo. Senza, quelle parti non si vedono"
                 ok={!!a.pref.salute}
                 fai={() => void collegaSalute()}
               />
@@ -279,6 +308,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   ];
   const x = passi[passo];
   const ultimo = passo === passi.length - 1;
+  const scelta = passo === 3;
   const strano =
     passo === 1 &&
     ((num(anno) != null && (eta! < 5 || eta! > 110)) ||
@@ -327,7 +357,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
               </button>
             </form>
           ))}
-        {ultimo && !haScelto() && (
+        {scelta && !haScelto() && (
           <p className="nota-g">
             Imposta un provider o scegli la chat per cominciare. Si cambia quando vuoi dalle Impostazioni.
           </p>
@@ -340,13 +370,13 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
             <ArrowLeft size={21} />
           </button>
         ) : (
-          <button className="link" onClick={() => setPasso(passi.length - 1)}>
+          <button className="link" onClick={() => setPasso(3)}>
             Salta le domande
           </button>
         )}
         <button
           className="principale"
-          disabled={strano || (ultimo && !haScelto())}
+          disabled={strano || (scelta && !haScelto())}
           onClick={() => {
             vibra(8);
             if (ultimo) void chiudi();

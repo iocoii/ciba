@@ -11,8 +11,10 @@ The interface is in Italian for now.
 ## Why another food diary
 
 - **No account and no key needed.** Ciba prepares the message, you paste it into ChatGPT, Gemini or any other chat, then paste the answer back. Prefer it automatic? Add an API key and it all happens in the app.
-- **It says how wrong it could be.** Every estimate comes with a range from the model, such as "between 490 and 690 kcal", not a falsely exact number.
+- **It shows how wrong it could be.** Every estimate comes with a range from the model, drawn on each food, each meal and the whole day: solid up to what is certain, faded up to the maximum.
 - **Log in one line.** "Pasta with tuna and an apple", a photo, a barcode, a nutrition label. Meals you already had come back with one tap, with no model and no network.
+- **Only what you can use.** No API key, no buttons that need one. No watch, no empty sleep charts.
+- **Reminders that know when to stop.** Breakfast, lunch, snack and dinner at your times, silent if you already logged the meal.
 - **Shopping that starts from you.** It looks at what you are missing and what you repeat, then suggests cheap, quick foods. Photograph a receipt and it knows what is at home and what your protein costs.
 - **Your body changes the target.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or from a CSV file.
 - **Rules first, model second.** Most advice is plain arithmetic with a written threshold, in [`nucleo/segnali.ts`](nucleo/segnali.ts). When the numbers show something but cannot say why, Ciba says so.

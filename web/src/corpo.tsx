@@ -231,56 +231,58 @@ export function FoglioCorpo({ giorno, chiudi }: { giorno: string; chiudi: () => 
           )}
         </div>
       )}
-      <section className="blocco-c">
-        <h3>
-          <Watch size={18} />
-          Movimento e sonno
-        </h3>
-        {q.ferma && (
-          <p className="detto-da">
-            {q.vivo ? '' : `Per questo giorno non ci sono dati. `}La band è ferma dal {dataMedia(dataDi(q.ferma))},{' '}
-            {quantoFa(q.ferma)}:{' '}
-            {q.vivo ? 'questi sono i suoi numeri di allora.' : 'valgono le tue abitudini di quando la portavi.'}
-          </p>
-        )}
-        {!ab && !q.vivo && (
-          <p className="detto-da">Quando arrivano passi e sonno, qui si vede come cambiano il cibo.</p>
-        )}
-        {m.passi != null && (
-          <Confronta
-            nome={m.finora ? 'Passi finora' : 'Passi'}
-            v={m.passi}
-            solito={ab?.passi}
-            f={n0}
-            tinta="t-moto"
-            dice={m.finora ? 'a fine giornata' : undefined}
-          />
-        )}
-        {m.kcal != null && (
-          <Confronta
-            nome="Calorie di movimento"
-            v={m.kcal}
-            solito={ab?.kcal}
-            f={x => kcal(x)}
-            tinta="t-moto"
-            dice={m.finora ? 'a fine giornata' : undefined}
-          />
-        )}
-        {q.notte && <Notte q={q.notte} fasi={b?.fasi} />}
-        {q.riposo && (
-          <Confronta nome="Battito a riposo" v={q.riposo.bpm} solito={q.riposo.solito} f={n0} tinta="t-cuore" />
-        )}
-        {q.notte?.corta && (
+      {(a.conBand() || m.passi != null || m.kcal != null) && (
+        <section className="blocco-c">
+          <h3>
+            <Watch size={18} />
+            Movimento e sonno
+          </h3>
+          {q.ferma && (
+            <p className="detto-da">
+              {q.vivo ? '' : `Per questo giorno non ci sono dati. `}La band è ferma dal {dataMedia(dataDi(q.ferma))},{' '}
+              {quantoFa(q.ferma)}:{' '}
+              {q.vivo ? 'questi sono i suoi numeri di allora.' : 'valgono le tue abitudini di quando la portavi.'}
+            </p>
+          )}
+          {!ab && !q.vivo && (
+            <p className="detto-da">Quando arrivano passi e sonno, qui si vede come cambiano il cibo.</p>
+          )}
+          {m.passi != null && (
+            <Confronta
+              nome={m.finora ? 'Passi finora' : 'Passi'}
+              v={m.passi}
+              solito={ab?.passi}
+              f={n0}
+              tinta="t-moto"
+              dice={m.finora ? 'a fine giornata' : undefined}
+            />
+          )}
+          {m.kcal != null && (
+            <Confronta
+              nome="Calorie di movimento"
+              v={m.kcal}
+              solito={ab?.kcal}
+              f={x => kcal(x)}
+              tinta="t-moto"
+              dice={m.finora ? 'a fine giornata' : undefined}
+            />
+          )}
+          {q.notte && <Notte q={q.notte} fasi={b?.fasi} />}
+          {q.riposo && (
+            <Confronta nome="Battito a riposo" v={q.riposo.bpm} solito={q.riposo.solito} f={n0} tinta="t-cuore" />
+          )}
+          {q.notte?.corta && (
+            <p className="nota-g">
+              Dopo una notte corta si mangia di più, in media quasi 400 kcal, ma il corpo non ne consuma di più.
+              L’obiettivo resta quello.
+            </p>
+          )}
           <p className="nota-g">
-            Dopo una notte corta si mangia di più, in media quasi 400 kcal, ma il corpo non ne consuma di più.
-            L’obiettivo resta quello.
+            Le calorie misurate al polso sbagliano parecchio, quindi conta metà della differenza dal tuo solito. Un
+            giorno fermo non toglie niente.
           </p>
-        )}
-        <p className="nota-g">
-          Le calorie misurate al polso sbagliano parecchio, quindi conta metà della differenza dal tuo solito. Un giorno
-          fermo non toglie niente.
-        </p>
-      </section>
+        </section>
+      )}
       <section className="blocco-c t-caffe">
         <h3>
           <Moon size={18} />

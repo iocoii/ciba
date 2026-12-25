@@ -69,7 +69,21 @@ Alla prima apertura serve almeno una delle due strade; si possono usare insieme.
 - **Provider API**: la chiave di un fornitore. La stima arriva nell'app.
 - **ChatGPT o un'altra chat** (`pref.chat`): Ciba prepara il messaggio, la persona incolla la risposta. Senza provider passa tutto di lì, correzioni, scontrini e domande compresi (`inChat`). Con un provider compare «Stima con la chat» e si decide messaggio per messaggio.
 
+## Si vede solo quello che si può usare
+`conModello()` (c'è un provider pronto) decide se mostrare casella, foto, scontrini, etichette, correzioni a parole e domande; senza, in Oggi restano «Incolla dalla chat», codice a barre e peso. `conBand()` fa lo stesso con passi, sonno e battito.
+
+## Promemoria (`web/src/promemoria.tsx`, `Promemoria.kt`)
+Colazione, pranzo, spuntino e cena, chiesti alla prima apertura o una volta sola in Oggi. Le sveglie le tiene Android, inesatte di qualche minuto; tacciono se quel pasto c'è già, e con un provider si risponde dalla notifica. Dal browser si scarica un calendario.
+
+## Da sistemare (`web/src/sistemare.ts`)
+In cima alle Impostazioni, solo quando serve: chiave rifiutata o quota finita, notifiche negate, band ferma, dispositivo che non si vede da una settimana, copia mancante nel browser. Ogni voce porta al blocco giusto.
+
+## Acqua e caffeina col dito (`nucleo/bere.ts`, `web/src/trascina.ts`)
+Si trascina la pastiglia in Oggi o la barra in «Da bere»: piano si va di uno in uno, in fretta si copre tutta la barra. In più nasce un sorso, in meno si accorciano gli ultimi; quello che sta dentro i pasti non si tocca.
+
 ## Il margine d'errore
+Si disegna sempre uguale: pieno fino al minimo, trasparente fino al massimo, una linea sulla stima (`fascia-margine.tsx`). Il giorno è la somma dei margini dei pasti (`nucleo/margine.ts`).
+
 Lo stima sempre il modello, mai l'app. Per un pasto sta nel JSON (`kcal_min`, `kcal_max`, sul pasto intero); se si cambiano le quantità a mano sparisce, perché parlava di un altro piatto. Per il consumo si manda al modello il numero ricavato dai dati, con giorni e pesate, e torna `{"consumo":{"min","max","perche"}}`; un margine che non contiene il numero si scarta.
 
 ## Funzioni in più

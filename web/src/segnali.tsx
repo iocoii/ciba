@@ -18,23 +18,18 @@ function Azione({ s, apri }: { s: Segnale; apri: Vai['apri'] }) {
   const a = useApp();
   const attesa = a.invii.some(i => i.segnale === s.id && i.stato !== 'fermo');
   const oggi = giornoDi(new Date());
+  if (!s.certo && !a.conModello()) return null;
   if (!s.certo)
     return (
       <button
         className="chiedi"
-        disabled={attesa || !(a.puoChiedere() || a.inChat())}
+        disabled={attesa}
         onClick={() => {
           vibra(8);
           void a.interpreta(s);
         }}>
         <Sparkles size={16} />
-        {attesa
-          ? 'Ci sto pensando'
-          : a.inChat()
-            ? 'Chiedi alla tua chat'
-            : a.puoChiedere()
-              ? 'Chiedi al modello'
-              : 'Serve un modello'}
+        {attesa ? 'Ci sto pensando' : 'Chiedi al modello'}
       </button>
     );
   const f = s.apri;
@@ -66,7 +61,8 @@ function Azione({ s, apri }: { s: Segnale; apri: Vai['apri'] }) {
 export function UnSegnale({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
   const l = useSegnali();
-  const s = daMostrare(a.a, l)[0];
+  // Un dubbio che nessuno può sciogliere non si mostra in prima pagina.
+  const s = daMostrare(a.a, a.conModello() ? l : l.filter(x => x.certo))[0];
   if (!s || a.pref.segnali === false || a.invii.some(i => i.segnale === s.id)) return null;
   return (
     <article className={`segnale ${s.certo ? '' : 'incerto'} ${s.peso >= 90 ? 'forte' : ''}`} key={s.id}>
@@ -96,7 +92,7 @@ export function TuttiSegnali({ apri }: { apri: Vai['apri'] }) {
       larga
       t="Che cosa si nota"
       sotto={
-        l.some(s => !s.certo)
+        a.conModello() && l.some(s => !s.certo)
           ? 'Dove c’è «Chiedi al modello» i numeri mostrano qualcosa ma non bastano a dire perché.'
           : undefined
       }>
@@ -115,22 +111,24 @@ export function TuttiSegnali({ apri }: { apri: Vai['apri'] }) {
           Per ora niente di particolare. Le regole parlano solo quando hanno abbastanza giorni completi.
         </p>
       )}
-      <label className="interruttore">
-        <span>
-          <b>Fai interpretare da solo</b>
-          <small>
-            Quando i numeri lasciano un dubbio, Ciba chiede al modello senza aspettarti. Al massimo una volta ogni tre
-            giorni.
-          </small>
-        </span>
-        <input
-          id="interpreta"
-          type="checkbox"
-          role="switch"
-          checked={auto}
-          onChange={e => void a.preferenze({ interpreta: e.target.checked })}
-        />
-      </label>
+      {a.conModello() && (
+        <label className="interruttore">
+          <span>
+            <b>Fai interpretare da solo</b>
+            <small>
+              Quando i numeri lasciano un dubbio, Ciba chiede al modello senza aspettarti. Al massimo una volta ogni tre
+              giorni.
+            </small>
+          </span>
+          <input
+            id="interpreta"
+            type="checkbox"
+            role="switch"
+            checked={auto}
+            onChange={e => void a.preferenze({ interpreta: e.target.checked })}
+          />
+        </label>
+      )}
     </Scheda>
   );
 }

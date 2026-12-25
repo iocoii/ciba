@@ -130,7 +130,15 @@ export function righeEsempio(adesso = new Date()): Riga[] {
       if (i === 0 && ora > adesso.toTimeString().slice(0, 5)) return;
       const v: Voce[] = voci.map(([k, grammi], j) => {
         const q = Math.round((grammi * (0.88 + 0.26 * caso(i * 31 + n * 7 + j))) / 5) * 5;
-        return { nome: NOMI[k], alimento: k, grammi: q, come: 'stimata', per100: S[k] };
+        return {
+          nome: NOMI[k],
+          alimento: k,
+          grammi: q,
+          min: Math.round(q * 0.82),
+          max: Math.round(q * 1.24),
+          come: 'stimata',
+          per100: S[k],
+        };
       });
       const kcal = v.reduce((s, x) => s + ((x.per100.energia_kcal ?? 0) * x.grammi) / 100, 0);
       const [h, m] = ora.split(':').map(Number);

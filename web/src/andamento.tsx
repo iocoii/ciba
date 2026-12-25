@@ -282,22 +282,24 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                     </div>
                   ))}
                 </Scheda>
-                <Scheda larga t="Lettura del periodo">
-                  {inv ? (
-                    <SchedaInvio i={inv} apri={apri} />
-                  ) : nota ? (
-                    <SchedaNota r={nota} />
-                  ) : (
-                    <p className="dettaglio">
-                      Il modello legge i giorni di questo periodo, uno per uno, e dice che cosa si vede, con due o tre
-                      proposte.
-                    </p>
-                  )}
-                  <button className="secondario" disabled={!!inv} onClick={leggi}>
-                    <ScanText size={18} />
-                    {nota ? 'Rileggi il periodo' : 'Fammi leggere il periodo'}
-                  </button>
-                </Scheda>
+                {(a.conModello() || inv || nota) && (
+                  <Scheda larga t="Lettura del periodo">
+                    {inv ? (
+                      <SchedaInvio i={inv} apri={apri} />
+                    ) : nota ? (
+                      <SchedaNota r={nota} />
+                    ) : (
+                      <p className="dettaglio">
+                        Il modello legge i giorni di questo periodo, uno per uno, e dice che cosa si vede, con due o tre
+                        proposte.
+                      </p>
+                    )}
+                    <button className="secondario" disabled={!!inv} onClick={leggi}>
+                      <ScanText size={18} />
+                      {nota ? 'Rileggi il periodo' : 'Fammi leggere il periodo'}
+                    </button>
+                  </Scheda>
+                )}
                 <details className="altro larga">
                   <summary>Vedi i numeri</summary>
                   <div className="tabella">
@@ -421,7 +423,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
               u="min"
               tinta="corpo"
               v={D.att}
-              vuoto="Scrivi «40 minuti di trazioni»"
+              vuoto={a.conModello() ? 'Scrivi «40 minuti di trazioni»' : 'Arriva dalla chat o dall’orologio'}
               larga
               {...seg}
             />
@@ -451,47 +453,51 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                 )}
               </div>
             )}
-            <Giorni
-              nome="Passi"
-              u=""
-              tinta="moto"
-              v={D.band.map(b => b?.passi ?? null)}
-              poco={poco}
-              vuoto={senzaBand}
-              {...seg}
-            />
-            <Giorni
-              nome="Movimento"
-              u="kcal"
-              f={kcal}
-              tinta="moto"
-              v={D.band.map(b => b?.kcal ?? null)}
-              poco={poco}
-              vuoto={senzaBand}
-              {...seg}
-            />
-            <Notti D={D} mira={mira} vuoto={senzaBand} />
-            <Specchio D={D} vuoto={senzaBand} />
-            <Confronti a={a.a} giorni={giorni} />
-            <Giorni
-              nome="Ore di sonno"
-              u="h"
-              tinta="notte"
-              v={D.band.map(b => (b?.sonno_min ? b.sonno_min / 60 : null))}
-              f={n1}
-              vuoto={senzaBand}
-              {...seg}
-            />
-            <Giorni
-              nome="Battito a riposo"
-              u="bpm"
-              linea
-              tinta="cuore"
-              v={D.band.map(b => b?.battito_riposo ?? null)}
-              vuoto={senzaBand}
-              {...seg}
-            />
-            <Battito D={D} mira={mira} vuoto={senzaBand} />
+            {a.conBand() && (
+              <>
+                <Giorni
+                  nome="Passi"
+                  u=""
+                  tinta="moto"
+                  v={D.band.map(b => b?.passi ?? null)}
+                  poco={poco}
+                  vuoto={senzaBand}
+                  {...seg}
+                />
+                <Giorni
+                  nome="Movimento"
+                  u="kcal"
+                  f={kcal}
+                  tinta="moto"
+                  v={D.band.map(b => b?.kcal ?? null)}
+                  poco={poco}
+                  vuoto={senzaBand}
+                  {...seg}
+                />
+                <Notti D={D} mira={mira} vuoto={senzaBand} />
+                <Specchio D={D} vuoto={senzaBand} />
+                <Confronti a={a.a} giorni={giorni} />
+                <Giorni
+                  nome="Ore di sonno"
+                  u="h"
+                  tinta="notte"
+                  v={D.band.map(b => (b?.sonno_min ? b.sonno_min / 60 : null))}
+                  f={n1}
+                  vuoto={senzaBand}
+                  {...seg}
+                />
+                <Giorni
+                  nome="Battito a riposo"
+                  u="bpm"
+                  linea
+                  tinta="cuore"
+                  v={D.band.map(b => b?.battito_riposo ?? null)}
+                  vuoto={senzaBand}
+                  {...seg}
+                />
+                <Battito D={D} mira={mira} vuoto={senzaBand} />
+              </>
+            )}
           </>
         )}
       </div>

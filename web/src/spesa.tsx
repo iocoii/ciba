@@ -264,10 +264,12 @@ function InCasa({ casa, apri }: { casa: Cosa[]; apri: Vai['apri'] }) {
         </button>
       </form>
       <div className="sotto-c">
-        <button className="secondario" onClick={() => galleria.current?.click()}>
-          <Img size={18} />
-          Foto dello scontrino
-        </button>
+        {a.conModello() && (
+          <button className="secondario" onClick={() => galleria.current?.click()}>
+            <Img size={18} />
+            Foto dello scontrino
+          </button>
+        )}
         <button
           className="secondario"
           onClick={() => {
@@ -457,10 +459,12 @@ export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'
     <div className="vista spesa">
       <header className="cima">
         <h1>Spesa</h1>
-        <button className="principale" onClick={() => scatto.current?.click()}>
-          <Camera size={18} />
-          Scontrino
-        </button>
+        {a.conModello() && (
+          <button className="principale" onClick={() => scatto.current?.click()}>
+            <Camera size={18} />
+            Scontrino
+          </button>
+        )}
         <input
           ref={scatto}
           id="scatta-scontrino"
@@ -529,16 +533,18 @@ export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'
             Solo le prime
           </button>
         )}
-        <button
-          className="secondario"
-          onClick={() => {
-            vibra(8);
-            void a.manda(IDEE, [], oggi, undefined, 'Tre idee per i prossimi pasti');
-            vaiOggi();
-          }}>
-          <Lightbulb size={18} />
-          Idee per i pasti
-        </button>
+        {a.conModello() && (
+          <button
+            className="secondario"
+            onClick={() => {
+              vibra(8);
+              void a.manda(IDEE, [], oggi, undefined, 'Tre idee per i prossimi pasti');
+              vaiOggi();
+            }}>
+            <Lightbulb size={18} />
+            Idee per i pasti
+          </button>
+        )}
         {s.consigli.length > 0 && (
           <button
             className="secondario"

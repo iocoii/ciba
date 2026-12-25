@@ -1073,12 +1073,23 @@ nav [aria-current] {
     transform 0.3s var(--dolce),
     background 0.2s;
 }
-.dubbio {
+.corsa .forse {
   position: absolute;
-  bottom: 0;
-  height: 4px;
+  inset: 0;
+  transform-origin: 0 0;
+  background: color-mix(in srgb, var(--blu) 13%, transparent);
+}
+.corsa .forse + .pieno {
+  background: color-mix(in srgb, var(--blu) 24%, transparent);
+}
+.corsa .linea-q {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  margin-left: -1.5px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--blu) 45%, transparent);
+  background: var(--blu);
 }
 .corsa .nome {
   position: relative;
@@ -4713,4 +4724,366 @@ h2 + .sotto-t {
   background: #1a1c2b;
   color: #fff;
   font-weight: 600;
+}
+
+/* ---- margine d'errore ---- */
+.fascia-m {
+  margin: 18px 0 18px;
+}
+.fascia-m > div {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--carta2);
+}
+.fascia-m i,
+.mini-m i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+}
+.fascia-m .certo,
+.mini-m .certo {
+  background: var(--blu);
+  border-radius: 7px 0 0 7px;
+}
+.fascia-m .forse,
+.mini-m .forse {
+  background: color-mix(in srgb, var(--blu) 30%, transparent);
+}
+.fascia-m .stima {
+  top: -5px;
+  bottom: -5px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--carta);
+}
+.fascia-m p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.fascia-m b {
+  color: var(--ink);
+  font-weight: 640;
+}
+.mini-m {
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 5px;
+  margin: 4px 0 3px;
+  border-radius: 3px;
+}
+.mini-m .forse {
+  right: 0;
+}
+.mini-m .certo {
+  border-radius: 3px 0 0 3px;
+}
+.mini-m .stima {
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.curva .margine-c {
+  fill: #fff;
+  fill-opacity: 0.22;
+}
+.curva .baffo {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.85;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.unita em {
+  display: block;
+  font-style: normal;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- acqua e caffeina ---- */
+.conta {
+  touch-action: pan-y;
+}
+.conta.tira {
+  box-shadow: 0 0 0 2px var(--t);
+}
+.conta.tira > i,
+.regola.tira .binario > i {
+  transition: none;
+}
+.bevi {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--t2) 9%, var(--carta));
+}
+.bevi h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  font: 680 20px/1.2 var(--num);
+}
+.bevi h3 svg {
+  color: var(--t2);
+}
+.bevi h3 small {
+  margin-left: auto;
+  color: var(--ink2);
+  font:
+    400 13px 'Figtree Variable',
+    sans-serif;
+}
+.bevi .tocchi button,
+.bevi .chips > span,
+.bevi .ritocco,
+.bevi .scheda {
+  background: var(--carta);
+}
+.bevi .ritocco input {
+  background: var(--carta2);
+}
+.binario {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: var(--carta);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.binario > i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform-origin: 0 0;
+  background: color-mix(in srgb, var(--t2) 32%, transparent);
+  transition: transform 0.5s var(--dolce);
+}
+.binario span {
+  font-size: 17px;
+}
+.binario b {
+  font: 740 34px/1 var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.binario small,
+.binario em {
+  color: var(--ink2);
+  font-style: normal;
+  font-size: 13.5px;
+}
+.binario small {
+  margin-left: 8px;
+}
+.regola.tira .binario em {
+  opacity: 0;
+}
+.regola .link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--t2);
+  text-underline-offset: 4px;
+}
+.scrivi-q {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.scrivi-q input {
+  background: var(--carta);
+}
+.scrivi-q .secondario {
+  background: var(--carta);
+}
+
+/* ---- impostazioni a blocchi ---- */
+.blocchi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+}
+.blocchi button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 3px;
+  min-height: 118px;
+  padding: 15px 15px 13px;
+  border-radius: 24px;
+  background: var(--carta2);
+  text-align: left;
+  transition: transform 0.16s var(--molla);
+}
+.blocchi button:active {
+  transform: scale(0.97);
+}
+.blocchi svg {
+  color: var(--blu);
+  margin-bottom: 9px;
+}
+.blocchi b {
+  font: 680 17px/1.2 var(--num);
+}
+.blocchi small {
+  color: var(--ink2);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.da-fare {
+  margin-bottom: 14px;
+  padding: 15px 16px 7px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--sole) 24%, var(--carta));
+}
+.da-fare h2 {
+  margin-bottom: 4px;
+}
+.da-fare button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  text-align: left;
+}
+.da-fare button + button {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.da-fare span {
+  flex: 1;
+  display: grid;
+}
+.da-fare small {
+  color: var(--ink2);
+}
+.foglio-imp.uno .gruppo:first-child > h2 {
+  display: none;
+}
+.foglio-imp .gruppo:first-child {
+  border: 0;
+  padding-top: 4px;
+}
+
+/* ---- promemoria ---- */
+.promemoria {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.promemoria > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 14px 6px 18px;
+  border-radius: 20px;
+  background: var(--carta2);
+}
+.promemoria b {
+  flex: 1;
+  font: 660 17px var(--num);
+}
+.promemoria > div:not(.si) b {
+  color: var(--ink2);
+}
+.promemoria input[type='time'] {
+  width: auto;
+  background: var(--carta);
+  font-weight: 640;
+}
+.promemoria input:disabled {
+  opacity: 0.4;
+}
+.promemoria .interruttore {
+  padding: 0;
+}
+.buco > p {
+  color: var(--ink2);
+  line-height: 1.42;
+  margin: 2px 0 10px;
+}
+.buco header b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inizio .promemoria + .principale {
+  margin-top: 14px;
+}
+.inizio .copie h2 {
+  margin: 22px 0 4px;
+}
+
+/* ---- senza provider ---- */
+.strade {
+  display: flex;
+  gap: 8px;
+}
+.strade button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  background: var(--carta2);
+}
+.strade .principale {
+  flex: 1;
+  display: flex;
+  width: auto;
+  background: var(--sole);
+  font-size: 17px;
+}
+.ottieni {
+  display: grid;
+  gap: 3px;
+  margin: 7px 0 2px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink);
+}
+.ottieni li {
+  position: relative;
+  padding-left: 16px;
+}
+.ottieni li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sole);
+}
+.spiega-senza b {
+  color: var(--ink);
+}
+
+.modi article > button:has(.ottieni) {
+  align-items: flex-start;
+  padding-block: 16px;
 }

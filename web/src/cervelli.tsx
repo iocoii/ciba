@@ -98,12 +98,14 @@ export function Cervelli({ apri, locale }: { apri: Vai['apri']; locale: boolean 
           Imposta un provider API
         </button>
       )}
-      <p className="nota-g">
-        {accesi.length > 1
-          ? `Si parte da ${chi(accesi[0])}. Se non risponde, ha finito la quota o rifiuta la chiave, tocca a ${chi(accesi[1])}${accesi.length > 2 ? ' e poi agli altri, in ordine' : ''}. Chi ha finito la quota viene saltato per mezz’ora. Se non risponde nessuno, il messaggio resta in coda e riparte da solo.`
-          : 'Con un provider solo, se non risponde il messaggio resta in coda e riparte da solo. Aggiungine un altro per avere una riserva.'}{' '}
-        La freccia cambia l’ordine.
-      </p>
+      {accesi.length > 0 && (
+        <p className="nota-g">
+          {accesi.length > 1
+            ? `Si parte da ${chi(accesi[0])}. Se non risponde, ha finito la quota o rifiuta la chiave, tocca a ${chi(accesi[1])}${accesi.length > 2 ? ' e poi agli altri, in ordine' : ''}. Chi ha finito la quota viene saltato per mezz’ora. Se non risponde nessuno, il messaggio resta in coda e riparte da solo.`
+            : 'Con un provider solo, se non risponde il messaggio resta in coda e riparte da solo. Aggiungine un altro per avere una riserva.'}{' '}
+          La freccia cambia l’ordine.
+        </p>
+      )}
     </>
   );
 }

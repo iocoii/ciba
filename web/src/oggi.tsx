@@ -8,6 +8,9 @@ import { Contatori } from './bere.tsx';
 import { GiornoCompleto, RigaCorpo } from './corpo.tsx';
 import { bandDi } from '../../nucleo/band.ts';
 import { buco, completo, obiettivo } from '../../nucleo/corpo.ts';
+import { fasciaGiorno, fasciaPasto, type Fascia } from '../../nucleo/margine.ts';
+import { ChiediPromemoria } from './promemoria.tsx';
+import { MiniMargine } from './fascia-margine.tsx';
 import { dataLunga, Foto, kcal, maiusc, n0, Rulli } from './pezzi.tsx';
 import { vibra } from './guscio.ts';
 import { incollaSubito } from './json.tsx';
@@ -43,6 +46,13 @@ export function Testata({
   const ob = obiettivo(a.a, giorno);
   const rif = k === 'energia_kcal' ? ob.energia : m.rif(p);
   const v = s.valori[k] ?? 0;
+  const energia = k === 'energia_kcal';
+  const ver = a.versione();
+  const largo = useMemo(() => fasciaGiorno(pasti.map(p => p.d)), [ver, giorno]);
+  const fasce = useMemo(
+    () => new Map(pasti.map(p => [p.id, fasciaPasto(p.d)] as const).filter((x): x is [string, Fascia] => !!x[1])),
+    [ver, giorno],
+  );
   const d = dataDi(giorno);
   const diff = Math.round((d.getTime() - dataDi(oggi).getTime()) / 864e5);
   const nome = diff === 0 ? 'Oggi' : diff === -1 ? 'Ieri' : maiusc(dataLunga(d).split(' ')[0]);
@@ -92,6 +102,11 @@ export function Testata({
             {rif ? `${k === 'energia_kcal' ? '' : `${m.nome.toLowerCase()} `}su ${n0(rif)}` : m.nome.toLowerCase()}
             {s.parziali.has(k) && pasti.length ? ' · parziale' : ''}
           </small>
+          {energia && largo && (
+            <em>
+              fra {kcal(largo.min)} e {kcal(largo.max)}
+            </em>
+          )}
         </span>
       </button>
       <Curva
@@ -100,6 +115,7 @@ export function Testata({
         unita={m.u}
         rif={rif}
         adesso={adesso}
+        fasce={energia ? fasce : undefined}
         suPasto={id => apri({ tipo: 'pasto', id })}
         evidenzia={id =>
           document
@@ -228,6 +244,7 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
 export function RigaPasto({ r, apri, n }: { r: Riga<'pasto'>; apri: Vai['apri']; n: number }) {
   const a = useApp();
   const s = sommaPasti([r.d]);
+  const f = fasciaPasto(r.d);
   const corr = a.invii.find(i => i.pastoId === r.id);
   const nuovo = a.ultimoArrivo.includes(r.id);
   return (
@@ -244,12 +261,13 @@ export function RigaPasto({ r, apri, n }: { r: Riga<'pasto'>; apri: Vai['apri'];
         {r.d.foto?.[0] && <Foto id={r.d.foto[0]} className="mini" />}
         <span className="num">
           <b>{kcal(s.valori.energia_kcal)}</b>
+          {f && <MiniMargine f={f} />}
           <small>
             {corr?.mostra && corr.stato !== 'capisco' ? 'da completare' : `${n0(s.valori.proteine_g)} g prot`}
           </small>
         </span>
       </button>
-      {r.d.domanda && !corr && (
+      {r.d.domanda && !corr && a.conModello() && (
         <div className="domanda">
           <span>
             {r.d.domanda.testo}
@@ -330,9 +348,11 @@ function Buco() {
             {s.r.d.titolo}
           </button>
         ))}
-        <button onClick={() => composizione.scrivi(b.momento === 'cena' ? 'Ieri a cena ' : 'Ieri a pranzo ')}>
-          {sol.length ? 'Altro' : 'Scrivilo'}
-        </button>
+        {a.conModello() && (
+          <button onClick={() => composizione.scrivi(b.momento === 'cena' ? 'Ieri a cena ' : 'Ieri a pranzo ')}>
+            {sol.length ? 'Altro' : 'Scrivilo'}
+          </button>
+        )}
         <button onClick={() => void app.completo(b.giorno, true)}>Non ho mangiato altro</button>
       </div>
     </article>
@@ -385,6 +405,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
       <RigaCorpo giorno={giorno} apri={apri} />
       {giorno === oggi && (
         <>
+          <ChiediPromemoria apri={apri} />
           <RigaSettimana apri={apri} />
           <Buco />
           <UnSegnale apri={apri} />
@@ -432,9 +453,11 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         <div className="vuoto">
           <Clock size={22} />
           <p>
-            {giorno === oggi
-              ? 'Niente ancora per oggi. Scrivi come parli, per esempio «pasta al tonno e una mela»: alle quantità ci penso io. Se hai già un JSON, incollalo.'
-              : 'In questo giorno non c’è niente. Puoi ancora aggiungerlo dalla casella qui sotto.'}
+            {!a.conModello()
+              ? 'Qui non c’è ancora niente. Racconta il pasto alla tua chat, copia la risposta e tocca «Incolla dalla chat». Un prodotto confezionato lo leggi dal codice a barre.'
+              : giorno === oggi
+                ? 'Niente ancora per oggi. Scrivi come parli, per esempio «pasta al tonno e una mela»: alle quantità ci penso io. Se hai già un JSON, incollalo.'
+                : 'In questo giorno non c’è niente. Puoi ancora aggiungerlo dalla casella qui sotto.'}
           </p>
         </div>
       )}

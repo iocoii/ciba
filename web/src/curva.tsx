@@ -3,6 +3,7 @@ import type { Nutriente, Riga } from '../../nucleo/tipi.ts';
 import { valoreVoce } from '../../nucleo/calcoli.ts';
 import { n0, useLarghezza } from './pezzi.tsx';
 import { vibra } from './guscio.ts';
+import type { Fascia } from '../../nucleo/margine.ts';
 
 /** Porta un elenco di numeri verso quelli nuovi, interrompibile a metà. */
 function useFluido(meta: number[], ms = 420): number[] {
@@ -39,6 +40,7 @@ export function Curva({
   unita,
   rif,
   adesso,
+  fasce,
   suPasto,
   evidenzia,
 }: {
@@ -47,6 +49,7 @@ export function Curva({
   unita: string;
   rif: number | null;
   adesso: number | null;
+  /** fra quanto e quanto può stare ogni pasto, se qualcuno l'ha stimato */ fasce?: Map<string, Fascia>;
   suPasto?: (id: string) => void;
   evidenzia?: (id: string | null) => void;
 }) {
@@ -56,18 +59,24 @@ export function Curva({
     sotto = 20;
   const [dito, setDito] = useState<number | null>(null);
   const passi = useMemo(() => {
-    let s = 0;
+    let s = 0,
+      lo = 0,
+      hi = 0;
     return pasti.map(p => {
       const q = p.d.voci.reduce((t, v) => t + (valoreVoce(v, k) ?? 0), 0);
+      const f = fasce?.get(p.id);
       s += q;
-      return { id: p.id, titolo: p.d.titolo, ora: ore(p.d.ora), testo: p.d.ora, q, tot: s };
+      lo += f?.min ?? q;
+      hi += f?.max ?? q;
+      return { id: p.id, titolo: p.d.titolo, ora: ore(p.d.ora), testo: p.d.ora, q, tot: s, lo, hi };
     });
-  }, [pasti, k]);
+  }, [pasti, k, fasce]);
   const da = Math.min(6, adesso == null ? 6 : Math.floor(adesso), ...passi.map(p => Math.floor(p.ora))),
     a = 24;
-  const max = Math.max(rif ?? 0, passi.at(-1)?.tot ?? 0, 1) * 1.1;
-  const v = useFluido([max, rif ?? 0, ...passi.map(p => p.tot)]);
-  const [M, R, ...T] = v;
+  const max = Math.max(rif ?? 0, passi.at(-1)?.hi ?? 0, 1) * 1.1;
+  const v = useFluido([max, rif ?? 0, ...passi.flatMap(p => [p.tot, p.lo, p.hi])]);
+  const [M, R, ...tutti] = v;
+  const T = passi.map((_, i) => tutti[i * 3]);
   const x = (o: number) => 2 + ((o - da) / (a - da)) * (L - 4);
   const y = (q: number) => H - sotto - (q / M) * (H - sopra - sotto);
   const fine = Math.max(adesso ?? a, passi.at(-1)?.ora ?? 0);
@@ -87,6 +96,22 @@ export function Curva({
   });
   const X1 = Math.max(x(fine), passi.length ? Math.min(L - 2, x(passi.at(-1)!.ora) + 9) : 0);
   d += `H${X1}`;
+  // La fascia sale a gradini con i pasti: sopra il massimo, sotto il minimo.
+  const largo = fasce?.size
+    ? passi.map((p, i) => ({
+        da: x(p.ora),
+        a: i + 1 < passi.length ? x(passi[i + 1].ora) : X1,
+        lo: y(tutti[i * 3 + 1] ?? p.lo),
+        hi: y(tutti[i * 3 + 2] ?? p.hi),
+      }))
+    : [];
+  const fascia = largo.length
+    ? `M${largo.map(s => `${s.da},${s.hi}H${s.a}`).join('L')}L${[...largo]
+        .reverse()
+        .map(s => `${s.a},${s.lo}H${s.da}`)
+        .join('L')}Z`
+    : '';
+  const ult = largo.at(-1);
   const scelto =
     dito == null
       ? null
@@ -152,6 +177,13 @@ export function Curva({
             </>
           ) : null}
           {passi.length > 0 && <path d={`${d}V${y(0)}H${x(da)}Z`} fill="url(#sfuma)" />}
+          {fascia && <path d={fascia} className="margine-c" />}
+          {ult && ult.lo - ult.hi > 6 && (
+            <path
+              d={`M${X1 - 4},${ult.hi}H${X1 + 4}M${X1},${ult.hi}V${ult.lo}M${X1 - 4},${ult.lo}H${X1 + 4}`}
+              className="baffo"
+            />
+          )}
           <path d={d} className="linea" />
           {passi.map((p, i) => (
             <circle

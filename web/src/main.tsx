@@ -12,7 +12,7 @@ import { Oggi, Testata } from './oggi.tsx';
 import { Componi, composizione } from './componi.tsx';
 import { Diario } from './diario.tsx';
 import { Andamento } from './andamento.tsx';
-import { Impostazioni } from './impostazioni.tsx';
+import { Impostazioni, FoglioImpostazioni, type Blocco } from './impostazioni.tsx';
 import { Inizio, serveInizio } from './inizio.tsx';
 import { FoglioComprato, Spesa } from './spesa.tsx';
 import { FoglioSettimana } from './settimana.tsx';
@@ -37,6 +37,7 @@ export type FoglioT =
   | { tipo: 'peso' }
   | { tipo: 'settimana'; lun: string }
   | { tipo: 'cervello'; id: string | null }
+  | { tipo: 'imp'; k: Blocco }
   | { tipo: 'barre'; giorno: string; etichetta?: boolean }
   | { tipo: 'json'; testo: string; perche: string; spesa?: boolean }
   | { tipo: 'comprato'; id: string }
@@ -261,6 +262,7 @@ function Ciba() {
       {f?.tipo === 'nutrienti' && <FoglioNutrienti giorno={f.giorno} chiudi={chiudi} apri={apri} />}
       {f?.tipo === 'corpo' && <FoglioCorpo giorno={f.giorno} chiudi={chiudi} />}
       {f?.tipo === 'cervello' && <FoglioCervello key={f.id ?? 'nuovo'} id={f.id} chiudi={chiudi} />}
+      {f?.tipo === 'imp' && <FoglioImpostazioni key={f.k} k={f.k} chiudi={chiudi} apri={apri} />}
       {f?.tipo === 'settimana' && <FoglioSettimana lun={f.lun} chiudi={chiudi} apri={apri} />}
       {f?.tipo === 'peso' && <FoglioPeso chiudi={chiudi} />}
       {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} etichetta={f.etichetta} chiudi={chiudi} />}

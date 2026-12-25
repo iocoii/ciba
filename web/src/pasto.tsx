@@ -10,6 +10,8 @@ import type { Vai } from './main.tsx';
 import { app, useApp } from './stato.ts';
 import { Barra, Foglio, Foto, kcal, maiusc, n0, n1 } from './pezzi.tsx';
 import { copia, vibra } from './guscio.ts';
+import { fasciaPasto } from '../../nucleo/margine.ts';
+import { FasciaMargine } from './fascia-margine.tsx';
 import { SiSegna } from './ripete.tsx';
 
 const COME: Record<Voce['come'], string> = {
@@ -77,9 +79,10 @@ function RigaVoce({
   apriAlimento: () => void;
 }) {
   const [aperta, setAperta] = useState(false);
-  const [max, setMax] = useState(() => Math.max(20, v.max ?? 0, v.grammi) * 1.9);
+  const [max, setMax] = useState(() => Math.max(20, (v.max ?? 0) * 1.25, v.grammi * 1.9));
   const da = useRef<{ x: number; g: number; mosso: boolean; l: number } | null>(null);
   const [tira, setTira] = useState(false);
+  const largo = v.min != null && v.max != null && v.max > v.min && v.min <= v.grammi && v.max >= v.grammi;
   const metti = (g: number) => {
     const p = passoDi(g);
     const q = Math.max(0, Math.min(5000, Math.round(g / p) * p));
@@ -140,13 +143,9 @@ function RigaVoce({
         onKeyUp={e => {
           if (e.key.startsWith('Arrow')) fine();
         }}>
-        {v.min != null && v.max != null && (
-          <span
-            className="dubbio"
-            style={{ left: `${(v.min / max) * 100}%`, width: `${((v.max - v.min) / max) * 100}%` }}
-          />
-        )}
-        <span className="pieno" style={{ transform: `scaleX(${Math.min(1, v.grammi / max)})` }} />
+        {largo && <span className="forse" style={{ transform: `scaleX(${Math.min(1, v.max! / max)})` }} />}
+        <span className="pieno" style={{ transform: `scaleX(${Math.min(1, (largo ? v.min! : v.grammi) / max)})` }} />
+        {largo && <span className="linea-q" style={{ left: `${Math.min(100, (v.grammi / max) * 100)}%` }} />}
         <span className="nome">
           <b>{v.nome}</b>
           <small>
@@ -280,6 +279,7 @@ export function FoglioPasto({
   if (!r) return null;
   const p = r.d;
   const s = somma(voci).valori;
+  const largo = fasciaPasto({ voci, margine: p.margine });
   const inv = a.invii.find(i => i.pastoId === id);
   const av = a.a.prendi('avanzo', id)?.d.porzioni ?? 0;
   const cambia = (i: number, g: number) =>
@@ -333,13 +333,9 @@ export function FoglioPasto({
           </select>
         </div>
       </div>
-      {p.margine && (s.energia_kcal ?? 0) >= p.margine.min && (s.energia_kcal ?? 0) <= p.margine.max && (
-        <p className="margine">
-          Margine d’errore stimato: fra <b>{kcal(p.margine.min)}</b> e <b>{kcal(p.margine.max)}</b> kcal
-        </p>
-      )}
+      {largo && <FasciaMargine f={largo} />}
       <Macro v={s} />
-      {p.domanda && !inv && (
+      {p.domanda && !inv && a.conModello() && (
         <div className="domanda larga">
           <span>{p.domanda.testo}</span>
           {p.domanda.opzioni.map(o => (
@@ -367,25 +363,27 @@ export function FoglioPasto({
           />
         ))}
       </div>
-      <form
-        className="correggi"
-        onSubmit={e => {
-          e.preventDefault();
-          if (!t.trim()) return;
-          void app.manda(t, [], p.giorno, id);
-          setT('');
-        }}>
-        <input
-          id="correggi"
-          value={t}
-          onChange={e => setT(e.target.value)}
-          placeholder="Correggi a parole: «era metà», «c’era anche il pane»"
-          aria-label="Correggi a parole"
-        />
-        <button className="tondo invia" aria-label="Correggi" disabled={!t.trim()}>
-          <ArrowUp size={20} strokeWidth={2.6} />
-        </button>
-      </form>
+      {a.conModello() && (
+        <form
+          className="correggi"
+          onSubmit={e => {
+            e.preventDefault();
+            if (!t.trim()) return;
+            void app.manda(t, [], p.giorno, id);
+            setT('');
+          }}>
+          <input
+            id="correggi"
+            value={t}
+            onChange={e => setT(e.target.value)}
+            placeholder="Correggi a parole: «era metà», «c’era anche il pane»"
+            aria-label="Correggi a parole"
+          />
+          <button className="tondo invia" aria-label="Correggi" disabled={!t.trim()}>
+            <ArrowUp size={20} strokeWidth={2.6} />
+          </button>
+        </form>
+      )}
       {inv && (
         <p className="stato correzione">
           {inv.stato === 'capisco' ? (

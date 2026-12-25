@@ -238,11 +238,11 @@ function Fascia({ kc, c, obiettivo }: { kc: number; c: Consumo; obiettivo?: numb
         </small>
       ) : stato === 'chiede' && a.puoChiedere() ? (
         <small>Il modello sta stimando il margine d’errore…</small>
-      ) : (
+      ) : a.conModello() ? (
         <button type="button" className="secondario" onClick={chiedi}>
-          {a.puoChiedere() ? 'Stima il margine d’errore' : 'Chiedi il margine d’errore alla chat'}
+          Stima il margine d’errore
         </button>
-      )}
+      ) : null}
       <small>
         Il numero viene da {c.giorni} giorni completi e {c.pesate} pesate: in media {kcal(c.mangiato!)} kcal mangiate, e
         il peso{' '}
