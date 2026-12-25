@@ -1,0 +1,16 @@
+name: Idea
+description: A feature you're missing, or something that could be simpler
+labels: [enhancement]
+body:
+  - type: textarea
+    id: bisogno
+    attributes:
+      label: What are you trying to do? · Che cosa vorresti fare?
+      description: The situation matters more than the solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: How would you like it to work? · Come ti piacerebbe che funzionasse? }
+  - type: textarea
+    id: adesso
+    attributes: { label: How do you manage today? · Come fai adesso? }

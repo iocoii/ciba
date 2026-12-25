@@ -1,7 +1,7 @@
 // Come il corpo cambia il cibo: movimento, sonno e battito regolano obiettivo, acqua e caffeina.
 // Regola: si usa il dato di quel giorno se c'è, altrimenti le abitudini vere. Mai un numero inventato.
 import type { Archivio } from './calcoli.ts';
-import { bereDel, dataDi, dosi, giornoDi, sommaPasti, spostaGiorno } from './calcoli.ts';
+import { bereDel, dataDi, dosi, giornoDi, sommaPasti, spostaGiorno, oraDi } from './calcoli.ts';
 import { bandDi, giorniBand, pocoPortata, quantoFa, statoBand } from './band.ts';
 import { consumoFormula, rifAcqua, riposoFormula } from './persona.ts';
 import { daSola } from './ripete.ts';
@@ -111,7 +111,8 @@ export function movimento(a: Archivio, giorno: string, adesso = new Date()): Mov
     .reduce((s, x) => s + (x.d.kcal ?? 0), 0);
   let quota = 1;
   if (finora && ab) {
-    const h = ore(b?.fino ?? '00:00'),
+    // Un file porta il totale senza dire fin dove arriva: si confronta con il solito a quest'ora.
+    const h = ore(b?.fino ?? oraDi(adesso)),
       i = Math.floor(h),
       prima = i ? ab.ritmo[i - 1] : 0;
     quota = prima + (ab.ritmo[Math.min(23, i)] - prima) * (h - i);

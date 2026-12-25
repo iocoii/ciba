@@ -1,6 +1,6 @@
 {
   "name": "ciba",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,7 +33,7 @@
     "vite": "^8.4.5"
   },
   "license": "MIT",
-  "description": "A local-first food diary that estimates amounts for you",
+  "description": "Write what you ate, Ciba does the maths and tells you how wrong it could be. Local-first food diary, no account, no ads.",
   "engines": {
     "node": ">=22.18"
   }

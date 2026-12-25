@@ -78,9 +78,11 @@ function SenzaModello({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         </div>
       )}
       <div className="strade">
-        <button className="chat" onClick={() => a.apriChat()}>
-          {CHAT[a.pref.chatQuale ?? 'chatgpt'].nome}
-        </button>
+        {a.pref.chatQuale && (
+          <button className="chat" onClick={() => a.apriChat()}>
+            {CHAT[a.pref.chatQuale].nome}
+          </button>
+        )}
         <button
           className="principale"
           onClick={() => {

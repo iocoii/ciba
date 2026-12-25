@@ -23,8 +23,8 @@ await new Promise(si => server.once('listening', si));
 const casa = `http://127.0.0.1:${(server.address() as { port: number }).port}/`;
 const b = await chromium.launch({
   channel: 'chrome',
-  args: ['--lang=it-IT'],
-  env: { ...process.env, LANGUAGE: 'it', LC_ALL: 'it_IT.UTF-8' },
+  args: ['--lang=en-GB'],
+  env: { ...process.env, LANGUAGE: 'en_GB', LC_ALL: 'en_GB.UTF-8' },
 });
 try {
   const svg = readFileSync(join(QUI, 'web/public/icona.svg'), 'utf8').replace('rx="26" ', '');
@@ -38,7 +38,7 @@ try {
     const p = await b.newPage({
       viewport: { width: 390, height: 800 },
       deviceScaleFactor: 2,
-      locale: 'it-IT',
+      locale: 'en-GB',
       colorScheme: 'light',
     });
     // Un'ora fissa: di mattina il diario di oggi sarebbe vuoto.
@@ -46,7 +46,7 @@ try {
     g.setHours(21, 5, 0, 0);
     await p.clock.install({ time: g });
     await p.goto(`${casa}#esempio`);
-    await p.getByText('Diario d’esempio').waitFor();
+    await p.locator('.fascia-esempio').waitFor();
     await p.addStyleTag({ content: '.fascia-esempio{display:none!important}' });
     const foto: string[] = [];
     const scatta = async () => {
@@ -57,10 +57,10 @@ try {
     await scatta();
     await p.locator('[data-id*="-cena"]').first().click();
     await scatta();
-    await p.getByRole('button', { name: 'Chiudi' }).click();
-    for (const v of ['Spesa', 'Andamento']) {
+    await p.keyboard.press('Escape');
+    for (const v of [2, 3]) {
       await p.clock.runFor(800);
-      await p.locator('nav button', { hasText: v }).click();
+      await p.locator('nav button').nth(v).click();
       await scatta();
     }
     const img = (i: number) => `<img src="data:image/png;base64,${foto[i]}">`;

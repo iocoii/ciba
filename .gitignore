@@ -10,3 +10,5 @@ android/app/src/main/assets/web/
 android/local.properties
 temporaneo/
 android/ciba.apk*
+promo/
+docs/BUG-REPORT*

@@ -1,5 +1,5 @@
 // Band e orologi. Ciba non parla con ognuno: legge Health Connect, dove scrivono quasi tutte le loro app, e per il resto un file semplice.
-import { giornoDi, type Archivio } from './calcoli.ts';
+import { giornoDi, type Archivio, giornoVero } from './calcoli.ts';
 import type { Riga } from './tipi.ts';
 
 /** `come`: dove si accende. Chi non è in elenco viene riconosciuto lo stesso, perché ogni dato dice da quale app arriva. */
@@ -174,6 +174,10 @@ export const pesiDaFile = (a: Archivio, l: { giorno: string; kg: number }[] = []
   l.filter(p => !a.righe.has(`peso/${p.giorno}`)).map(p => ({ t: 'peso', id: p.giorno, agg: Date.now(), d: p }));
 const ORE = /^(\d{1,2}):(\d{2})(?::\d{2})?$/;
 export function giornoIn(t: string): string | null {
+  const g = giornoScritto(t);
+  return g && giornoVero(g) ? g : null;
+}
+function giornoScritto(t: string): string | null {
   const i = /(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(t);
   if (i) return `${i[1]}-${i[2].padStart(2, '0')}-${i[3].padStart(2, '0')}`;
   const e = /\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})\b/.exec(t);

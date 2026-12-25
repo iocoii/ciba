@@ -32,7 +32,8 @@ const vetrina = (dove: string): Plugin => ({
 });
 
 /** «utente/nome» su GitHub, solo quando si prepara un rilascio: serve ai link alle versioni nuove. */
-const repo = process.env.CIBA_REPO ?? '';
+const progetto = JSON.parse(readFileSync('progetto.json', 'utf8')) as { repository: string; donazioni: string };
+const repo = process.env.CIBA_REPO || progetto.repository;
 const pagina = repo && `https://${repo.split('/')[0].toLowerCase()}.github.io/${repo.split('/')[1]}/`;
 const versione = JSON.parse(readFileSync('package.json', 'utf8')).version as string;
 
@@ -45,6 +46,7 @@ export default defineConfig(({ mode }) => {
     define: {
       ...(link ? { 'import.meta.env.VITE_SOLO_WEB': '"1"' } : {}),
       'import.meta.env.VITE_REPO': JSON.stringify(repo),
+      'import.meta.env.VITE_DONAZIONI': JSON.stringify(progetto.donazioni),
       'import.meta.env.VITE_VERSIONE': JSON.stringify(versione),
     },
     build: {

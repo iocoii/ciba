@@ -1,68 +1,59 @@
-# Ciba
+<p align="center"><img src="web/public/icona-192.png" width="88" alt=""></p>
 
-**Write what you ate. Ciba does the maths.** A food diary with no account: a model recognises the food, estimates the amounts and tells you how wrong it could be. Your data stays on your device.
+<h1 align="center">Ciba</h1>
 
-### [Open the example diary](https://UTENTE.github.io/NOME/#esempio) · [Use it in the browser](https://UTENTE.github.io/NOME/) · [Download for Android](https://github.com/UTENTE/NOME/releases/latest)
+<p align="center"><b>Write what you ate. Ciba does the maths, and tells you how wrong it could be.</b><br>
+A free food diary with no account, no ads and no server. Works with the ChatGPT you already use.</p>
 
-In English, Italian, Spanish, German and French.
+<p align="center">
+<a href="https://UTENTE.github.io/NOME/#esempio"><b>Open the example diary</b></a> ·
+<a href="https://UTENTE.github.io/NOME/">Use it in the browser</a> ·
+<a href="https://github.com/UTENTE/NOME/releases/latest">Download for Android</a>
+</p>
 
-![Today, a meal, shopping suggestions and trends](docs/schermate.png)
+![Today, a meal with its margin of error, the shopping list and trends](docs/schermate.png)
 
 ## Why another food diary
 
-- **No account and no key needed.** Ciba prepares the message, you paste it into ChatGPT, Gemini or any other chat, then paste the answer back. Prefer it automatic? Add an API key and it all happens in the app.
-- **It shows how wrong it could be.** Every estimate comes with a range from the model, drawn on each food, each meal and the whole day: solid up to what is certain, faded up to the maximum.
-- **Log in one line.** "Pasta with tuna and an apple", a photo, a barcode, a nutrition label. Meals you already had come back with one tap, with no model and no network.
-- **Only what you can use.** No API key, no buttons that need one. No watch, no empty sleep charts.
-- **A starting point, not a verdict.** Your target comes from known formulas (and your body fat, if you know it), shows how it was worked out, refuses unsafe goals, and is corrected by your own data after a couple of weeks.
-- **Reminders that know when to stop.** Breakfast, lunch, snack and dinner at your times, silent if you already logged the meal.
-- **A shopping list that starts from you.** Sorted by aisle, ticked off as you shop. It looks at what you are missing and what you repeat, then suggests cheap, quick foods. Photograph a receipt and it knows what is at home and what your protein costs.
-- **Your body changes the target.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or from a CSV file.
-- **Rules first, model second.** Most advice is plain arithmetic with a written threshold, in [`nucleo/segnali.ts`](nucleo/segnali.ts). When the numbers show something but cannot say why, Ciba says so.
+**It is honest about errors.** Calorie apps show 583 kcal as if they knew. Ciba shows the estimate, the least and the most it could be, on every food, meal and day. Not convinced? Drag the bar.
 
-## Three ways to run it
+**It works without a key.** Copy the instructions into ChatGPT, Gemini, Claude, Grok or Meta AI once. From then on tell that chat what you ate and paste its answer into Ciba. Prefer it automatic? Add an API key and it all happens in the app.
 
-| | What you get |
+**It shows only what you can use.** No key, no buttons that need one. No watch, no empty sleep charts. Shopping is there only if you ask for it.
+
+## What it does
+
+- **Logs in one line:** text, voice, photo, barcode or nutrition label. Meals you already had come back with one tap, offline.
+- **Gives you a starting point, not a verdict.** The target comes from known formulas, shows how it was worked out, refuses unsafe goals, and is corrected by your own data after a couple of weeks.
+- **Tells you what fits.** Before lunch and dinner it shows the room left and which of *your* meals fit in it.
+- **Writes the shopping list with you,** by aisle, with cheap ideas from what you are missing.
+- **Listens to your body.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or a CSV file.
+- **Reminds you at your times,** and stays quiet if the meal is already there.
+- **Speaks** English, Italian, Spanish, German and French.
+
+Most of the advice is plain arithmetic with a written threshold, in [`nucleo/segnali.ts`](nucleo/segnali.ts): you can read why it said what it said.
+
+## Get it
+
+| | |
 |---|---|
-| **Browser** | Nothing to install, also on iPhone: open the link and add it to the Home Screen. Data stays in that browser, so download a copy now and then. |
-| **Android** | Download the APK. Adds Health Connect, notifications, a home screen widget, sharing from other apps and an encrypted API key. Android 9 or later; health data needs Android 14. It tells you when a new version is out. |
-| **Your computer** | A server that syncs with the phone. Every device holds all the data and works alone. |
+| **Browser, also on iPhone** | [Open it](https://UTENTE.github.io/NOME/) and add it to the Home Screen. It works offline after the first visit. Data stays in that browser, so download a copy now and then. |
+| **Android 9 or later** | [Download the APK](https://github.com/UTENTE/NOME/releases/latest). Adds notifications, a widget, sharing from other apps, an encrypted API key and Health Connect (Android 14). It tells you when a new version is out. |
+| **Your computer** (optional) | A node that keeps a copy and syncs with the phone. Needs Node 22.18: `npm ci && npm run build && npm run server`, then open http://127.0.0.1:8096. |
 
-For the computer you need Node 22.18 or later:
+## Your data
 
-```bash
-npm ci
-npm run build
-npm run server
-```
+There is no Ciba server, so there is nothing to leak. What leaves your device, and when, is one short table in [PRIVACY.md](PRIVACY.md).
 
-Open http://127.0.0.1:8096. Data goes to `~/.local/share/ciba-diario`, settings and keys to `~/.config/ciba-diario`, readable only by you.
+## Help it grow
 
-## Where your data goes
-
-There is no Ciba server and no analytics. Meals and health data stay on your devices. What does leave:
-
-- the message, its photos and the context needed to understand it go to the model provider or chat **you** choose;
-- a barcode lookup sends the product number to Open Food Facts;
-- the Android app asks GitHub once a day whether there is a new version.
-
-In the browser version the API key is stored unencrypted in that browser. Use a key with a spending limit, and not on a shared computer.
+- [Report a problem](https://github.com/UTENTE/NOME/issues/new?template=problema.yml) or [suggest an idea](https://github.com/UTENTE/NOME/issues/new?template=idea.yml). The app has the same buttons in Settings, Help and ideas.
+- Improve a translation or the code: [CONTRIBUTING.md](CONTRIBUTING.md).
+- If it is useful to you, a star helps other people find it.
 
 ## Not medical advice
 
 Amounts are estimates. Allergy warnings look at names and declared labels: they help, they do not replace reading the label. If counting calories makes you feel bad, this is not the tool for you.
-
-## Contribute
-
-Names and comments are in Italian; issues and pull requests in English or Italian are welcome. `nucleo/` holds the logic shared by every device, `web/` the interface, `server/` a node with no dependencies, `android/` the shell. Details in [LEGGIMI.md](LEGGIMI.md).
-
-```bash
-npm run tipi
-npm test
-npm run formato
-```
-
-`android/compila.sh` builds the APK (JDK 21 and the Android SDK).
 
 ## Credits
 

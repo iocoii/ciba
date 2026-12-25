@@ -111,8 +111,10 @@ class MainActivity : Activity() {
         override fun onPermissionRequest(r: PermissionRequest) = runOnUiThread { if (r.origin.host == Guscio.OSPITE && r.resources.contentEquals(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) r.grant(r.resources) else r.deny() }
     }
     private fun scatta(codice: Int) = chiedi(arrayOf(Manifest.permission.CAMERA)) { si -> if (!si || runCatching { @Suppress("DEPRECATION") startActivityForResult(fotocamera(), codice) }.isFailure) { scelta?.onReceiveValue(null); scelta = null } }
+    /** Foto di passaggio: quelle di ieri non servono più a nessuno. */
+    private fun scatti() = File(cacheDir, "scatti").apply { mkdirs(); listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000 }?.forEach { it.delete() } }
     private fun fotocamera(): Intent {
-        val d = File(cacheDir, "scatti").apply { mkdirs(); listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000 }?.forEach { it.delete() } }
+        val d = scatti()
         scatto = FileProvider.getUriForFile(this, "$packageName.foto", File(d, "${System.currentTimeMillis()}.jpg"))
         return Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, scatto).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
@@ -137,7 +139,7 @@ class MainActivity : Activity() {
                 "copia" -> runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ciba", o.getString("testo"))) }
                 "incolla" -> { runOnUiThread { rispondi(id, true, JSONObject().put("testo", getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString().orEmpty()).toString()) }; return null }
                 "condividi" -> {
-                    val testo = o.getString("testo"); val d = File(cacheDir, "scatti").apply { mkdirs() }; val f = o.optJSONArray("foto") ?: JSONArray()
+                    val testo = o.getString("testo"); val d = scatti(); val f = o.optJSONArray("foto") ?: JSONArray()
                     val uri = ArrayList((0 until f.length()).map { n -> val x = File(d, "invio-${System.currentTimeMillis()}-$n.jpg"); x.writeBytes(Base64.decode(f.getString(n), Base64.NO_WRAP)); FileProvider.getUriForFile(this@MainActivity, "$packageName.foto", x) })
                     // Alcune app prendono la foto e buttano il testo: il prompt resta comunque negli appunti.
                     runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ciba", testo)); val i = Intent(if (uri.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).setType(if (uri.isEmpty()) "text/plain" else "image/jpeg").putExtra(Intent.EXTRA_TEXT, testo).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); if (uri.size > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uri) else if (uri.size == 1) i.putExtra(Intent.EXTRA_STREAM, uri[0]); if (uri.isNotEmpty()) i.clipData = ClipData.newUri(contentResolver, "pasto", uri[0]).apply { uri.drop(1).forEach { addItem(ClipData.Item(it)) } }; startActivity(Intent.createChooser(i, Testi.t(this@MainActivity, "Porta il pasto in un’altra chat"))) }

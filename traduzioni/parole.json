@@ -59,5 +59,8 @@
  ],
  "caffeina": [
   "web/src/bere.tsx"
+ ],
+ "stimata": [
+  "web/src/pasto.tsx"
  ]
 }

@@ -5,6 +5,8 @@ import { BEVANDE, NUTRIENTI } from './tipi.ts';
 const due = (n: number) => String(n).padStart(2, '0');
 export const giornoDi = (d: Date) => `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
 export const oraDi = (d: Date) => `${due(d.getHours())}:${due(d.getMinutes())}`;
+/** Una data che esiste davvero: il 31 febbraio passerebbe per una stringa giusta e il suo pasto non si vedrebbe in nessun giorno. */
+export const giornoVero = (g: string) => /^\d{4}-\d{2}-\d{2}$/.test(g) && giornoDi(dataDi(g)) === g;
 export const dataDi = (giorno: string) => {
   const [a, m, g] = giorno.split('-').map(Number);
   return new Date(a, m - 1, g, 12);

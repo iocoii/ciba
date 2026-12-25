@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.Handler
@@ -94,9 +95,14 @@ open class Guscio(protected val c: Context) {
     private fun copia(nome: String, dati: ByteArray) {
         if (Build.VERSION.SDK_INT < 29) { File(c.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), nome).writeBytes(dati); return }
         val tutti = MediaStore.Files.getContentUri("external"); val dove = "${Environment.DIRECTORY_DOCUMENTS}/Ciba/"
+        // Si ricorda quale file è il suo: se nella cartella ce n'è già uno con quel nome, di un'altra app o di un'installazione di prima, Android ne crea uno accanto,
+        // e cercarlo per nome vorrebbe dire crearne uno nuovo ogni giorno.
+        val mie = c.getSharedPreferences("copie", Context.MODE_PRIVATE)
+        mie.getString(nome, null)?.let { runCatching { c.contentResolver.openOutputStream(Uri.parse(it), "wt")!!.use { f -> f.write(dati) } }.onSuccess { return } }
         val gia = c.contentResolver.query(tutti, arrayOf(MediaStore.MediaColumns._ID), "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?", arrayOf(nome, dove), null)?.use { if (it.moveToFirst()) ContentUris.withAppendedId(tutti, it.getLong(0)) else null }
         val u = gia ?: c.contentResolver.insert(tutti, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, "application/json"); put(MediaStore.MediaColumns.RELATIVE_PATH, dove) }) ?: error(Testi.t(c, "Non riesco a salvare la copia"))
         c.contentResolver.openOutputStream(u, "wt")!!.use { it.write(dati) }
+        mie.edit().putString(nome, u.toString()).apply()
     }
 
     private fun http(o: JSONObject): JSONObject {

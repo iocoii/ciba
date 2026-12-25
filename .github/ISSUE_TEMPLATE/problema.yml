@@ -1,0 +1,30 @@
+name: Problem · Problema
+description: Something doesn't work, or a number looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Write in English or Italian, whichever is easier. Please don't paste API keys or anything from your diary you'd rather keep private.
+  - type: textarea
+    id: cosa
+    attributes:
+      label: What happened? · Che cosa è successo?
+      description: What you did, what you expected, what you got instead.
+    validations: { required: true }
+  - type: textarea
+    id: rifare
+    attributes:
+      label: How can I see it too? · Come si rifà?
+      placeholder: "1. Open Shopping\n2. Tap…"
+  - type: input
+    id: versione
+    attributes:
+      label: Version · Versione
+      description: In Settings, Help and ideas.
+    validations: { required: true }
+  - type: input
+    id: dove
+    attributes: { label: Device · Dispositivo, placeholder: 'Android app, Android 15' }
+  - type: textarea
+    id: foto
+    attributes: { label: Screenshots · Schermate, description: Drag them here. Cover anything private. }

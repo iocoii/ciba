@@ -212,7 +212,11 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
             <button
               className="si"
               onClick={() =>
-                void incollaSubito((testo, perche) => apri?.({ tipo: 'json', testo, perche, spesa: i.spesa }), i.spesa)
+                void incollaSubito(
+                  (testo, perche) => apri?.({ tipo: 'json', testo, perche, spesa: i.spesa }),
+                  i.spesa,
+                  i.id,
+                )
               }>
               <ClipboardPaste size={15} />
               Incolla la risposta

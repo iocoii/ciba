@@ -107,7 +107,7 @@ export interface Preferenze {
   /** l'ultimo riepilogo aperto, dal suo lunedì */ settimanaVista?: string;
   /** false: niente notifica la domenica */ riepilogo?: boolean;
   /** l'ultima risposta incollata veniva da istruzioni superate */ istruzioniVecchie?: boolean;
-  /** quale chat apre il pulsante */ chatQuale?: ChatNota;
+  /** quale chat apre il pulsante accanto a «Incolla». Assente: il pulsante non c'è */ chatQuale?: ChatNota;
   /** l'ultimo «che cosa ci sta» chiuso */ ciStaVia?: string;
   /** i promemoria dei pasti. Assente: non gliel'ho ancora chiesto. Vuoto: ha detto di no */ promemoria?: Promemoria[];
   /** l'ultima volta che ha scaricato una copia */ copiaFatta?: string;
@@ -145,6 +145,8 @@ export const CHAT = {
   chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/' },
   gemini: { nome: 'Gemini', url: 'https://gemini.google.com/app' },
   claude: { nome: 'Claude', url: 'https://claude.ai/new' },
+  grok: { nome: 'Grok', url: 'https://grok.com/' },
+  meta: { nome: 'Meta AI', url: 'https://www.meta.ai/' },
 } as const;
 export type ChatNota = keyof typeof CHAT;
 
@@ -495,7 +497,12 @@ export class App {
     const c = this.a.righe.get(`${t}/${id}`);
     if (!c) return;
     await this.scrivi([{ ...c, via: true, agg: Math.max(Date.now(), c.agg + 1) }]);
-    this.di(`${tn(nome)}: tolto`, { nome: 'Annulla', fai: () => void this.scrivi([{ ...c, agg: Date.now() + 1 }]) });
+    this.di(`${tn(nome)}: tolto`, { nome: 'Annulla', fai: () => void this.scrivi([this.rimessa(c)]) });
+  }
+  /** Una riga com'era, più nuova di qualunque cosa ci sia adesso: anche se arriva da un orologio avanti, l'Annulla vince. */
+  private rimessa<T extends Riga>(r: T, via?: boolean): T {
+    const ora = this.a.righe.get(`${r.t}/${r.id}`)?.agg ?? 0;
+    return { ...r, ...(via ? { via: true } : {}), agg: Math.max(Date.now(), ora + 1) };
   }
   pasto(id: string, cambia: Partial<Pasto>) {
     const c = this.a.prendi('pasto', id);
@@ -707,7 +714,7 @@ export class App {
     );
     this.di(righe.length === 1 ? 'Copiato in oggi' : `${righe.length} pasti copiati in oggi`, {
       nome: 'Annulla',
-      fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
+      fai: () => void this.scrivi(righe.map(r => this.rimessa(r, true))),
     });
   }
   /** Il margine sul consumo. Con un provider lo chiede da sola quando il numero è nuovo; con la chat parte dal pulsante. */
@@ -832,11 +839,19 @@ export class App {
   private smaltisci(): Promise<void> {
     return (this.inCoda ??= this.smaltisciOra().finally(() => {
       this.inCoda = null;
-      if (this.invii.some(i => i.stato === 'coda' && (i.riprova ?? 0) <= Date.now())) void this.smaltisci();
+      // Senza un provider nessuno svuota la coda: richiamarsi qui vorrebbe dire non fermarsi più.
+      if (!this.inChat() && this.invii.some(i => i.stato === 'coda' && (i.riprova ?? 0) <= Date.now()))
+        void this.smaltisci();
     }));
   }
   private async smaltisciOra() {
-    if (this.inChat()) return;
+    if (this.inChat()) {
+      // Quello che era in attesa di un modello non deve restare lì senza che nessuno lo dica.
+      const fermi = this.invii.filter(i => i.stato === 'coda');
+      for (const i of fermi) Object.assign(i, { stato: 'fermo', errore: 'Non è ancora arrivato alla tua chat.' });
+      if (fermi.length) await this.salvaInvii();
+      return;
+    }
     if (this.lavora) return;
     this.lavora = true;
     const tabella = await this.tabella().catch(() => undefined);
@@ -1078,16 +1093,20 @@ export class App {
     }).catch(() => {});
   }
   /** JSON incollato, condiviso o da file. Se mancano i valori ci pensa il cervello. */
-  async importa(testo: string, anche = false, spesa = false): Promise<number> {
+  /** `perInvio`: la scheda da cui si è toccato «Incolla la risposta». Senza, vale l'ultima portata in una chat. */
+  async importa(testo: string, anche = false, spesa = false, perInvio?: string): Promise<number> {
     if (ePrompt(testo))
       throw new ErroreJson('Questo è ancora il prompt: incollalo in una chat, poi copia la sua risposta.');
     // È la risposta a un pasto portato in un'altra chat? Allora prende il suo testo, le foto e il giorno, e quello esce dalla coda.
     // Una spesa risponde solo a uno scontrino, un pasto solo a un pasto: altrimenti uno farebbe sparire l'altro.
     const letto = leggi(trovaJson(testo), new Date(), spesa);
     const soloSpesa = letto.azioni.length > 0 && letto.azioni.every(z => z.tipo === 'comprato');
-    const inv = this.invii
-      .filter(i => i.stato === 'altrove' && !!i.spesa === soloSpesa)
-      .sort((x, y) => (y.portato ?? 0) - (x.portato ?? 0))[0];
+    const suo = this.invii.find(i => i.id === perInvio && i.stato === 'altrove' && !!i.spesa === soloSpesa);
+    const inv =
+      suo ??
+      this.invii
+        .filter(i => i.stato === 'altrove' && !!i.spesa === soloSpesa)
+        .sort((x, y) => (y.portato ?? 0) - (x.portato ?? 0))[0];
     const scatto = inv?.oraFoto.find(x => !!x);
     const quando = !inv
       ? new Date()
@@ -1131,7 +1150,7 @@ export class App {
       if (p.length) this.mostra(p, true);
       this.di('Questo l’hai già aggiunto', {
         nome: 'Aggiungi di nuovo',
-        fai: () => void this.importa(testo, true, spesa),
+        fai: () => void this.importa(testo, true, spesa, perInvio),
       });
       return 0;
     }
@@ -1359,7 +1378,7 @@ export class App {
     this.di(c ? `${d.nome}: aggiunto a ${c.d.titolo}` : d.nome, {
       nome: 'Annulla',
       fai: () => {
-        if (c) void this.pasto(pid, { voci: c.d.voci });
+        if (c) void this.pasto(pid, { voci: c.d.voci, margine: c.d.margine });
         else void this.togli('pasto', pid, d.nome);
       },
     });
@@ -1382,7 +1401,7 @@ export class App {
       righe.length === 1 ? `In casa: ${tn(righe[0].d.nome).toLowerCase()}` : `In casa altre ${righe.length} cose`,
       {
         nome: 'Annulla',
-        fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
+        fai: () => void this.scrivi(righe.map(r => this.rimessa(r, true))),
       },
     );
   }
@@ -1470,9 +1489,10 @@ export class App {
   // ---- il giro con la chat ----
   /** Apre la chat scelta. Al ritorno, sul telefono, se negli appunti c'è una risposta nuova entra da sola. */
   apriChat() {
+    if (!this.pref.chatQuale) return;
     this.attesaChat = Date.now();
     const x = document.createElement('a');
-    x.href = CHAT[this.pref.chatQuale ?? 'chatgpt'].url;
+    x.href = CHAT[this.pref.chatQuale].url;
     x.target = '_blank';
     x.rel = 'noreferrer';
     x.click();
@@ -1712,8 +1732,10 @@ export class App {
         return;
       }
       const d = JSON.parse(x.testo) as { righe: Riga[]; segnalibro: number };
+      // Al primo incontro si manda tutto: quello che è cambiato mentre la richiesta viaggiava va rimandato.
+      const candidate = n.visto ? n.coda : [...this.a.righe.keys()];
       n.visto = adesso;
-      n.coda = n.coda.filter(k => segno.get(k) !== this.a.righe.get(k)?.agg);
+      n.coda = candidate.filter(k => segno.get(k) !== this.a.righe.get(k)?.agg);
       await this.scrivi(d.righe, n.id);
       n.dal = d.segnalibro;
       n.vivo = true;

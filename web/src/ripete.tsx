@@ -11,6 +11,8 @@ const G: [number, string, string][] = [
   [6, 'S', 'sabato'],
   [0, 'D', 'domenica'],
 ];
+/** Le iniziali dei giorni nella lingua di chi legge. Il 4 gennaio 2026 è una domenica. */
+const INIZIALE = new Intl.DateTimeFormat('it-IT', { weekday: 'narrow' });
 export const giorniDetti = (l: number[]) =>
   l.length === 7
     ? 'ogni giorno'
@@ -31,9 +33,9 @@ export function SiSegna({ t, id }: { t: 'pasto' | 'sorso'; id: string }) {
         <small>{d ? `${giorniDetti(l)}, alle ${d.ora}` : 'Scegli i giorni, per le cose sempre uguali'}</small>
       </span>
       <div>
-        {G.map(([g, x, nome]) => (
+        {G.map(([g, , nome]) => (
           <button key={g} type="button" aria-pressed={l.includes(g)} aria-label={nome} onClick={() => tocca(g)}>
-            {x}
+            {INIZIALE.format(new Date(2026, 0, 4 + g))}
           </button>
         ))}
       </div>

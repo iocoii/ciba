@@ -1,5 +1,5 @@
 import type { Archivio } from './calcoli.ts';
-import { dataDi, giornoDi, oraDi } from './calcoli.ts';
+import { dataDi, giornoDi, oraDi, giornoVero } from './calcoli.ts';
 import type { Band, Riga } from './tipi.ts';
 
 type Serie = { time?: string; value?: number }[];
@@ -76,7 +76,7 @@ export function righeBand(x: unknown, agg = Date.now()): Riga<'band'>[] {
     return x.length >= 3 ? Math.min(...x) : undefined;
   };
   const giorni = new Map(
-    q.days.filter(g => /^20[2-9]\d-\d{2}-\d{2}$/.test(String(g.date ?? ''))).map(g => [String(g.date), g]),
+    q.days.map(g => [String(g.date ?? ''), g] as const).filter(([g]) => /^20[2-9]\d/.test(g) && giornoVero(g)),
   );
   const serie = (g?: Record<string, unknown>) => (Array.isArray(g?.steps_series) ? (g.steps_series as Serie) : []);
   const breve = (g?: Record<string, unknown>) =>

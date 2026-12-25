@@ -117,6 +117,9 @@ function valida(r: Riga) {
     r.id.length < 200 &&
     Number.isFinite(r.agg) &&
     r.d &&
-    typeof r.d === 'object'
+    typeof r.d === 'object' &&
+    !Array.isArray(r.d) &&
+    // Un pasto senza alimenti o senza giorno romperebbe le somme su tutti i dispositivi.
+    (r.via || r.t !== 'pasto' || (Array.isArray(r.d.voci) && typeof r.d.giorno === 'string'))
   );
 }

@@ -12815,5 +12815,152 @@
 "es": "{0} y {1}",
 "de": "{0} und {1}",
 "fr": "{0} et {1}"
+},
+"Non è ancora arrivato alla tua chat.": {
+"it": "Non è ancora arrivato alla tua chat.",
+"en": "It hasn’t reached your chat yet.",
+"es": "Aún no ha llegado a tu chat.",
+"de": "Es ist noch nicht in deinem Chat angekommen.",
+"fr": "Ce n’est pas encore arrivé dans votre chat."
+},
+"Aiuto e idee": {
+"it": "Aiuto e idee",
+"en": "Help and ideas",
+"es": "Ayuda e ideas",
+"de": "Hilfe und Ideen",
+"fr": "Aide et idées"
+},
+"Segnala, proponi, sostieni": {
+"it": "Segnala, proponi, sostieni",
+"en": "Report, suggest, support",
+"es": "Informa, propón, apoya",
+"de": "Melden, vorschlagen, unterstützen",
+"fr": "Signaler, proposer, soutenir"
+},
+"Segnala un problema": {
+"it": "Segnala un problema",
+"en": "Report a problem",
+"es": "Informar de un problema",
+"de": "Ein Problem melden",
+"fr": "Signaler un problème"
+},
+"Qualcosa non va, o un numero non torna": {
+"it": "Qualcosa non va, o un numero non torna",
+"en": "Something is off, or a number looks wrong",
+"es": "Algo falla o un número no cuadra",
+"de": "Etwas stimmt nicht, oder eine Zahl passt nicht",
+"fr": "Quelque chose cloche, ou un chiffre est faux"
+},
+"Proponi un’idea": {
+"it": "Proponi un’idea",
+"en": "Suggest an idea",
+"es": "Proponer una idea",
+"de": "Eine Idee vorschlagen",
+"fr": "Proposer une idée"
+},
+"Una funzione che ti manca": {
+"it": "Una funzione che ti manca",
+"en": "A feature you’re missing",
+"es": "Una función que echas de menos",
+"de": "Eine Funktion, die dir fehlt",
+"fr": "Une fonction qui vous manque"
+},
+"Dì che cosa ne pensi": {
+"it": "Dì che cosa ne pensi",
+"en": "Say what you think",
+"es": "Di qué te parece",
+"de": "Sag, was du denkst",
+"fr": "Dites ce que vous en pensez"
+},
+"Che cosa ti piace e che cosa ti dà fastidio": {
+"it": "Che cosa ti piace e che cosa ti dà fastidio",
+"en": "What you like and what annoys you",
+"es": "Qué te gusta y qué te molesta",
+"de": "Was dir gefällt und was dich stört",
+"fr": "Ce que vous aimez et ce qui vous agace"
+},
+"Offri qualcosa": {
+"it": "Offri qualcosa",
+"en": "Chip in",
+"es": "Invita a algo",
+"de": "Etwas spendieren",
+"fr": "Offrir un petit quelque chose"
+},
+"Ciba è gratis e senza pubblicità. Se ti è utile, aiuta così": {
+"it": "Ciba è gratis e senza pubblicità. Se ti è utile, aiuta così",
+"en": "Ciba is free with no ads. If it helps you, you can help it here",
+"es": "Ciba es gratis y sin anuncios. Si te sirve, ayuda aquí",
+"de": "Ciba ist gratis und ohne Werbung. Wenn es dir hilft, hilf hier",
+"fr": "Ciba est gratuite et sans publicité. Si elle vous sert, aidez-la ici"
+},
+"Si apre GitHub, dove serve un account gratuito. Nel modulo ci sono già versione e tipo di dispositivo: li vedi e li cambi prima di mandare. Dal diario non parte niente.": {
+"it": "Si apre GitHub, dove serve un account gratuito. Nel modulo ci sono già versione e tipo di dispositivo: li vedi e li cambi prima di mandare. Dal diario non parte niente.",
+"en": "GitHub opens, where you need a free account. The form already has the version and device type: you see them and can change them before sending. Nothing from your diary is sent.",
+"es": "Se abre GitHub, donde hace falta una cuenta gratuita. El formulario ya lleva la versión y el tipo de dispositivo: los ves y los cambias antes de enviar. De tu diario no sale nada.",
+"de": "GitHub öffnet sich, dort brauchst du ein kostenloses Konto. Version und Gerätetyp stehen schon im Formular: Du siehst sie und kannst sie vor dem Senden ändern. Aus deinem Tagebuch wird nichts gesendet.",
+"fr": "GitHub s’ouvre, un compte gratuit est nécessaire. Le formulaire contient déjà la version et le type d’appareil : vous les voyez et les modifiez avant l’envoi. Rien ne part de votre journal."
+},
+"Un pulsante che apre la chat?": {
+"it": "Un pulsante che apre la chat?",
+"en": "A button that opens the chat?",
+"es": "¿Un botón que abra el chat?",
+"de": "Ein Knopf, der den Chat öffnet?",
+"fr": "Un bouton qui ouvre le chat ?"
+},
+"Facoltativo. Sta accanto a «Incolla», e ti porta dritto lì.": {
+"it": "Facoltativo. Sta accanto a «Incolla», e ti porta dritto lì.",
+"en": "Optional. It sits next to “Paste” and takes you straight there.",
+"es": "Opcional. Está junto a «Pegar» y te lleva directo.",
+"de": "Optional. Er sitzt neben „Einfügen“ und bringt dich direkt hin.",
+"fr": "Facultatif. Il se place à côté de « Coller » et vous y mène directement."
+},
+"Quale chat apre il pulsante": {
+"it": "Quale chat apre il pulsante",
+"en": "Which chat the button opens",
+"es": "Qué chat abre el botón",
+"de": "Welchen Chat der Knopf öffnet",
+"fr": "Quel chat ouvre le bouton"
+},
+"Nessun pulsante": {
+"it": "Nessun pulsante",
+"en": "No button",
+"es": "Sin botón",
+"de": "Kein Knopf",
+"fr": "Pas de bouton"
+},
+"Copia la sua risposta e torna qui: tocca «Incolla». Va bene anche tutta la giornata in una volta.": {
+"it": "Copia la sua risposta e torna qui: tocca «Incolla». Va bene anche tutta la giornata in una volta.",
+"en": "Copy its reply, come back here and tap “Paste”. A whole day at once works too.",
+"es": "Copia su respuesta, vuelve aquí y toca «Pegar». También vale todo el día de una vez.",
+"de": "Kopiere die Antwort, komm zurück und tippe auf „Einfügen“. Auch ein ganzer Tag auf einmal geht.",
+"fr": "Copiez sa réponse, revenez ici et touchez « Coller ». Une journée entière d’un coup, ça marche aussi."
+},
+"app Android": {
+"it": "app Android",
+"en": "Android app",
+"es": "app de Android",
+"de": "Android-App",
+"fr": "app Android"
+},
+"Grok": {
+"it": "Grok",
+"en": "Grok",
+"es": "Grok",
+"de": "Grok",
+"fr": "Grok"
+},
+"Meta AI": {
+"it": "Meta AI",
+"en": "Meta AI",
+"es": "Meta AI",
+"de": "Meta AI",
+"fr": "Meta AI"
+},
+"stimata": {
+"it": "stimata",
+"en": "estimated",
+"es": "estimada",
+"de": "geschätzt",
+"fr": "estimée"
 }
 }

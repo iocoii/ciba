@@ -8,6 +8,7 @@ import {
   Download,
   HardDrive,
   Laptop,
+  LifeBuoy,
   Lightbulb,
   MessageCircle,
   Palette,
@@ -39,6 +40,7 @@ import { piano, RITMI, ritmoDa } from '../../nucleo/piano.ts';
 import { Consiglio, metaDi, Passo } from './piano.tsx';
 import { accesi, ScegliPromemoria } from './promemoria.tsx';
 import { LINGUA, LINGUE } from '../../nucleo/lingua.ts';
+import { Aiuto, REPO } from './aiuto.tsx';
 import { ScegliLingua } from './lingue.tsx';
 import { TuttiGuasti } from './guasti.tsx';
 import { doppioni, unisci } from '../../nucleo/doppioni.ts';
@@ -148,7 +150,7 @@ function Segnali() {
 }
 
 export type Blocco =
-  'stima' | 'notifiche' | 'corpo' | 'persona' | 'consigli' | 'dispositivi' | 'formato' | 'dati' | 'aspetto';
+  'stima' | 'notifiche' | 'corpo' | 'persona' | 'consigli' | 'dispositivi' | 'formato' | 'dati' | 'aspetto' | 'aiuto';
 const TITOLI: Record<Blocco, string> = {
   stima: 'Chi stima i pasti',
   notifiche: 'Notifiche',
@@ -159,6 +161,7 @@ const TITOLI: Record<Blocco, string> = {
   formato: 'Chat e agenti',
   dati: 'Dati e copie',
   aspetto: 'Aspetto e lingua',
+  aiuto: 'Aiuto e idee',
 };
 const ICONE: Record<Blocco, typeof Bell> = {
   stima: Sparkles,
@@ -170,6 +173,7 @@ const ICONE: Record<Blocco, typeof Bell> = {
   formato: MessageCircle,
   dati: HardDrive,
   aspetto: Palette,
+  aiuto: LifeBuoy,
 };
 const TEMI: Record<Preferenze['tema'], string> = { sistema: 'Come il telefono', chiaro: 'Chiaro', scuro: 'Scuro' };
 
@@ -234,6 +238,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
     ['formato', 'Istruzioni da copiare'],
     ['dati', telefono ? 'Copia automatica ogni giorno' : soloWeb ? 'In questo browser' : 'Su questo computer'],
     ['aspetto', `${LINGUE.find(l => l.k === LINGUA)!.nome}, ${TEMI[a.pref.tema].toLowerCase()}`],
+    ...(REPO ? ([['aiuto', 'Segnala, proponi, sostieni']] as [Blocco, string][]) : []),
   ];
   return (
     <div className="vista impostazioni">
@@ -253,15 +258,6 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
           );
         })}
       </div>
-      {import.meta.env.VITE_REPO && (
-        <p className="nota-g">
-          Ciba {import.meta.env.VITE_VERSIONE}. È gratuita e il codice è aperto:{' '}
-          <a href={`https://github.com/${import.meta.env.VITE_REPO}/releases`} target="_blank" rel="noreferrer">
-            versioni nuove e segnalazioni
-          </a>
-          .
-        </p>
-      )}
     </div>
   );
 }
@@ -368,6 +364,8 @@ export function FoglioImpostazioni({ k, chiudi, apri }: { k: Blocco; chiudi: () 
           <Formato />
         ) : k === 'dati' ? (
           <Dati pc={a.pc} ricarica={ricarica} />
+        ) : k === 'aiuto' ? (
+          <Aiuto />
         ) : (
           <Aspetto />
         )}

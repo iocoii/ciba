@@ -142,6 +142,9 @@ Il nodo ascolta su questo computer e su Tailscale; la rete di casa si accende da
 `npm run pagina` prepara in `dist-web/` la versione senza server (`web/src/vetrina.ts`): dati nel browser, chat con copia e incolla o chiamate dirette ai provider, chiave non cifrata (`web/src/chiavi.ts`), e un service worker per usarla senza rete. DeepSeek non accetta chiamate dalle pagine web e non si vede. `#esempio` apre un diario inventato (`web/src/esempio.ts`) in un archivio a parte che si rifà a ogni apertura.
 
 
+## Aiuto, idee e donazioni (`web/src/aiuto.tsx`, `progetto.json`)
+Il blocco compare solo se `progetto.json` ha un `repository`, che `strumenti/rilascia.sh pubblica` scrive da sé. Apre i moduli di GitHub con versione, tipo di dispositivo e lingua già scritti. `donazioni` è un indirizzo: vuoto, il pulsante non c'è. Con un indirizzo il rilascio crea anche `.github/FUNDING.yml`.
+
 ## Lingue
 Il codice resta scritto in italiano. Alla compilazione `strumenti/lingue.ts` mette `__t()` attorno ai testi che stanno in `traduzioni/dizionario.json`; `web/src/avvio.ts` carica la lingua scelta prima del resto. Cambiarla riapre la pagina.
 - `npm run lingue` dice quali testi non hanno traduzione. Un testo nuovo si aggiunge al dizionario, coi buchi numerati: `{0}`.
@@ -150,6 +153,8 @@ Il codice resta scritto in italiano. Alla compilazione `strumenti/lingue.ts` met
 - Le frasi di Android stanno in `res/raw/testi.json` e in `res/values-*`.
 
 ## Pubblicare
+- `CHANGELOG.md`: la sezione della versione diventa il testo del rilascio.
+- `strumenti/video.ts [en|it]` rifà il video di presentazione in `promo/`.
 - `strumenti/immagini.ts` rifà icone, schermate e anteprima dal diario d'esempio.
 - `strumenti/rilascia.sh prova` controlla tutto e prepara in `rilascio/` l'APK firmato con la chiave pubblica.
 - `strumenti/rilascia.sh pubblica utente/nome` crea il repository, accende la pagina e carica l'APK. Dalla seconda volta aggiorna.

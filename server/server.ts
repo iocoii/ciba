@@ -205,8 +205,14 @@ async function allinea() {
               method: 'PUT',
               headers: { ...h, 'content-type': 'image/jpeg' },
               body: new Uint8Array(qui),
+              // Un nodo che si blocca a metà non deve fermare gli altri: la foto si riprova al giro dopo.
+              signal: AbortSignal.timeout(60_000),
             });
-          else if (!qui && c.ok) dep.salvaFoto(f.id, Buffer.from(await (await fetch(u, { headers: h })).arrayBuffer()));
+          else if (!qui && c.ok)
+            dep.salvaFoto(
+              f.id,
+              Buffer.from(await (await fetch(u, { headers: h, signal: AbortSignal.timeout(60_000) })).arrayBuffer()),
+            );
           if (qui || c.ok) fotoFatte.add(`${n.url}/${f.id}`);
         }
       } catch {
@@ -523,7 +529,13 @@ async function rispondi(q: IncomingMessage, r: ServerResponse) {
     });
     return r.end(readFileSync(APK));
   }
-  const rel = normalize(decodeURIComponent(p)).replace(/^[/\\]+/, '');
+  let chiaro = '/';
+  try {
+    chiaro = decodeURIComponent(p);
+  } catch {
+    throw new Rifiuto(400, 'Indirizzo non valido.');
+  }
+  const rel = normalize(chiaro).replace(/^[/\\]+/, '');
   let f = join(WEB, rel || 'index.html');
   if (!f.startsWith(WEB) || !existsSync(f) || !statSync(f).isFile()) f = join(WEB, 'index.html');
   if (!existsSync(f)) throw new Rifiuto(503, 'Interfaccia non compilata: npm run build.');

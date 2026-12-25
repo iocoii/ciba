@@ -22,7 +22,7 @@ const tot = (vs: VoceLetta[], k: 'energia_kcal' | 'proteine_g') => {
 };
 
 /** Un tocco solo: se negli appunti c'è un pasto entra subito, altrimenti si apre il foglio e dice perché. */
-export async function incollaSubito(apri: (testo: string, perche: string) => void, spesa = false) {
+export async function incollaSubito(apri: (testo: string, perche: string) => void, spesa = false, perInvio?: string) {
   let t = '';
   try {
     t = (await incolla()).trim();
@@ -31,7 +31,7 @@ export async function incollaSubito(apri: (testo: string, perche: string) => voi
   }
   if (!t) return apri('', 'Gli appunti sono vuoti. Copia la risposta della chat e torna qui.');
   try {
-    await app.importa(t, false, spesa);
+    await app.importa(t, false, spesa, perInvio);
   } catch (e) {
     apri(t, (e as Error).message);
   }

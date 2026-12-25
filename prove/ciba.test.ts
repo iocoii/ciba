@@ -2219,3 +2219,47 @@ test('le allergie in inglese, spagnolo, tedesco e francese, senza i falsi più c
   ])
     assert.ok(!ALTROVE[k].test(n), `falso allarme ${k}: ${n}`);
 });
+
+test('dal rapporto sui bug: date impossibili, fusi orari, unità attaccate, movimento da un file', () => {
+  const q = (x: object) => {
+    const p = primo(
+      JSON.stringify({
+        pasti: [{ titolo: 'x', ...x, alimenti: [{ nome: 'riso', grammi: 100, per_100g: { energia_kcal: 100 } }] }],
+      }),
+    );
+    return `${p.giorno} ${p.ora}`;
+  };
+  assert.equal(q({ giorno: '31/02/2026' }).slice(0, 10), '2026-12-23', 'un giorno che non esiste vale come non detto');
+  assert.equal(q({ giorno: '28/02/2026' }).slice(0, 10), '2026-02-28');
+  const notte = new Date(2026, 11, 23, 0, 30);
+  assert.equal(q({ quando: notte.toISOString() }), '2026-12-23 00:30', 'vicino a mezzanotte cambia anche il giorno');
+  const t = new Date('2026-12-22T21:30:00Z');
+  const qui = `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:30`;
+  assert.equal(q({ quando: '2026-12-22T21:30:00Z' }), qui, 'un istante si porta all’ora di qui');
+  assert.equal(q({ quando: '2026-12-22T20:15:00' }), '2026-12-22 20:15', 'senza fuso è già l’ora di qui');
+  const ml = (quantita: string) =>
+    (leggi({ bere: [{ nome: 'acqua', quantita }] }, ora).azioni[0] as { ml?: number }).ml;
+  assert.deepEqual(
+    ['0,5L', '1l', '50cl', '0,5 l', '1 litro', '500ml', '33 cl'].map(ml),
+    [500, 1000, 500, 500, 1000, 500, 330],
+  );
+  for (const k of ['energia', 'calorie', 'kcal'])
+    assert.equal(
+      (leggi({ azioni: [{ tipo: 'obiettivo', [k]: 2000 }] }, ora).azioni[0] as {
+        valori?: { energia_kcal?: number };
+      } & Record<string, unknown>) &&
+        JSON.stringify(leggi({ azioni: [{ tipo: 'obiettivo', [k]: 2000 }] }, ora)).includes('2000'),
+      true,
+    );
+  assert.equal(giornoIn('31/02/2026'), null);
+  assert.deepEqual(
+    righeBand({
+      days: [
+        { date: '2026-13-01', steps: 5 },
+        { date: '2026-02-31', steps: 5 },
+      ],
+      fonte: 'file',
+    }),
+    [],
+  );
+});

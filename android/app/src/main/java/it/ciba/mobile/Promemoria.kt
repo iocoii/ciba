@@ -27,7 +27,7 @@ class Promemoria : BroadcastReceiver() {
         private fun oggi() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
         private fun lista(c: Context) = JSONArray(casa(c).getString("lista", "[]")).let { l -> (0 until l.length()).map { l.getJSONObject(it) } }
 
-        fun salva(c: Context, o: JSONObject) {
+        @Synchronized fun salva(c: Context, o: JSONObject) {
             val l = o.getJSONArray("lista").toString(); val nuovi = l != casa(c).getString("lista", "[]")
             casa(c).edit().putString("lista", l).putString("giorno", o.getString("giorno")).putString("fatti", o.getJSONArray("fatti").toString()).putBoolean("scrivi", o.optBoolean("scrivi")).apply()
             // Una sveglia passata da mezz'ora e mai suonata vuol dire che il telefono ha fermato Ciba.
@@ -38,7 +38,7 @@ class Promemoria : BroadcastReceiver() {
         fun persi(c: Context) = casa(c).getInt("persi", 0)
         private fun intento(c: Context, k: String) = PendingIntent.getBroadcast(c, TUTTI.indexOf(k), Intent(c, Promemoria::class.java).setAction(SUONA).putExtra("k", k), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         /** Una sveglia per pasto, sempre la prossima. Si rifà quando suona, al riavvio, a un aggiornamento e se cambia l'ora. */
-        fun pianifica(c: Context) {
+        @Synchronized fun pianifica(c: Context) {
             val s = c.getSystemService(AlarmManager::class.java); val e = casa(c).edit(); TUTTI.forEach { s.cancel(intento(c, it)); e.remove("prossima-$it") }
             for (p in lista(c)) runCatching {
                 val (h, m) = p.getString("ora").split(":").map { it.toInt() }
@@ -48,8 +48,8 @@ class Promemoria : BroadcastReceiver() {
             e.apply()
         }
         private fun suona(c: Context, k: String) {
-            casa(c).edit().putInt("persi", 0).apply()
             if (MainActivity.viva?.davanti == true) return
+            casa(c).edit().putInt("persi", 0).apply()
             val s = casa(c); val fatti = JSONArray(s.getString("fatti", "[]"))
             if (s.getString("giorno", "") == oggi() && (0 until fatti.length()).any { fatti.getString(it) == k }) return
             val p = lista(c).firstOrNull { it.getString("k") == k } ?: return

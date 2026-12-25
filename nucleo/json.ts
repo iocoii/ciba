@@ -4,7 +4,7 @@ import { inItaliano } from './lingua.ts';
 import type { ComeQuantita, Domanda, Momento, Nutriente, Valori } from './tipi.ts';
 import { MOMENTI, NUTRIENTI } from './tipi.ts';
 import { leggiSpesa } from './dispensa.ts';
-import { energiaDaMacro, giornoDi, momentoDa, oraDi, spostaGiorno } from './calcoli.ts';
+import { energiaDaMacro, giornoDi, momentoDa, oraDi, spostaGiorno, giornoVero } from './calcoli.ts';
 
 export class ErroreJson extends Error {}
 
@@ -369,9 +369,15 @@ const MOMENTO: Record<string, Momento> = {
 };
 const ORA_TIPICA: Record<Momento, string> = { colazione: '08:30', pranzo: '13:15', cena: '20:15', spuntino: '17:00' };
 
+/** «2026-12-24T23:30:00Z» è un istante, non l'ora che segna l'orologio qui: si porta all'ora locale. Senza fuso è già quella. */
+function quiOra(s: string): string {
+  if (!/T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) return s;
+  const t = new Date(s);
+  return Number.isNaN(t.getTime()) ? s : `${giornoDi(t)}T${oraDi(t)}`;
+}
 function quando(o: O, adesso: Date): { giorno: string; ora: string; momento: Momento } {
-  const q = str(chiave(o, 'quando', 'datetime', 'data_ora', 'timestamp')) ?? '';
-  const d = str(chiave(o, 'giorno', 'data', 'date')) ?? '';
+  const q = quiOra(str(chiave(o, 'quando', 'datetime', 'data_ora', 'timestamp')) ?? '');
+  const d = quiOra(str(chiave(o, 'giorno', 'data', 'date')) ?? '');
   const h = str(chiave(o, 'ora', 'time', 'orario')) ?? '';
   const oggi = giornoDi(adesso);
   let giorno = /(\d{4}-\d{2}-\d{2})/.exec(d)?.[1] ?? /(\d{4}-\d{2}-\d{2})/.exec(q)?.[1];
@@ -379,6 +385,7 @@ function quando(o: O, adesso: Date): { giorno: string; ora: string; momento: Mom
   const it = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/.exec(d || q);
   if (!giorno && it && Number(it[2]) <= 12 && Number(it[1]) <= 31)
     giorno = `${it[3].padStart(4, '20')}-${it[2].padStart(2, '0')}-${it[1].padStart(2, '0')}`;
+  if (giorno && !giornoVero(giorno)) giorno = undefined;
   const detto = !!giorno || /\bieri\b|\boggi\b|yesterday|today/i.test(d || q);
   if (!giorno) giorno = /\bieri\b|yesterday/i.test(d || q) ? spostaGiorno(oggi, -1) : oggi;
   // Una data nel futuro è quasi sempre un errore del modello.
@@ -519,8 +526,8 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
     const o = n as O;
     const t = str(chiave(o, 'quantita', 'ml', 'grammi', 'volume', 'volume_ml', 'amount', 'quantity')) ?? '';
     let ml = numero(t)?.v;
-    if (ml && /\bcl\b/i.test(t)) ml *= 10;
-    else if (ml && ml < 10 && /\bl\b|litr/i.test(t)) ml *= 1000;
+    if (ml && /(?:\b|\d)cl\b/i.test(t)) ml *= 10;
+    else if (ml && ml < 10 && /(?:\b|\d)l\b|litr/i.test(t)) ml *= 1000;
     const l = numero(chiave(o, 'litri', 'l'))?.v;
     if (!ml && l) ml = l * 1000;
     const nome = str(chiave(o, 'nome', 'name', 'cosa', 'bevanda', 'drink')) ?? 'Acqua';
@@ -663,7 +670,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
       const n = nutrienti(o);
       const v: Record<string, number> = {};
       for (const k of ['proteine_g', 'carboidrati_g', 'grassi_g'] as const) if (n[k]) v[k] = n[k]!;
-      const e = numero(chiave(o, 'energia_kcal', 'kcal'))?.v;
+      const e = numero(chiave(o, 'energia_kcal', 'kcal', 'energia', 'calorie', 'calories', 'energy'))?.v;
       if (e) v.energia_kcal = e;
       if (Object.keys(v).length) out.azioni.push({ tipo: 'obiettivo', valori: v });
       return;
