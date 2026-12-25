@@ -24,6 +24,8 @@ import { FoglioBarre } from './barre.tsx';
 import { FoglioCervello } from './cervelli.tsx';
 import { FoglioJson, incollaSubito } from './json.tsx';
 import { nativo, telefono, vibra } from './guscio.ts';
+import { esempio } from './vetrina.ts';
+import { FasciaEsempio } from './fascia.tsx';
 import { daB64 } from './foto.ts';
 
 export type FoglioT =
@@ -60,7 +62,12 @@ const passa = (f: () => void) => {
 function Ciba() {
   const a = useApp();
   const [vista, setVista] = useState<Vista>('oggi');
-  const [giorno, setGiorno] = useState(giornoDi(new Date()));
+  // L'esempio si apre sempre su una giornata piena: prima di cena è ieri.
+  const [giorno, setGiorno] = useState(() => {
+    const g = new Date();
+    if (esempio && g.getHours() < 21) g.setDate(g.getDate() - 1);
+    return giornoDi(g);
+  });
   const [fogli, setFogli] = useState<FoglioT[]>([]);
   const st = useRef({ vista, fogli });
   st.current = { vista, fogli };
@@ -219,6 +226,7 @@ function Ciba() {
     );
   return (
     <div className={`app v-${vista} ${f ? 'con-foglio' : ''}`}>
+      {esempio && <FasciaEsempio />}
       <main ref={scorre} className="scorri" key={vista}>
         {vista === 'oggi' ? (
           <>

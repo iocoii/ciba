@@ -4,6 +4,7 @@ import { Check, Copy, Download, Laptop, Plus, Smartphone, Upload, Watch, X } fro
 import { SpiegaChat } from './scelta.tsx';
 import { Cervelli } from './cervelli.tsx';
 import { chiama, type StatoPc } from './pc.ts';
+import { soloWeb } from './vetrina.ts';
 import type { Vai } from './main.tsx';
 import { giornoDi, nuovoId, dataDi, oraDi } from '../../nucleo/calcoli.ts';
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
@@ -123,7 +124,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
       </header>
       <Gruppo t="Chi stima i pasti">
         <h3 className="sotto-t">Provider API</h3>
-        <Cervelli apri={apri} locale={!!pc?.locale} />
+        <Cervelli apri={apri} locale={soloWeb || !!pc?.locale} />
         <h3 className="sotto-t">ChatGPT o un’altra chat</h3>
         <Interruttore
           id="chat"
@@ -145,7 +146,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
       </Gruppo>
       {telefono && <Corpo />}
       {telefono && <Chiusa />}
-      <Nodi pc={pc} ricarica={ricarica} />
+      {!soloWeb && <Nodi pc={pc} ricarica={ricarica} />}
       <Formato />
       <Persona />
       <Segnali />
@@ -161,6 +162,15 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
         </div>
       </Gruppo>
       <Dati pc={pc} ricarica={ricarica} />
+      {import.meta.env.VITE_REPO && (
+        <p className="nota-g">
+          Ciba {import.meta.env.VITE_VERSIONE}. È gratuita e il codice è aperto:{' '}
+          <a href={`https://github.com/${import.meta.env.VITE_REPO}/releases`} target="_blank" rel="noreferrer">
+            versioni nuove e segnalazioni
+          </a>
+          .
+        </p>
+      )}
     </div>
   );
 }
@@ -894,7 +904,9 @@ function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
       <p className="detto-da">
         {telefono
           ? 'Ogni giorno una copia va da sola in Documenti/Ciba, e resta anche se togli l’app.'
-          : 'Ogni giorno una copia va da sola accanto ai dati, più una al mese.'}
+          : soloWeb
+            ? 'I dati stanno solo in questo browser. Se cancelli i dati dei siti spariscono, e su iPhone Safari può toglierli dopo un po’ che non apri Ciba: aggiungila alla schermata Home e scarica una copia ogni tanto.'
+            : 'Ogni giorno una copia va da sola accanto ai dati, più una al mese.'}
       </p>
       <div className="fila">
         <button

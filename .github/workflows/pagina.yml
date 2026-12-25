@@ -1,0 +1,26 @@
+# Mette online la versione che si apre da un link. Parte a mano, o da strumenti/rilascia.sh.
+name: pagina
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pagina
+jobs:
+  pagina:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run pagina
+        env: { CIBA_REPO: '${{ github.repository }}' }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist-web }
+      - id: online
+        uses: actions/deploy-pages@v4

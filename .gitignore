@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-web/
+rilascio/
 android/.gradle/
 android/.kotlin/
 android/build/

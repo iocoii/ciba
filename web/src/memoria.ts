@@ -1,5 +1,6 @@
 // Il database del dispositivo: IndexedDB, sempre qui, con o senza rete.
 import type { Riga } from '../../nucleo/tipi.ts';
+import { esempio } from './vetrina.ts';
 let db: IDBDatabase;
 const p = <T>(r: IDBRequest<T>) =>
   new Promise<T>((si, no) => {
@@ -7,15 +8,21 @@ const p = <T>(r: IDBRequest<T>) =>
     r.onerror = () => no(r.error);
   });
 export async function apriMemoria() {
+  const nome = esempio ? 'ciba-esempio' : 'ciba';
+  if (esempio)
+    await new Promise<void>(si => {
+      const r = indexedDB.deleteDatabase(nome);
+      r.onsuccess = r.onerror = r.onblocked = () => si();
+    });
   db = await new Promise((si, no) => {
-    const r = indexedDB.open('ciba', 1);
+    const r = indexedDB.open(nome, 1);
     r.onupgradeneeded = () => {
       for (const s of ['righe', 'foto', 'cose']) r.result.createObjectStore(s);
     };
     r.onsuccess = () => si(r.result);
     r.onerror = () => no(r.error);
   });
-  void navigator.storage?.persist?.();
+  if (!esempio) void navigator.storage?.persist?.();
 }
 const st = (n: string, m: IDBTransactionMode = 'readonly') => db.transaction(n, m).objectStore(n);
 export const leggiRighe = () => p(st('righe').getAll()) as Promise<Riga[]>;

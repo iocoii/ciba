@@ -1,4 +1,6 @@
 // I fornitori che capiscono i pasti: quali sono, con che modello e chiave, in che ordine si usano e come stanno.
+// DeepSeek non risponde alle pagine web: aperta da un link, Ciba non lo propone.
+import { soloWeb } from './vetrina.ts';
 import { useEffect, useState } from 'react';
 import { ArrowUp, Check, ChevronRight, KeyRound, Laptop, Plus, Trash2 } from 'lucide-react';
 import { host, indirizzoBuono, LUNA, nomeCervello, type Cervello } from '../../nucleo/cervelli.ts';
@@ -229,7 +231,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
       {!c0 && !f && <p className="detto-da">Scegli dove hai già un account, o dove vuoi crearlo.</p>}
       {!c0 && (
         <div className="pastiglie">
-          {FORNITORI.map(x => (
+          {FORNITORI.filter(x => !soloWeb || x.id !== 'deepseek').map(x => (
             <button
               type="button"
               key={x.id}
@@ -265,7 +267,14 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
                 ed entra col tuo account.
               </li>
               <li>Crea una chiave nuova («Create API key») e copiala: di solito si vede una volta sola.</li>
-              <li>Incollala qui sotto. Resta cifrata su questo {telefono ? 'telefono' : 'computer'}.</li>
+              <li>
+                Incollala qui sotto.{' '}
+                {telefono
+                  ? 'Resta cifrata su questo telefono.'
+                  : soloWeb
+                    ? 'Resta in questo browser, non cifrata: usane una con un tetto di spesa e non farlo su un computer condiviso.'
+                    : 'Resta su questo computer, in un file che può leggere solo il tuo utente.'}
+              </li>
             </ol>
           )}
           {f === 'altro' && (

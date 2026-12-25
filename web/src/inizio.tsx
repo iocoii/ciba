@@ -1,12 +1,13 @@
 // La prima volta: quattro passi, tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Laptop, Watch } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
 import { ALLERGENI, ATTIVITA, etaDi, partenza } from '../../nucleo/persona.ts';
 import { haScelto, SceltaStima } from './scelta.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import type { Profilo } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
 import { nativo, telefono, vibra } from './guscio.ts';
+import { soloWeb, vaiA } from './vetrina.ts';
 import type { Vai } from './main.tsx';
 
 /** Solo a chi non ha ancora niente: chi ha già pasti o un profilo non la vede mai. */
@@ -296,7 +297,13 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       </header>
       <main>
         {x.c}
+        {passo === 0 && soloWeb && (
+          <button className="link" onClick={() => vaiA('esempio')}>
+            <Eye size={17} /> Prima guarda un diario d’esempio
+          </button>
+        )}
         {passo === 0 &&
+          !soloWeb &&
           (link == null ? (
             <button className="link" onClick={() => setLink('')}>
               <Laptop size={17} /> Uso già Ciba su un altro dispositivo

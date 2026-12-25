@@ -1,5 +1,7 @@
 // Il cuore dell'app: tiene l'archivio in memoria, lo salva qui, manda i messaggi al cervello e si allinea con gli altri nodi.
 // Nessun nodo è necessario agli altri: ognuno ha tutti i dati e quando ne incontra un altro si scambiano le novità.
+import { chiaveQui, httpQui } from './chiavi.ts';
+import { diretto, esempio, soloWeb, tieniSenzaRete } from './vetrina.ts';
 import { useSyncExternalStore } from 'react';
 import { Archivio, dataDi, giornoDi, nuovoId, oraDi, momentoDa, somma, spostaGiorno } from '../../nucleo/calcoli.ts';
 import { annulla, applica, senzaValori, slug, type Esito } from '../../nucleo/applica.ts';
@@ -49,7 +51,7 @@ import {
   type Valori,
   type Voce,
 } from '../../nucleo/tipi.ts';
-import { copia, httpMotori, nativo, rete, telefono, vibra } from './guscio.ts';
+import { copia, nativo, rete, telefono, vibra } from './guscio.ts';
 import { allenamentoStrano, righeBand } from '../../nucleo/band.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
 import { compra } from '../../nucleo/dispensa.ts';
@@ -189,6 +191,10 @@ class App {
   async avvia(sfondo = false) {
     this.inSfondo = sfondo;
     await apriMemoria();
+    if (soloWeb && esempio) {
+      this.pref.chat = true;
+      await salvaRighe((await import('./esempio.ts')).righeEsempio());
+    }
     for (const r of await leggiRighe()) this.a.righe.set(`${r.t}/${r.id}`, r);
     this.pref = { ...this.pref, ...(await leggiCosa<Preferenze>('preferenze')) };
     this.nodi = ((await leggiCosa<Nodo[]>('nodi')) ?? []).map(n => ({
@@ -211,7 +217,7 @@ class App {
       }
       await this.preferenze({ cervelli: l });
     }
-    if (!telefono && !this.nodi.some(n => n.id === 'qui'))
+    if (!telefono && !soloWeb && !this.nodi.some(n => n.id === 'qui'))
       this.nodi.unshift({
         id: 'qui',
         nome: 'questo computer',
@@ -233,7 +239,8 @@ class App {
     setInterval(() => {
       if (!document.hidden) this.risveglia();
     }, 45_000);
-    if (!telefono) {
+    tieniSenzaRete();
+    if (!telefono && !soloWeb) {
       void this.ricaricaPc();
       const e = new EventSource('/api/eventi');
       e.onmessage = () => void this.sincronizza();
@@ -1305,7 +1312,7 @@ class App {
   // ---- cervelli ----
   /** I fornitori in ordine d'uso. Sul computer sono i suoi, sul telefono quelli del telefono. */
   cervelli(): Cervello[] {
-    return telefono ? (this.pref.cervelli ?? [luna()]) : (this.pc?.cervelli ?? []);
+    return diretto ? (this.pref.cervelli ?? (telefono ? [luna()] : [])) : (this.pc?.cervelli ?? []);
   }
   private salvaCervelli(l: Cervello[]) {
     return this.preferenze({ cervelli: l });
@@ -1319,23 +1326,23 @@ class App {
     return x;
   }
   async ricaricaPc() {
-    if (telefono) return;
+    if (telefono || soloWeb) return;
     this.pc = await chiama<StatoPc>('/api/stato').catch(() => null);
     this.cambia();
   }
   async ordinaCervelli(ids: string[]) {
-    if (!telefono) return void (await this.suPc({ azione: 'ordine', ids }));
+    if (!diretto) return void (await this.suPc({ azione: 'ordine', ids }));
     const l = this.cervelli();
     await this.salvaCervelli(ids.map(i => l.find(c => c.id === i)!).filter(Boolean));
   }
   async accendiCervello(id: string, acceso: boolean) {
-    if (!telefono) return void (await this.suPc({ azione: 'accendi', id, acceso }));
+    if (!diretto) return void (await this.suPc({ azione: 'accendi', id, acceso }));
     await this.salvaCervelli(this.cervelli().map(c => (c.id === id ? { ...ripulito(c), acceso } : c)));
     if (acceso) this.risveglia();
   }
   async salvaCervello(c: Cervello, chiave?: string) {
-    if (!telefono) return void (await this.suPc({ azione: 'salva', cervello: c, chiave }));
-    const { coda } = await nativo<{ coda: string }>('chiave', {
+    if (!diretto) return void (await this.suPc({ azione: 'salva', cervello: c, chiave }));
+    const { coda } = await chiaveQui({
       id: c.id,
       base: c.base,
       ...(chiave ? { chiave } : {}),
@@ -1347,30 +1354,29 @@ class App {
     await this.salvaCervelli(prima ? l.map(x => (x.id === c.id ? nuovo : x)) : aggiungi(l, nuovo));
   }
   async togliCervello(id: string) {
-    if (!telefono) return void (await this.suPc({ azione: 'togli', id }));
-    await nativo('chiave', { id, togli: true });
+    if (!diretto) return void (await this.suPc({ azione: 'togli', id }));
+    await chiaveQui({ id, togli: true });
     await this.salvaCervelli(this.cervelli().filter(c => c.id !== id));
   }
   /** Una chiave incollata per vedere i modelli e poi non salvata: non deve restare in giro. */
   async scartaBozza(id: string) {
-    if (telefono && !this.cervelli().some(c => c.id === id))
-      await nativo('chiave', { id, togli: true }).catch(() => {});
+    if (diretto && !this.cervelli().some(c => c.id === id)) await chiaveQui({ id, togli: true }).catch(() => {});
   }
   async modelliDi(c: ConfigApi & { id: string }, chiave?: string): Promise<string[]> {
-    if (!telefono) return (await this.suPc({ azione: 'modelli', cervello: c, chiave })).modelli ?? [];
-    if (chiave) await nativo('chiave', { id: c.id, base: c.base, chiave });
-    return modelliApi(c, segnaposto(c.id), httpMotori);
+    if (!diretto) return (await this.suPc({ azione: 'modelli', cervello: c, chiave })).modelli ?? [];
+    if (chiave) await chiaveQui({ id: c.id, base: c.base, chiave });
+    return modelliApi(c, segnaposto(c.id), httpQui);
   }
   /** Una domanda minuscola a uno solo, per sapere se risponde e in quanto tempo. */
   async provaCervello(id: string): Promise<number> {
-    if (!telefono) return (await this.suPc({ azione: 'prova', id })).ms ?? 0;
+    if (!diretto) return (await this.suPc({ azione: 'prova', id })).ms ?? 0;
     const l = this.cervelli().map(c => (c.id === id ? { ...ripulito(c), acceso: c.acceso } : c));
     const c = l.find(x => x.id === id);
     if (!c) throw new Error('Questo fornitore non c’è più.');
     const t = Date.now();
     try {
       if (c.id === LUNA) await this.daiNodi(PROVA);
-      else await chiediApi(c, segnaposto(c.id), PROVA, httpMotori);
+      else await chiediApi(c, segnaposto(c.id), PROVA, httpQui);
       const ms = Date.now() - t;
       c.esito = { quando: Date.now(), ok: true, ms };
       return ms;
@@ -1410,7 +1416,7 @@ class App {
     throw peggio!;
   }
   private async chiedi(r: Richiesta): Promise<Risposta> {
-    if (!telefono) return this.daiNodi(r);
+    if (!diretto) return this.daiNodi(r);
     const l = this.cervelli().map(c => ({ ...c }));
     const usabili = l.filter(c => c.id !== LUNA || this.nodi.length > 0);
     return chiediATutti(
@@ -1420,7 +1426,7 @@ class App {
         c.id === LUNA
           ? this.daiNodi(r)
           : {
-              testo: await chiediApi(c, segnaposto(c.id), r, httpMotori),
+              testo: await chiediApi(c, segnaposto(c.id), r, httpQui),
               motore: 'api' as const,
               modello: c.modello,
               nome: nomeCervello(c),

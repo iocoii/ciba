@@ -145,7 +145,8 @@ export function Curva({
           {rif ? (
             <>
               <line x1="0" x2={L} y1={y(R)} y2={y(R)} className="rif" />
-              <text x={L - 2} y={y(R) - 6} className="rif-t" textAnchor="end">
+              {/* a sinistra: di sera, a destra ci arriva la curva */}
+              <text x={2} y={y(R) - 6} className="rif-t">
                 {n0(rif)} {unita}
               </text>
             </>

@@ -4691,3 +4691,26 @@ h2 + .sotto-t {
   margin-top: 12px;
   line-height: 1.45;
 }
+
+/* ---- aperta da un link ---- */
+.fascia-esempio {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--sat, 0px) + 6px) 8px 6px 18px;
+  background: #ffc92e;
+  color: #1a1c2b;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.fascia-esempio button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: #1a1c2b;
+  color: #fff;
+  font-weight: 600;
+}

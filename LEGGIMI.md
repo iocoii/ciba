@@ -112,3 +112,13 @@ Una al giorno più una al mese: sul telefono in Documenti/Ciba, sul PC in `~/.lo
 
 Dati del nodo: `~/.local/share/ciba-diario/`. Configurazione e chiavi: `~/.config/ciba-diario/config.json` (0600).
 Il nodo ascolta su questo computer e su Tailscale; la rete di casa si accende dalle Impostazioni. Da fuori serve la chiave contenuta nel QR.
+
+## Aperta da un link
+`npm run pagina` prepara in `dist-web/` la versione senza server (`web/src/vetrina.ts`): dati nel browser, chat con copia e incolla o chiamate dirette ai provider, chiave non cifrata (`web/src/chiavi.ts`), e un service worker per usarla senza rete. DeepSeek non accetta chiamate dalle pagine web e non si vede. `#esempio` apre un diario inventato (`web/src/esempio.ts`) in un archivio a parte che si rifà a ogni apertura.
+
+## Pubblicare
+- `strumenti/immagini.ts` rifà icone, schermate e anteprima dal diario d'esempio.
+- `strumenti/rilascia.sh prova` controlla tutto e prepara in `rilascio/` l'APK firmato con la chiave pubblica.
+- `strumenti/rilascia.sh pubblica utente/nome` crea il repository, accende la pagina e carica l'APK. Dalla seconda volta aggiorna.
+
+La chiave dei rilasci è `~/.config/ciba-diario/pubblica.keystore`, con la password accanto. Se si perde, chi ha installato l'app non può più aggiornarla.

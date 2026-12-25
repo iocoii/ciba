@@ -1,21 +1,31 @@
 # Ciba
 
-A food diary that does the numbers for you. Write, say or photograph what you ate: a model recognises the food, estimates the amounts and fills in the diary. Android app and web app, local first, no account. The interface is in Italian.
+**Write what you ate. Ciba does the maths.** A food diary with no account: a model recognises the food, estimates the amounts and tells you how wrong it could be. Your data stays on your device.
 
-![Welcome screen, today's diary and shopping suggestions](docs/schermate.png)
+### [Open the example diary](https://UTENTE.github.io/NOME/#esempio) · [Use it in the browser](https://UTENTE.github.io/NOME/) · [Download for Android](https://github.com/UTENTE/NOME/releases/latest)
 
-## What it does
+The interface is in Italian for now.
 
-- **Log in one line.** "Pasta with tuna and an apple", a photo, a barcode, a nutrition label. While you type it offers meals you already had: one tap, no model, no network.
-- **With a key or with the chat you already use.** Connect a provider and everything happens in the app, or let Ciba hand each message to ChatGPT, Gemini or any other chat and paste the answer back. No key needed.
-- **Shopping that starts from you.** It looks at what is missing and what you repeat, then suggests cheap, quick foods and how to use them. Photograph a receipt and it knows roughly what is at home, what to use first and what your protein costs.
-- **Rules first, model second.** Most advice is plain arithmetic with a written threshold ([`nucleo/segnali.ts`](nucleo/segnali.ts)). When the numbers show something but cannot say why, Ciba says so and offers to ask the model.
-- **Your body changes the target.** Steps, sleep and resting heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and any other app that writes there), or from a CSV file.
-- **Every device is complete.** Phone, computer and server each hold all the data and work alone. When two of them meet they exchange what is missing.
+![Today, a meal, shopping suggestions and trends](docs/schermate.png)
 
-## Try it
+## Why another food diary
 
-You need Node 22.18 or later.
+- **No account and no key needed.** Ciba prepares the message, you paste it into ChatGPT, Gemini or any other chat, then paste the answer back. Prefer it automatic? Add an API key and it all happens in the app.
+- **It says how wrong it could be.** Every estimate comes with a range from the model, such as "between 490 and 690 kcal", not a falsely exact number.
+- **Log in one line.** "Pasta with tuna and an apple", a photo, a barcode, a nutrition label. Meals you already had come back with one tap, with no model and no network.
+- **Shopping that starts from you.** It looks at what you are missing and what you repeat, then suggests cheap, quick foods. Photograph a receipt and it knows what is at home and what your protein costs.
+- **Your body changes the target.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or from a CSV file.
+- **Rules first, model second.** Most advice is plain arithmetic with a written threshold, in [`nucleo/segnali.ts`](nucleo/segnali.ts). When the numbers show something but cannot say why, Ciba says so.
+
+## Three ways to run it
+
+| | What you get |
+|---|---|
+| **Browser** | Nothing to install, also on iPhone: open the link and add it to the Home Screen. Data stays in that browser, so download a copy now and then. |
+| **Android** | Download the APK. Adds Health Connect, notifications, a home screen widget, sharing from other apps and an encrypted API key. Android 9 or later; health data needs Android 14. For automatic updates, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium). |
+| **Your computer** | A server that syncs with the phone. Every device holds all the data and works alone. |
+
+For the computer you need Node 22.18 or later:
 
 ```bash
 npm ci
@@ -23,27 +33,32 @@ npm run build
 npm run server
 ```
 
-Open http://127.0.0.1:8096. Data goes to `~/.local/share/ciba-diario`, settings and keys to `~/.config/ciba-diario` (readable only by you).
-
-For the Android app you need JDK 21 and the Android SDK, then run `android/compila.sh`. Health data needs Android 14 or later. Without your own key in `~/.config/ciba-diario/firma.keystore` the APK is signed with your local debug key.
+Open http://127.0.0.1:8096. Data goes to `~/.local/share/ciba-diario`, settings and keys to `~/.config/ciba-diario`, readable only by you.
 
 ## Where your data goes
 
-Meals, photos and health data stay on your devices. A message, its photos and the context needed to understand it go to the model provider you choose. A barcode lookup sends the product number to Open Food Facts. Nothing else leaves, and there is no analytics.
+There is no Ciba server and no analytics. Meals and health data stay on your devices. What does leave:
+
+- the message, its photos and the context needed to understand it go to the model provider or chat **you** choose;
+- a barcode lookup sends the product number to Open Food Facts.
+
+In the browser version the API key is stored unencrypted in that browser. Use a key with a spending limit, and not on a shared computer.
 
 ## Not medical advice
 
-Amounts are estimates. Allergy warnings look at names and declared labels: they help, they do not replace reading the label.
+Amounts are estimates. Allergy warnings look at names and declared labels: they help, they do not replace reading the label. If counting calories makes you feel bad, this is not the tool for you.
 
-## Code
+## Contribute
 
-Names and comments are in Italian. `nucleo/` holds the logic shared by every device, `web/` the interface, `server/` a node with no dependencies, `android/` the shell. Details in [LEGGIMI.md](LEGGIMI.md).
+Names and comments are in Italian; issues and pull requests in English or Italian are welcome. `nucleo/` holds the logic shared by every device, `web/` the interface, `server/` a node with no dependencies, `android/` the shell. Details in [LEGGIMI.md](LEGGIMI.md).
 
 ```bash
 npm run tipi
 npm test
 npm run formato
 ```
+
+`android/compila.sh` builds the APK (JDK 21 and the Android SDK).
 
 ## Credits
 
