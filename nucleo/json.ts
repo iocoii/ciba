@@ -200,6 +200,7 @@ function nutrienti(o: O | null, scala = 1): Valori {
 }
 
 export interface VoceLetta {
+  /** valori che l'etichetta non riporta e che ha stimato chi scrive il JSON */ stimati?: Nutriente[];
   nome: string;
   /** nome inglese generico, per il confronto con la tabella */ en?: string;
   id?: string;
@@ -214,6 +215,7 @@ export interface VoceLetta {
   /** il peso non c'era: i valori sono quelli della porzione intera */ senzaPeso?: boolean;
 }
 export interface PastoLetto {
+  margine?: { min: number; max: number };
   titolo: string;
   giorno: string;
   ora: string;
@@ -248,7 +250,8 @@ export type Azione =
       negozio?: string;
       scontrino?: string;
     }
-  | { tipo: 'finito'; nome: string };
+  | { tipo: 'finito'; nome: string }
+  | { tipo: 'margine'; min: number; max: number; perche?: string };
 export interface Lettura {
   azioni: Azione[];
   risposta?: string;
@@ -338,6 +341,9 @@ function voce(x: unknown): VoceLetta | null {
       ? { bevanda: true }
       : {}),
     ...(q && q.v > 0 ? {} : { senzaPeso: true }),
+    ...(lista(chiave(o, 'stimati')).length
+      ? { stimati: lista(chiave(o, 'stimati')).flatMap(k => ALIAS[norma(String(k))] ?? []) }
+      : {}),
     ...(fonte.includes('etichetta') || fonte.includes('label') ? { etichetta: true } : {}),
   };
 }
@@ -404,6 +410,17 @@ function domanda(x: unknown): Domanda | null {
   };
 }
 
+/** «kcal_min» e «kcal_max» del pasto intero, oppure «620-860» in un campo solo. */
+function margineDi(o: O): { margine?: { min: number; max: number } } {
+  const u = ogg(chiave(o, 'margine_kcal', 'margine', 'margin', 'range_kcal', 'kcal_range'));
+  const solo = numero(chiave(o, 'margine_kcal', 'kcal_range', 'range_kcal'));
+  const min = numero(u ? chiave(u, 'min') : chiave(o, 'kcal_min', 'energia_min', 'calories_min'))?.v ?? solo?.min;
+  const max = numero(u ? chiave(u, 'max') : chiave(o, 'kcal_max', 'energia_max', 'calories_max'))?.v ?? solo?.max;
+  return min != null && max != null && min <= max && max > 0 && max < 20_000
+    ? { margine: { min: Math.round(min), max: Math.round(max) } }
+    : {};
+}
+
 function pasto(o: O, adesso: Date): PastoLetto | null {
   let vs = voci(chiave(o, 'alimenti', 'voci', 'ingredienti', 'foods', 'items', 'ingredients', 'cibi'));
   const titolo = str(chiave(o, 'titolo', 'title', 'nome', 'name', 'descrizione', 'description', 'piatto'));
@@ -420,6 +437,7 @@ function pasto(o: O, adesso: Date): PastoLetto | null {
     voci: vs,
     domanda: domanda(chiave(o, 'domanda', 'question')),
     testo: str(chiave(o, 'testo', 'descrizione')),
+    ...margineDi(o),
     ...(n => (n ? { avanzano: Math.min(12, Math.max(1, Math.round(n))) } : {}))(
       numero(chiave(o, 'avanzano', 'porzioni_avanzate', 'leftovers'))?.v,
     ),
@@ -595,6 +613,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
       if (p?.voci.length) {
         base.voci = p.voci;
         base.domanda = p.domanda;
+        base.margine = p.margine;
       }
       const av = numero(chiave(o, 'avanzano'))?.v;
       if (av != null) base.avanzano = Math.min(12, Math.round(av));
@@ -663,6 +682,12 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
       compro(chiave(o, 'cose', 'alimenti', 'voci', 'items', 'prodotti', 'articoli') ?? o, o);
       return;
     }
+    if (tipo === 'margine') {
+      const min = numero(chiave(o, 'min'))?.v,
+        max = numero(chiave(o, 'max'))?.v;
+      if (min && max && min <= max) out.azioni.push({ tipo: 'margine', min, max, perche: str(chiave(o, 'perche')) });
+      return;
+    }
     if (tipo === 'finito') {
       for (const x of lista(chiave(o, 'nomi', 'cose', 'nome'))) {
         const n = str(ogg(x) ? chiave(ogg(x)!, 'nome') : x);
@@ -705,6 +730,8 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
         });
     }
   // Tutto il resto può stare accanto ai pasti, o da solo: basta che ci sia qualcosa da salvare.
+  const cons = ogg(chiave(radice, 'consumo'));
+  if (cons) metti({ ...cons, tipo: 'margine' });
   const q0 = quando(radice, adesso);
   const bere =
     pasti === undefined && chiave(radice, 'alimenti', 'foods') !== undefined
@@ -725,9 +752,17 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
   const fine = chiave(radice, 'giorno_completo', 'completo');
   if (typeof fine === 'boolean') metti({ tipo: 'giorno_completo', completo: fine, giorno: q0.giorno });
   if (
-    [azioni, pasti, bere, acqua, att, kg, presa ?? undefined, typeof fine === 'boolean' ? fine : undefined].every(
-      x => x === undefined,
-    )
+    [
+      azioni,
+      pasti,
+      bere,
+      acqua,
+      att,
+      kg,
+      presa ?? undefined,
+      cons ?? undefined,
+      typeof fine === 'boolean' ? fine : undefined,
+    ].every(x => x === undefined)
   )
     metti(radice);
   out.risposta = str(chiave(radice, 'risposta', 'answer'));
@@ -753,7 +788,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
 export function sembraJson(t: string) {
   return (
     /[{[]/.test(t) &&
-    /["“'](?:alimenti|pasti|foods|items|meals|ingredienti|grammi|calories|energia_kcal|per_100g|ciba|bere|comprato|scontrino|articoli|spesa|prezzo|price|acqua_ml|caffeina_mg)["”']\s*:/i.test(
+    /["“'](?:alimenti|pasti|foods|items|meals|ingredienti|grammi|calories|energia_kcal|per_100g|ciba|bere|comprato|scontrino|articoli|spesa|prezzo|price|acqua_ml|consumo|caffeina_mg)["”']\s*:/i.test(
       t,
     )
   );

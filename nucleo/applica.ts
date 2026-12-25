@@ -2,6 +2,7 @@ import type { Alimento, Pasto, Riga, Voce } from './tipi.ts';
 import type { Lettura, PastoLetto, VoceLetta } from './json.ts';
 import { ACQUA, titoloDa } from './json.ts';
 import type { Archivio } from './calcoli.ts';
+import { consumo } from './corpo.ts';
 import { compra, stessaCosa } from './dispensa.ts';
 import { verifica, type Tabella } from './tabella.ts';
 import { bevandaNota, giornoDi, nonTorna, nuovoId, oraDi } from './calcoli.ts';
@@ -74,6 +75,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
         per100: haValori ? v.per100 : (noto?.per100 ?? {}),
         fonte: v.etichetta ? 'etichetta' : esterno ? 'json' : m.fonte.tipo === 'storico' ? 'catalogo' : 'stima',
       };
+      if (v.stimati?.length) d.stimati = v.stimati.filter(k => d!.per100[k] != null);
       if (nonTorna(d.per100)) d.dubbio = true;
       if (haValori && m.tabella) d = verifica(m.tabella, d, v.en);
       if (salva && Object.keys(d.per100).length) metti({ t: 'alimento', id, agg, d });
@@ -100,6 +102,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
     titolo: p.titolo,
     voci: p.voci.map(v => risolvi(v)),
     domanda: p.domanda ?? null,
+    ...(p.margine ? { margine: p.margine } : {}),
     fonte: m.fonte,
     creato: agg,
   });
@@ -147,6 +150,9 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
       if (p.voci) {
         d.voci = p.voci.map(v => risolvi(v));
         d.domanda = p.domanda ?? null;
+        // Il margine di prima parlava di un altro piatto.
+        if (p.margine) d.margine = p.margine;
+        else delete d.margine;
       }
       if (fotoDaDare.length) {
         d.foto = [...(d.foto ?? []), ...fotoDaDare];
@@ -213,7 +219,23 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
             : {}),
         },
       });
-    else if (z.tipo === 'finito') {
+    else if (z.tipo === 'margine') {
+      const c = consumo(a, giornoDi(adesso)).kcal;
+      // Un margine che non contiene il numero a cui si riferisce non è un margine.
+      if (c && z.min <= c && z.max >= c)
+        metti({
+          t: 'margine',
+          id: 'consumo',
+          agg,
+          d: {
+            giorno: giornoDi(adesso),
+            per: Math.round(c),
+            min: Math.round(z.min),
+            max: Math.round(z.max),
+            ...(z.perche ? { perche: z.perche } : {}),
+          },
+        });
+    } else if (z.tipo === 'finito') {
       for (const c of a.tutte('dispensa'))
         if (!c.d.finito && (stessaCosa(c.d.nome, z.nome) || stessaCosa(z.nome, c.d.nome)))
           metti({ ...c, d: { ...c.d, finito: true } });

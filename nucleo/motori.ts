@@ -96,18 +96,18 @@ export function erroreHttp(stato: number, testo: string): ErroreMotore {
       /expired|scadut/.test(m) ? 'La chiave API è scaduta.' : 'La chiave API non viene accettata.',
     );
   if (stato === 402 || /insufficient|quota|credit|billing/.test(m))
-    return new ErroreMotore('quota', 'Credito o quota finiti su questo fornitore.');
-  if (stato === 429) return new ErroreMotore('quota', 'Il fornitore chiede di rallentare.', Date.now() + 60_000);
+    return new ErroreMotore('quota', 'Credito o quota finiti su questo provider.');
+  if (stato === 429) return new ErroreMotore('quota', 'Il provider chiede di rallentare.', Date.now() + 60_000);
   if (/image|vision|multimodal/.test(m))
     return new ErroreMotore('immagini', 'Questo modello non vede le foto: scegline uno che le legge.');
   if (stato === 404 || /model/.test(m))
     return new ErroreMotore('modello', `Modello non trovato: ${msg.slice(0, 140) || 'controlla il nome'}`);
-  if (stato >= 500) return new ErroreMotore('rete', 'Il fornitore ha un problema.', Date.now() + 60_000);
+  if (stato >= 500) return new ErroreMotore('rete', 'Il provider ha un problema.', Date.now() + 60_000);
   return new ErroreMotore('altro', msg.slice(0, 200) || `Errore ${stato}`);
 }
 
 export async function chiediApi(c: ConfigApi, chiave: string, r: Richiesta, http: Http): Promise<string> {
-  if (!c.base || !c.modello) throw new ErroreMotore('assente', 'Manca il fornitore o il modello.');
+  if (!c.base || !c.modello) throw new ErroreMotore('assente', 'Manca il provider o il modello.');
   const h = intestazioni(c, chiave);
   if (c.fornitore === 'anthropic') {
     const contenuto = [

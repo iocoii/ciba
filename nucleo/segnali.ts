@@ -385,7 +385,7 @@ export function segnali(a: Archivio, adesso = new Date()): Segnale[] {
         38,
         `Il tuo consumo risulta ${c.kcal < f ? 'basso' : 'alto'}`,
         `Dai tuoi dati ${k(c.kcal)} kcal, dalla formula ${k(f)}. Può essere il metabolismo, il movimento o quello che non finisce nel diario.`,
-        `Mangiato in media ${n(c.mangiato)} kcal in ${c.giorni} giorni completi, peso ${N1.format(c.ritmo!)} kg a settimana con ${c.pesate} pesate. Consumo ricavato ${n(c.kcal)} ± ${c.margine}, formula ${n(f)}.`,
+        `Mangiato in media ${n(c.mangiato)} kcal in ${c.giorni} giorni completi, peso ${N1.format(c.ritmo!)} kg a settimana con ${c.pesate} pesate. Consumo ricavato ${n(c.kcal)}, formula ${n(f)}.`,
         spostaGiorno(oggi, -41),
       );
   }

@@ -1,5 +1,5 @@
 // Il peso e quanto consumi: la linea che conta, dove porta, e quanto ci si può fidare.
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Flag, Minus, Plus } from 'lucide-react';
 import { dataDi, giornoDi, spostaGiorno } from '../../nucleo/calcoli.ts';
 import { pesoLiscio, previsione, type Consumo } from '../../nucleo/corpo.ts';
@@ -173,42 +173,79 @@ export function FasciaConsumo({ c, obiettivo }: { c: Consumo; obiettivo?: number
       </div>
     );
   }
-  const m = c.margine ?? 0,
-    lo = c.kcal - m,
-    hi = c.kcal + m;
+  const kc = c.kcal;
+  return <Fascia kc={kc} c={c} obiettivo={obiettivo} />;
+}
+let chiesto = 0;
+/** Il consumo è un conto. Il margine no: lo stima il modello guardando com'è fatto il diario, e resta finché il numero non cambia. */
+function Fascia({ kc, c, obiettivo }: { kc: number; c: Consumo; obiettivo?: number | null }) {
+  const a = useApp();
+  const m = a.a.prendi('margine', 'consumo')?.d;
+  const buono =
+    m && Math.abs(m.per - kc) <= 60 && kc >= m.min && kc <= m.max && m.giorno >= spostaGiorno(giornoDi(new Date()), -14)
+      ? m
+      : null;
+  const [stato, setStato] = useState<'chiede' | 'no' | null>(null);
+  const chiedi = () => {
+    setStato('chiede');
+    void a
+      .stimaMargine()
+      .then(() => setStato(null))
+      .catch(() => setStato('no'));
+  };
+  useEffect(() => {
+    // Una volta sola per numero: riaprire la pagina non rifà la domanda.
+    if (buono || !a.puoChiedere() || chiesto === Math.round(kc)) return;
+    chiesto = Math.round(kc);
+    chiedi();
+  }, [kc, !!buono]);
+  const lo = buono?.min ?? kc,
+    hi = buono?.max ?? kc;
   const da = Math.min(lo, obiettivo ?? lo) - 180,
-    a = Math.max(hi, obiettivo ?? hi) + 180;
-  const q = (x: number) => `${((x - da) / (a - da)) * 100}%`;
-  const quanto = m / c.kcal;
+    fino = Math.max(hi, obiettivo ?? hi) + 180;
+  const q = (x: number) => `${((x - da) / (fino - da)) * 100}%`;
   return (
     <div className="fascia">
       <p>
-        Consumi circa <b>{kcal(c.kcal)} kcal</b> al giorno,{' '}
-        <b>
-          fra {kcal(lo)} e {kcal(hi)}
-        </b>
+        Consumi circa <b>{kcal(kc)} kcal</b> al giorno
+        {buono && (
+          <>
+            ,{' '}
+            <b>
+              fra {kcal(lo)} e {kcal(hi)}
+            </b>
+          </>
+        )}
         .
       </p>
       <div
         className="righello"
         role="img"
-        aria-label={`Fra ${kcal(lo)} e ${kcal(hi)}${obiettivo ? `, obiettivo ${kcal(obiettivo)}` : ''}`}>
-        <i className="tratto" style={{ left: q(lo), width: `${((hi - lo) / (a - da)) * 100}%` }} />
-        <i className="centro" style={{ left: q(c.kcal) }} />
+        aria-label={`${kcal(kc)} kcal${buono ? `, fra ${kcal(lo)} e ${kcal(hi)}` : ''}${obiettivo ? `, obiettivo ${kcal(obiettivo)}` : ''}`}>
+        {buono && <i className="tratto" style={{ left: q(lo), width: `${((hi - lo) / (fino - da)) * 100}%` }} />}
+        <i className="centro" style={{ left: q(kc) }} />
         {obiettivo != null && (
-          <span className={`ob ${(obiettivo - da) / (a - da) > 0.7 ? 'sx' : ''}`} style={{ left: q(obiettivo) }}>
+          <span className={`ob ${(obiettivo - da) / (fino - da) > 0.7 ? 'sx' : ''}`} style={{ left: q(obiettivo) }}>
             <i />
             obiettivo
           </span>
         )}
       </div>
+      {buono ? (
+        <small>
+          Margine stimato dal modello
+          {buono.perche ? `: ${buono.perche.charAt(0).toLowerCase()}${buono.perche.slice(1)}` : '.'}
+        </small>
+      ) : stato === 'chiede' && a.puoChiedere() ? (
+        <small>Il modello sta stimando il margine d’errore…</small>
+      ) : (
+        <button type="button" className="secondario" onClick={chiedi}>
+          {a.puoChiedere() ? 'Stima il margine d’errore' : 'Chiedi il margine d’errore alla chat'}
+        </button>
+      )}
       <small>
-        {quanto < 0.06
-          ? 'La fascia è stretta: puoi fidarti.'
-          : quanto < 0.12
-            ? 'Fascia media: buona per regolarsi, non per contare le singole calorie.'
-            : 'Fascia larga: altre pesate e giorni completi la stringono.'}{' '}
-        Viene da {c.giorni} giorni completi e {c.pesate} pesate: in media {kcal(c.mangiato!)} kcal mangiate, e il peso{' '}
+        Il numero viene da {c.giorni} giorni completi e {c.pesate} pesate: in media {kcal(c.mangiato!)} kcal mangiate, e
+        il peso{' '}
         {Math.abs(c.ritmo!) < 0.05
           ? 'fermo'
           : `a ${c.ritmo! > 0 ? '+' : '−'}${Math.abs(c.ritmo!).toFixed(2).replace('.', ',')} kg a settimana`}

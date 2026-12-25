@@ -21,6 +21,7 @@ const TIPI = new Set([
   'ripete',
   'avanzo',
   'visto',
+  'margine',
 ]);
 export const idFotoValido = (id: string) => /^[a-zA-Z0-9-]{8,64}$/.test(id);
 

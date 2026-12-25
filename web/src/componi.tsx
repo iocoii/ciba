@@ -12,12 +12,14 @@ import {
   Lightbulb,
   Mic,
   Plus,
+  MessageCircle,
   ReceiptText,
   X,
 } from 'lucide-react';
 import { cercaPasti, momentoDa, oraDi, giornoDi, soliti, sommaPasti } from '../../nucleo/calcoli.ts';
 import { giorniFa } from '../../nucleo/band.ts';
 import { avanzi } from '../../nucleo/ripete.ts';
+import { sembraJson } from '../../nucleo/json.ts';
 import { app, useApp } from './stato.ts';
 import { prendiFoto, type FotoPresa } from './foto.ts';
 import { copia, nativo, telefono, vibra } from './guscio.ts';
@@ -32,6 +34,12 @@ export const composizione = {
   fuoco: () => {},
 };
 
+const ConChat = ({ fai }: { fai: () => void }) => (
+  <button type="button" onClick={fai}>
+    <MessageCircle size={16} />
+    <b>Stima con la chat</b>
+  </button>
+);
 /** Una casella sola: pasti, peso, allenamento, correzioni, domande, foto e JSON passano tutti da qui. */
 export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
   const a = useApp();
@@ -78,7 +86,9 @@ export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] })
     return () => removeEventListener('click', c);
   }, [menu]);
   const pieno = t.trim() || foto.length;
-  const manda = () => {
+  // Con un provider già pronto la chat resta una scelta, messaggio per messaggio.
+  const conChat = !!pieno && !!a.pref.chat && a.puoChiedere() && !sembraJson(t);
+  const manda = (altrove = false) => {
     if (!pieno) return;
     vibra(10);
     const x = t,
@@ -86,7 +96,9 @@ export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] })
     setT('');
     setFoto([]);
     if (matchMedia('(pointer: coarse)').matches) area.current?.blur();
-    void app.manda(x, f, giorno).catch(e => app.di((e as Error).message, undefined, 'errore'));
+    void app
+      .manda(x, f, giorno, undefined, undefined, altrove)
+      .catch(e => app.di((e as Error).message, undefined, 'errore'));
   };
   const oggi = giornoDi(new Date());
   const mom = giorno === oggi ? momentoDa(oraDi(new Date())) : 'pranzo';
@@ -164,8 +176,9 @@ export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] })
           </button>
         </div>
       )}
-      {trovati.length > 0 && (
-        <div className="pronti trovati" aria-label="Già mangiati">
+      {(trovati.length > 0 || (conChat && !foto.length)) && (
+        <div className="pronti trovati">
+          {conChat && <ConChat fai={() => manda(true)} />}
           {trovati.map(r => (
             <button
               key={r.id}
@@ -205,6 +218,7 @@ export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] })
             <BookOpenText size={16} />
             <b>È un menù: che prendo?</b>
           </button>
+          {conChat && <ConChat fai={() => manda(true)} />}
         </div>
       )}
       {foto.length > 0 && (

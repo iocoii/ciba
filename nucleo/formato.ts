@@ -24,6 +24,12 @@ export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
   { campo: 'titolo', serve: true, cosa: 'il nome del pasto, breve' },
   { campo: 'momento', serve: false, cosa: MOMENTI.join(', ') },
   { campo: 'giorno', serve: false, cosa: 'solo se non è oggi: «ieri» oppure AAAA-MM-GG' },
+  {
+    campo: 'kcal_min, kcal_max',
+    serve: true,
+    cosa: 'il margine d’errore sulle calorie del pasto intero: lo stima chi scrive il JSON',
+  },
+  { campo: 'stimati', serve: false, cosa: 'le chiavi di per_100g che l’etichetta non riporta e che sono stimate' },
   { campo: 'ora', serve: false, cosa: 'solo se la dici: HH:MM' },
   { campo: 'alimenti[]', serve: true, cosa: 'gli ingredienti che contano, condimenti compresi' },
   { campo: 'nome', serve: true, cosa: 'con lo stato: «riso bianco, secco», «zucchine, cotte»' },
@@ -98,6 +104,8 @@ export const esempioFormato = () =>
         {
           titolo: 'Pasta in bianco',
           momento: 'pranzo',
+          kcal_min: 300,
+          kcal_max: 430,
           alimenti: [
             {
               nome: 'pasta di semola, cotta',
@@ -197,10 +205,12 @@ export function schemaFormato() {
         minItems: 1,
         items: {
           type: 'object',
-          required: ['titolo', 'alimenti'],
+          required: ['titolo', 'kcal_min', 'kcal_max', 'alimenti'],
           properties: {
             titolo: { type: 'string', description: 'Nome breve del pasto' },
             momento: { enum: [...MOMENTI] },
+            kcal_min: num('Margine d’errore: il pasto intero può avere almeno queste kcal'),
+            kcal_max: num('Margine d’errore: il pasto intero può avere al massimo queste kcal'),
             avanzano: num('Porzioni uguali rimaste pronte, solo se lo dice'),
             giorno: {
               type: 'string',
@@ -235,6 +245,11 @@ export function schemaFormato() {
                     type: 'string',
                     description:
                       'Nome inglese generico nello stesso stato, per controllare i valori con la tabella CIQUAL. Non per i prodotti di marca',
+                  },
+                  stimati: {
+                    type: 'array',
+                    items: { enum: NUTRIENTI.map(n => n.k) },
+                    description: 'Valori non scritti in etichetta e stimati',
                   },
                   fonte: { enum: ['etichetta', 'stima'], description: 'Da dove vengono i valori nutrizionali' },
                   per_100g: {
@@ -356,11 +371,15 @@ ${JSON.stringify({ riferimenti_al_giorno: rif, giorni: righe })}
 }
 
 /** Un pasto nel formato che si può reincollare. */
-export const esporta = (p: { titolo: string; giorno: string; ora: string; momento: string }, voci: Voce[]) => ({
+export const esporta = (
+  p: { titolo: string; giorno: string; ora: string; momento: string; margine?: { min: number; max: number } },
+  voci: Voce[],
+) => ({
   titolo: p.titolo,
   giorno: p.giorno,
   ora: p.ora,
   momento: p.momento,
+  ...(p.margine ? { kcal_min: p.margine.min, kcal_max: p.margine.max } : {}),
   alimenti: voci.map(v => ({
     nome: v.nome,
     grammi: v.grammi,

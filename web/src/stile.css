@@ -3261,18 +3261,18 @@ nav [aria-current] {
 .andamento .mese {
   margin-block: 8px 10px;
 }
-.quando {
+.mese .quando {
   display: grid;
   justify-items: center;
   text-align: center;
 }
-.quando button {
+.mese .quando button {
   font-size: 13.5px;
   color: var(--ink2);
   min-height: 26px;
   padding: 0 10px;
 }
-.quando u {
+.mese .quando u {
   color: var(--blu);
   text-decoration: none;
   font-weight: 620;
@@ -4666,4 +4666,28 @@ nav [aria-current] {
   display: inline;
   min-height: 0;
   font-size: inherit;
+}
+.margine {
+  margin: 2px 0 12px;
+  font-size: 14.5px;
+  color: var(--ink2);
+}
+.margine b {
+  color: var(--ink);
+  font-weight: 640;
+}
+.sotto-t {
+  margin: 20px 0 10px;
+  font:
+    640 15px 'Figtree Variable',
+    sans-serif;
+  color: var(--ink2);
+}
+h2 + .sotto-t {
+  margin-top: 0;
+}
+.spiega p,
+.spiega .secondario {
+  margin-top: 12px;
+  line-height: 1.45;
 }

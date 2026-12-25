@@ -93,13 +93,13 @@ export function Cervelli({ apri, locale }: { apri: Vai['apri']; locale: boolean 
       {(telefono || locale) && (
         <button className="secondario" onClick={() => apri({ tipo: 'cervello', id: null })}>
           <Plus size={18} />
-          Aggiungi un fornitore
+          Imposta un provider API
         </button>
       )}
       <p className="nota-g">
         {accesi.length > 1
           ? `Si parte da ${chi(accesi[0])}. Se non risponde, ha finito la quota o rifiuta la chiave, tocca a ${chi(accesi[1])}${accesi.length > 2 ? ' e poi agli altri, in ordine' : ''}. Chi ha finito la quota viene saltato per mezz’ora. Se non risponde nessuno, il messaggio resta in coda e riparte da solo.`
-          : 'Con un fornitore solo, se non risponde il messaggio resta in coda e riparte da solo. Aggiungine un altro per avere una riserva.'}{' '}
+          : 'Con un provider solo, se non risponde il messaggio resta in coda e riparte da solo. Aggiungine un altro per avere una riserva.'}{' '}
         La freccia cambia l’ordine.
       </p>
     </>
@@ -225,7 +225,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
       </Foglio>
     );
   return (
-    <Foglio titolo={c0 ? nomeCervello(c0) : 'Aggiungi un fornitore'} chiudi={annulla} alto>
+    <Foglio titolo={c0 ? nomeCervello(c0) : 'Imposta un provider API'} chiudi={annulla} alto>
       {!c0 && !f && <p className="detto-da">Scegli dove hai già un account, o dove vuoi crearlo.</p>}
       {!c0 && (
         <div className="pastiglie">
@@ -367,7 +367,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
               chiudi();
             }}>
             <Trash2 size={18} />
-            Togli fornitore e chiave
+            Togli provider e chiave
           </button>
         </>
       )}

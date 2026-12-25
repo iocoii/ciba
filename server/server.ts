@@ -165,7 +165,7 @@ const http: Http = async r => {
     });
     return { stato: x.status, testo: await x.text() };
   } catch (e) {
-    throw new ErroreMotore('rete', `Non raggiungo il fornitore: ${(e as Error).message}`, Date.now() + 60_000);
+    throw new ErroreMotore('rete', `Non raggiungo il provider: ${(e as Error).message}`, Date.now() + 60_000);
   }
 };
 

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Laptop, Watch } from 'lucide-react';
 import { ALLERGENI, ATTIVITA, etaDi, partenza } from '../../nucleo/persona.ts';
-import { haScelto, SceltaModo } from './scelta.tsx';
+import { haScelto, SceltaStima } from './scelta.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import type { Profilo } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
@@ -255,12 +255,12 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
-      t: 'Chi capisce i pasti',
-      s: 'Ciba tiene il diario e fa i conti. A riconoscere i cibi è un’intelligenza artificiale: scegli quale.',
+      t: 'Chi stima i pasti',
+      s: 'Cibi, calorie e margine d’errore li stima un’intelligenza artificiale. Ne basta una, ma puoi usarle tutte e due.',
       avanti: 'Ho finito',
       c: (
         <>
-          <SceltaModo apri={apri} />
+          <SceltaStima apri={apri} />
           {telefono && salute && (
             <div className="copie">
               <Riga
@@ -322,9 +322,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           ))}
         {ultimo && !haScelto() && (
           <p className="nota-g">
-            {a.pref.modo === 'chiave'
-              ? 'Manca la chiave: collegala, oppure scegli la tua chat.'
-              : 'Scegline una per cominciare. Si cambia quando vuoi dalle Impostazioni.'}
+            Imposta un provider o scegli la chat per cominciare. Si cambia quando vuoi dalle Impostazioni.
           </p>
         )}
         {strano && <p className="esito male">Uno di questi numeri non torna: ricontrollalo.</p>}

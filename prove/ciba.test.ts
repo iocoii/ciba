@@ -882,7 +882,7 @@ test('fornitori in ordine: si passa al successivo, chi ha finito la quota si sal
       async () => 1,
       () => {},
     ),
-    /Manca un cervello/,
+    /imposta un provider API/,
   );
   assert.deepEqual(
     aggiungi([luna()], c('x')).map(z => z.id),
@@ -1679,7 +1679,6 @@ test('il consumo dice quanto può sbagliare, e il peso liscio non insegue una pe
   });
   const c = consumo(a, '2026-12-28');
   assert.ok(Math.abs(c.kcal! - 2000) < 60);
-  assert.ok(c.margine! > 0 && c.margine! < 200);
   a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { sesso: 'm', anno_nascita: 1996, altezza_cm: 175, attivita: 1.9 } });
   const d = consumo(a, '2026-12-28');
   assert.ok(d.kcal! > c.kcal! && d.kcal! < 2200, 'con dati buoni la formula sposta poco');
@@ -1743,4 +1742,98 @@ test('il modello proposto a chi incolla la prima chiave: piccolo, che vede le fo
   );
   assert.equal(modelloBuono(['claude-opus-5-6', 'claude-haiku-5-5', 'claude-sonnet-5-6']), 'claude-haiku-5-5');
   assert.equal(modelloBuono(['boh', 'altro']), '');
+});
+
+// ---- il margine d'errore lo dà il modello ----
+test('il margine d’errore sta nel JSON e non lo calcola l’app; cambia piatto, cambia margine', async () => {
+  const { esporta } = await import('../nucleo/formato.ts');
+  const { messaggioMargine, SISTEMA, promptEsterno } = await import('../nucleo/prompt.ts');
+  const riso = { nome: 'riso', grammi: 200, per_100g: { energia_kcal: 130, proteine_g: 3 } };
+  const uno = primo(JSON.stringify({ pasti: [{ titolo: 'Riso', kcal_min: 210, kcal_max: 340, alimenti: [riso] }] }));
+  assert.deepEqual(uno.margine, { min: 210, max: 340 });
+  assert.deepEqual(
+    primo(JSON.stringify({ pasti: [{ titolo: 'R', margine_kcal: '210-340', alimenti: [riso] }] })).margine,
+    uno.margine,
+  );
+  assert.equal(
+    primo(JSON.stringify({ pasti: [{ titolo: 'R', alimenti: [riso] }] })).margine,
+    undefined,
+    'se manca non si inventa',
+  );
+  assert.equal(
+    primo(JSON.stringify({ pasti: [{ titolo: 'R', kcal_min: 400, kcal_max: 100, alimenti: [riso] }] })).margine,
+    undefined,
+  );
+  const a = new Archivio();
+  const metti = (x: unknown) => {
+    const e = applica(a, leggi(x, ora), { fonte: { tipo: 'json' } });
+    e.righe.forEach(r => a.accogli(r));
+    return e;
+  };
+  const id = metti({ pasti: [{ titolo: 'Riso', kcal_min: 210, kcal_max: 340, alimenti: [riso] }] }).pasti[0];
+  const p = a.prendi('pasto', id)!.d;
+  assert.deepEqual([esporta(p, p.voci).kcal_min, esporta(p, p.voci).kcal_max], [210, 340]);
+  metti({ azioni: [{ tipo: 'correggi', id, alimenti: [{ ...riso, grammi: 100 }] }] });
+  assert.equal(a.prendi('pasto', id)!.d.margine, undefined, 'il margine del piatto di prima non resta');
+  for (const t of [SISTEMA, promptEsterno()]) assert.match(t, /"kcal_min":520,"kcal_max":760[\s\S]*margine d'errore/);
+  assert.ok(!/BILANCIA/.test(promptEsterno()) && /BILANCIA/.test(promptEsterno(undefined, true)));
+
+  // Sul consumo: vale solo se contiene il numero a cui si riferisce.
+  const c = conPasti(
+    Array.from({ length: 28 }, (_, i) =>
+      [
+        ['13:00', 500],
+        ['20:00', 500],
+      ].map(([o, q]) => [`2026-12-${String(i + 1).padStart(2, '0')}`, o, [['riso', q]]]),
+    ).flat() as [string, string, [string, number][]][],
+  );
+  [1, 10, 20, 27].forEach(g => {
+    const d = `2026-12-${String(g).padStart(2, '0')}`;
+    c.accogli({ t: 'peso', id: d, agg: 1, d: { giorno: d, kg: 60 } });
+  });
+  const q = new Date(2026, 11, 28, 12);
+  assert.match(messaggioMargine(c, q), /CONSUMO RICAVATO DAI DATI: 2000/);
+  const prova = (min: number, max: number) =>
+    applica(c, leggi({ ciba: 2, consumo: { min, max, perche: 'x' } }, q), { fonte: { tipo: 'luna' }, adesso: q }).righe;
+  assert.equal(prova(2100, 2500).length, 0);
+  assert.deepEqual(
+    prova(1700, 2400).map(r => [r.t, r.id]),
+    [['margine', 'consumo']],
+  );
+});
+test('un’etichetta letta porta anche quello che non c’è scritto, segnato come stimato', () => {
+  const e = etichettaDa(
+    {
+      nome: 'Biscotti',
+      per_100g: { energia_kcal: 450, proteine_g: 7, calcio_mg: 90, ferro_mg: null },
+      stimati: ['calcio_mg', 'ferro_mg', 'proteine_g'],
+    },
+    '1',
+  ).d;
+  assert.deepEqual(e.stimati, ['calcio_mg'], 'le proteine sono di legge sull’etichetta: lette, non stimate');
+  const a = new Archivio();
+  applica(
+    a,
+    leggi(
+      {
+        pasti: [
+          {
+            titolo: 'B',
+            alimenti: [
+              {
+                nome: 'biscotti x',
+                grammi: 30,
+                fonte: 'etichetta',
+                per_100g: { energia_kcal: 450, calcio_mg: 90 },
+                stimati: ['calcio_mg'],
+              },
+            ],
+          },
+        ],
+      },
+      ora,
+    ),
+    { fonte: { tipo: 'json' } },
+  ).righe.forEach(r => a.accogli(r));
+  assert.deepEqual(a.prendi('alimento', 'biscotti-x')!.d.stimati, ['calcio_mg']);
 });

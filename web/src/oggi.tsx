@@ -439,7 +439,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         </div>
       )}
       {a.a.pastiDel(giorno).length > 0 && <GiornoCompleto giorno={giorno} {...fine} />}
-      {giorno < oggi && a.a.pastiDel(giorno).length > 0 && (
+      {a.pref.copiaGiorno && giorno < oggi && a.a.pastiDel(giorno).length > 0 && (
         <button className="secondario copia-giorno" onClick={() => void app.copiaGiorno(giorno)}>
           <Copy size={17} />
           Copia questi pasti in oggi

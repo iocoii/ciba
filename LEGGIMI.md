@@ -64,16 +64,22 @@ Regola: un dato vecchio non deve sembrare di oggi. Sotto ogni grafico ci sono le
 - **Incerti**: il numero c'è, il perché no. Calorie cambiate del 20%, giorni molto diversi, consumo lontano dalla formula, battito a riposo alto, cose che si muovono insieme, lunghe pause e poi un pasto grande. Non diventano una frase sicura: portano i numeri esatti e una domanda per il modello, che deve dare la spiegazione più probabile, l'alternativa e come distinguerle.
 - In Oggi se ne vede uno alla volta; letto, tace per giorni (`visto`). «I dubbi li chiede al modello» è spento di partenza; acceso, fa al massimo una domanda ogni tre giorni.
 
-## Chi capisce i pasti (`web/src/scelta.tsx`)
-È l'unica scelta obbligatoria alla prima apertura; le domande prima si possono saltare.
-- **Fa tutto Ciba**: serve la chiave di un fornitore. Si guida chi non l'ha mai fatto e si propone un modello adatto (`modelloBuono`).
-- **La mia chat** (`modo: 'chat'`): ogni messaggio parte già pronto verso la chat della persona e qui resta la scheda per incollare la risposta. Vale per pasti, correzioni (la risposta sostituisce il pasto), scontrini, domande e segnali. Niente resta in coda ad aspettare un modello che non c'è.
+## Chi stima i pasti (`web/src/scelta.tsx`)
+Alla prima apertura serve almeno una delle due strade; si possono usare insieme.
+- **Provider API**: la chiave di un fornitore. La stima arriva nell'app.
+- **ChatGPT o un'altra chat** (`pref.chat`): Ciba prepara il messaggio, la persona incolla la risposta. Senza provider passa tutto di lì, correzioni, scontrini e domande compresi (`inChat`). Con un provider compare «Stima con la chat» e si decide messaggio per messaggio.
+
+## Il margine d'errore
+Lo stima sempre il modello, mai l'app. Per un pasto sta nel JSON (`kcal_min`, `kcal_max`, sul pasto intero); se si cambiano le quantità a mano sparisce, perché parlava di un altro piatto. Per il consumo si manda al modello il numero ricavato dai dati, con giorni e pesate, e torna `{"consumo":{"min","max","perche"}}`; un margine che non contiene il numero si scarta.
+
+## Funzioni in più
+Spente di partenza, spiegate nelle Impostazioni: **piatto sulla bilancia** (una foto per ingrediente, pesi per differenza) e **copia i pasti di un giorno**.
 
 ## Peso, consumo ed etichette
 - **Peso** (`web/src/peso.tsx`): punti, linea senza i su e giù (`pesoLiscio`, col ritardo tolto), meta facoltativa e data con il suo intervallo (`previsione`). Nessuna previsione verso un peso sotto la soglia di sottopeso.
-- **Consumo**: una fascia, non un numero. Finché mancano dati si vede quanti.
+- **Consumo**: il numero viene dai dati, la fascia dal modello. Finché mancano dati si vede quanti.
 - **Etichetta**: dal menu + o quando un codice a barre non si trova. Prima di aggiungere si vede la tabella nell'ordine della confezione e si corregge lì.
-- **Valori che l'etichetta non dice**: dopo un codice a barre li stima il modello (`stimati`), così vitamine e minerali non sembrano mancare. Quelli scritti non si toccano.
+- **Valori che l'etichetta non dice**: il modello li stima nella stessa risposta con cui legge l'etichetta, e dopo un codice a barre con una domanda a parte (`stimati`), così vitamine e minerali non sembrano mancare. Quelli scritti non si toccano.
 
 ## Chi sei (`nucleo/persona.ts`)
 Benvenuto in quattro passi (`web/src/inizio.tsx`), solo se non c'è ancora niente. Fabbisogno con Mifflin-St Jeor, mai sotto il riposo e mai per i minorenni; riferimenti LARN per sesso ed età; allergie cercate nei nomi e nelle etichette.

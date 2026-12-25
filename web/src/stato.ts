@@ -27,7 +27,9 @@ import { chiama, type StatoPc } from './pc.ts';
 import {
   LETTURA_PERIODO,
   messaggio,
+  messaggioMargine,
   messaggioSpesa,
+  SISTEMA_MARGINE,
   promptEsterno,
   promptScontrino,
   SISTEMA,
@@ -95,7 +97,9 @@ export interface Preferenze {
   /** l'ultimo riepilogo aperto, dal suo lunedì */ settimanaVista?: string;
   /** false: niente notifica la domenica */ riepilogo?: boolean;
   /** false: niente segnali in Oggi */ segnali?: boolean;
-  /** 'chat': le stime le fa la chat che la persona usa già, con copia e incolla */ modo?: 'chat' | 'chiave';
+  /** usa anche ChatGPT o un'altra chat, con copia e incolla. Se non c'è un provider API, i messaggi vanno lì */ chat?: boolean;
+  /** facoltative, spente di partenza */ bilancia?: boolean;
+  copiaGiorno?: boolean;
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
   /** da quali app e dispositivi arrivano i dati del corpo */ fonti?: Fonte[];
   /** chi capisce i pasti, in ordine */ cervelli?: Cervello[];
@@ -442,7 +446,7 @@ class App {
   }
 
   // ---- dal messaggio al diario ----
-  async manda(testo: string, foto: FotoPresa[], giorno: string, pastoId?: string, titolo?: string) {
+  async manda(testo: string, foto: FotoPresa[], giorno: string, pastoId?: string, titolo?: string, altrove = false) {
     this.avviso = null;
     for (const f of foto) await this.metti('foto', f.id, { mime: f.mime, larghezza: f.larghezza, altezza: f.altezza });
     if (!foto.length && sembraJson(testo)) return this.importa(testo);
@@ -458,7 +462,7 @@ class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.inChat()) return this.inviaAllaChat();
+    if (altrove || this.inChat()) return this.inviaAllaChat();
     void this.smaltisci();
     if (telefono && !(await leggiCosa('avvisi-chiesti'))) {
       await salvaCosa('avvisi-chiesti', true);
@@ -515,10 +519,11 @@ class App {
   }
   /** C'è almeno un modello a cui si può chiedere? */
   puoChiedere() {
-    return !this.inChat() && this.pronti().length > 0;
+    return this.pronti().length > 0;
   }
+  /** Nessun provider pronto, ma la chat sì: tutto passa di lì. Con tutti e due decide la persona, messaggio per messaggio. */
   inChat() {
-    return this.pref.modo === 'chat';
+    return !!this.pref.chat && !this.pronti().length;
   }
   /** I modelli che possono rispondere davvero. Luna conta solo se c'è un computer, e se su quel computer c'è Codex. */
   pronti() {
@@ -617,6 +622,24 @@ class App {
       fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
     });
   }
+  /** Il margine sul consumo. Con un provider lo chiede da sola quando il numero è nuovo; con la chat parte dal pulsante. */
+  async stimaMargine() {
+    const testo = messaggioMargine(this.a);
+    if (!this.puoChiedere()) {
+      const tutto = `${SISTEMA_MARGINE}\n\n${testo}`;
+      if (telefono) await nativo('condividi', { testo: tutto, foto: [] });
+      else {
+        await copia(tutto);
+        this.di('Copiato: incollalo nella tua chat, poi torna qui e incolla la risposta');
+      }
+      return;
+    }
+    const x = await this.chiedi({ sistema: SISTEMA_MARGINE, testo, immagini: [] });
+    const e = applica(this.a, leggi(trovaJson(x.testo)), { fonte: { tipo: x.motore } });
+    if (!e.righe.some(r => r.t === 'margine'))
+      throw new Error('Il modello non ha dato un margine che torna con il numero.');
+    await this.scrivi(e.righe);
+  }
   async leggiEtichetta(foto: Blob, codice: string) {
     const ids = await prendiScontrino(foto);
     try {
@@ -706,7 +729,7 @@ class App {
     if (i?.stato === 'coda') await this.portaAltrove(i.id);
   }
   prompt() {
-    return promptEsterno(this.pref.promptAlimenti ? this.a : undefined);
+    return promptEsterno(this.pref.promptAlimenti ? this.a : undefined, this.pref.bilancia);
   }
   async riprova(id: string) {
     const i = this.invii.find(x => x.id === id);
@@ -750,6 +773,7 @@ class App {
                   testo: i.testo,
                   giornoMostrato: i.giorno,
                   oraFoto: i.oraFoto,
+                  bilancia: this.pref.bilancia,
                   pastoId: i.pastoId,
                   periodo: i.periodo,
                 }),
@@ -844,7 +868,7 @@ class App {
       this.arrivo = { id: 'bere', giorno: soloBere.d.giorno, sempre };
       this.cambia();
     }
-    const nuovi = e.righe.filter(r => r.t !== 'alimento' && r.t !== 'nota' && r.t !== 'avanzo');
+    const nuovi = e.righe.filter(r => r.t !== 'alimento' && r.t !== 'nota' && r.t !== 'avanzo' && r.t !== 'margine');
     if (!nuovi.length) return;
     const presi = nuovi.filter((r): r is Riga<'dispensa'> => r.t === 'dispensa' && !r.via);
     if (sempre && presi.length && nuovi.every(r => r.t === 'dispensa')) {
@@ -1191,7 +1215,7 @@ class App {
       'pasto',
       pid,
       c
-        ? { ...c.d, voci: [...c.d.voci, voce] }
+        ? { ...c.d, voci: [...c.d.voci, voce], margine: undefined }
         : { giorno, ora, momento, titolo: d.nome, voci: [voce], fonte: { tipo: 'mano' }, creato: Date.now() },
     );
     vibra(12);

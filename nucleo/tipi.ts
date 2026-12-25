@@ -62,6 +62,8 @@ export interface Pasto {
   foto?: string[];
   voci: Voce[];
   domanda?: Domanda | null;
+  /** fra quante e quante kcal può stare l'intero pasto: lo stima chi ha stimato il pasto, l'app non lo calcola */
+  margine?: { min: number; max: number };
   fonte: {
     tipo: 'luna' | 'api' | 'json' | 'ripetuto' | 'storico' | 'mano';
     modello?: string;
@@ -204,6 +206,14 @@ export interface Avanzo {
 export interface Visto {
   giorno: string;
 }
+/** Quanto può essere lontano il consumo ricavato dai dati. Il numero è un conto, il margine lo stima il modello. */
+export interface Margine {
+  giorno: string;
+  /** il consumo a cui si riferisce */ per: number;
+  min: number;
+  max: number;
+  perche?: string;
+}
 export interface Foto {
   mime: string;
   larghezza: number;
@@ -227,6 +237,7 @@ export interface Tipi {
   ripete: Ripete;
   avanzo: Avanzo;
   visto: Visto;
+  margine: Margine;
 }
 export type Tipo = keyof Tipi;
 

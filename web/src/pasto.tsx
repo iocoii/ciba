@@ -290,7 +290,7 @@ export function FoglioPasto({
         return { ...x, grammi: g, come: 'corretta' as const };
       }),
     );
-  const salva = (v = ult.current) => void app.pasto(id, { voci: v });
+  const salva = (v = ult.current) => void app.pasto(id, { voci: v, margine: undefined }); // cambiate le quantità, il margine di prima non vale più
   const oggi = giornoDi(new Date());
   return (
     <Foglio titolo={p.titolo} chiudi={chiudi} alto>
@@ -333,6 +333,11 @@ export function FoglioPasto({
           </select>
         </div>
       </div>
+      {p.margine && (s.energia_kcal ?? 0) >= p.margine.min && (s.energia_kcal ?? 0) <= p.margine.max && (
+        <p className="margine">
+          Margine d’errore stimato: fra <b>{kcal(p.margine.min)}</b> e <b>{kcal(p.margine.max)}</b> kcal
+        </p>
+      )}
       <Macro v={s} />
       {p.domanda && !inv && (
         <div className="domanda larga">

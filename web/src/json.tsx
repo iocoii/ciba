@@ -67,6 +67,8 @@ function rigaDi(z: Azione, oggi: string): { nome: string; dice: string; v: strin
         v: z.prezzo ? euro(z.prezzo) : z.grammi ? `${n0(z.grammi)} g` : '',
         s: '',
       };
+    case 'margine':
+      return { nome: 'Margine sul consumo', dice: z.perche ?? '', v: `${n0(z.min)}–${n0(z.max)}`, s: 'kcal' };
     case 'finito':
       return { nome: z.nome, dice: '', v: 'finito', s: '' };
     case 'ricorda':
@@ -177,6 +179,11 @@ export function FoglioJson({
           </span>
           <span className="num">
             <b>{kcal(tot(p.voci, 'energia_kcal'))}</b>
+            {p.margine && (
+              <small>
+                {kcal(p.margine.min)}–{kcal(p.margine.max)}
+              </small>
+            )}
             <small>
               {tot(p.voci, 'proteine_g') == null ? 'da stimare' : `${n0(tot(p.voci, 'proteine_g'))} g prot`}
             </small>

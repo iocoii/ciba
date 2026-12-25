@@ -68,7 +68,7 @@ export const httpMotori: Http = async r => {
   try {
     return await rete({ ...r, scadenza: 190_000 });
   } catch {
-    throw new ErroreMotore('rete', 'Non riesco a raggiungere il fornitore.', Date.now() + 45_000);
+    throw new ErroreMotore('rete', 'Non riesco a raggiungere il provider.', Date.now() + 45_000);
   }
 };
 

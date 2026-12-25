@@ -158,7 +158,6 @@ export function buco(a: Archivio, adesso = new Date()): { giorno: string; moment
 export interface Consumo {
   /** kcal al giorno che tengono fermo il peso, nella stessa misura in cui registri */ kcal?: number;
   mangiato?: number;
-  /** quanto può essere lontano il numero vero, circa due volte su tre */ margine?: number;
   /** kg a settimana */ ritmo?: number;
   giorni: number;
   pesate: number;
@@ -214,10 +213,9 @@ export function consumo(a: Archivio, fino: string): Consumo {
   const f = consumoFormula(a.profilo(), pesi.at(-1)!.kg);
   const pd = 1 / errore ** 2,
     pf = f ? 1 / (f * 0.12) ** 2 : 0;
-  const kcal = f ? (dati * pd + f * pf) / (pd + pf) : dati,
-    margine = Math.round(Math.sqrt(1 / (pd + pf)) / 10) * 10;
+  const kcal = f ? (dati * pd + f * pf) / (pd + pf) : dati;
   return kcal > 1000 && kcal < 6000
-    ? { ...r, kcal, mangiato, margine, ritmo: pend * 7 }
+    ? { ...r, kcal, mangiato, ritmo: pend * 7 }
     : { ...r, manca: ['pesate più regolari: questi numeri non tornano fra loro'] };
 }
 

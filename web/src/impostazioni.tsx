@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import qrcode from 'qrcode-generator';
 import { Check, Copy, Download, Laptop, Plus, Smartphone, Upload, Watch, X } from 'lucide-react';
-import { SceltaModo } from './scelta.tsx';
+import { SpiegaChat } from './scelta.tsx';
 import { Cervelli } from './cervelli.tsx';
 import { chiama, type StatoPc } from './pc.ts';
 import type { Vai } from './main.tsx';
@@ -26,6 +26,49 @@ const Gruppo = ({ t, children, nota }: { t: string; children: ReactNode; nota?: 
 );
 const errore = (e: unknown) => app.di((e as Error).message, undefined, 'errore');
 
+const Interruttore = ({
+  id,
+  t,
+  s,
+  si,
+  metti,
+}: {
+  id: string;
+  t: string;
+  s: string;
+  si: boolean;
+  metti: (x: boolean) => void;
+}) => (
+  <label className="interruttore">
+    <span>
+      <b>{t}</b>
+      <small>{s}</small>
+    </span>
+    <input id={`i-${id}`} type="checkbox" role="switch" checked={si} onChange={e => metti(e.target.checked)} />
+  </label>
+);
+/** Funzioni che servono solo a qualcuno: spente finché non le si vuole. */
+function InPiu() {
+  const a = useApp();
+  return (
+    <Gruppo t="Funzioni in più">
+      <Interruttore
+        id="bilancia"
+        t="Piatto sulla bilancia"
+        s="Metti il piatto sulla bilancia da cucina e fai una foto dopo ogni ingrediente, col display in vista. Mandi le foto insieme: il modello ricava il peso di ciascuno dalla differenza, senza che tu scriva niente."
+        si={!!a.pref.bilancia}
+        metti={bilancia => void a.preferenze({ bilancia })}
+      />
+      <Interruttore
+        id="copia-giorno"
+        t="Copia i pasti di un giorno"
+        s="Se oggi mangi come un altro giorno, apri quel giorno e tocca «Copia questi pasti in oggi». Li aggiunge tutti insieme, con le stesse quantità, e puoi annullare."
+        si={!!a.pref.copiaGiorno}
+        metti={copiaGiorno => void a.preferenze({ copiaGiorno })}
+      />
+    </Gruppo>
+  );
+}
 /** Quanto Ciba parla da sola. */
 function Segnali() {
   const a = useApp();
@@ -78,9 +121,27 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
       <header className="cima">
         <h1>Impostazioni</h1>
       </header>
-      <Gruppo t="Chi capisce i pasti">
-        <SceltaModo apri={apri} />
-        {!a.inChat() && <Cervelli apri={apri} locale={!!pc?.locale} />}
+      <Gruppo t="Chi stima i pasti">
+        <h3 className="sotto-t">Provider API</h3>
+        <Cervelli apri={apri} locale={!!pc?.locale} />
+        <h3 className="sotto-t">ChatGPT o un’altra chat</h3>
+        <Interruttore
+          id="chat"
+          t="Usala con copia e incolla"
+          s={
+            a.pronti().length
+              ? 'Quando scrivi un pasto compare anche «Stima con la chat», e decidi volta per volta.'
+              : 'Finché non c’è un provider, ogni messaggio passa di qui.'
+          }
+          si={!!a.pref.chat}
+          metti={chat => void a.preferenze({ chat })}
+        />
+        {a.pref.chat && (
+          <details className="altro spiega">
+            <summary>Come funziona</summary>
+            <SpiegaChat />
+          </details>
+        )}
       </Gruppo>
       {telefono && <Corpo />}
       {telefono && <Chiusa />}
@@ -88,6 +149,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
       <Formato />
       <Persona />
       <Segnali />
+      <InPiu />
       <SiRipete />
       <Gruppo t="Aspetto">
         <div className="segmenti larghi" role="tablist">
