@@ -1,4 +1,5 @@
 // La lista della spesa: si scrive a casa, si spunta al supermercato, e alla fine quello che è nel carrello passa in casa.
+import { tn } from '../../nucleo/lingua.ts';
 import { useState } from 'react';
 import { Check, Plus, Share2, ShoppingBasket, X } from 'lucide-react';
 import { leggiSpesa } from '../../nucleo/dispensa.ts';
@@ -17,7 +18,7 @@ function Voce({ r }: { r: Riga<'lista'> }) {
       <button role="checkbox" aria-checked={!!r.d.preso} onClick={() => void app.spunta(r.id)}>
         <i>{r.d.preso && <Check size={17} strokeWidth={3} />}</i>
         <span>
-          <b>{r.d.nome}</b>
+          <b>{tn(r.d.nome)}</b>
           {(r.d.grammi || r.d.perche) && <small>{[quanto(r.d.grammi), r.d.perche].filter(Boolean).join(', ')}</small>}
         </span>
       </button>

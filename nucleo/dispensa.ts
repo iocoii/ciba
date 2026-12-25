@@ -1,5 +1,6 @@
 // Che cosa c'è forse in casa. Niente inventario da tenere aggiornato: si dice che cosa si è comprato solo se si ha voglia,
 // quello che si mangia si scala da solo, e il resto sparisce dopo qualche giorno. Il risultato è un indizio e si presenta come tale.
+import { inItaliano, LINGUA } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
 import { dataDi, giornoDi, oraDi, spostaGiorno } from './calcoli.ts';
 import { completo } from './corpo.ts';
@@ -13,7 +14,7 @@ const VUOTE = new Set(
 );
 const radice = (w: string) => (/^pesc(a|he)$/.test(w) ? 'pesk' : w.replace(/(?:h[ei]|[aeio]{1,2})$/, '')) || w;
 export const parole = (s: string) =>
-  s
+  inItaliano(s)
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -32,7 +33,7 @@ export function stessaCosa(comprato: string, mangiato: string): boolean {
 }
 /** Da come è nel piatto a come era nella busta: la pasta cotta pesa il doppio, la carne cotta di meno. */
 export function comeComprato(nome: string, grammi: number): number {
-  const n = nome.toLowerCase();
+  const n = inItaliano(nome).toLowerCase();
   if (!/cott|bollit|grigli|piastra|arrost|fritt|forno|padella|less[oai]/.test(n)) return grammi;
   if (/\bpasta|spaghett|penne/.test(n)) return grammi / 2.3;
   if (/\bris[oi]|farro|orzo|cous|quinoa/.test(n)) return grammi / 2.6;
@@ -111,6 +112,21 @@ const NUMERI: Record<string, number> = {
   otto: 8,
   dieci: 10,
   dodici: 12,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  zwei: 2,
+  drei: 3,
+  vier: 4,
+  deux: 2,
+  trois: 3,
+  quatre: 4,
 };
 const PEZZO: [RegExp, number][] = [
   [/\buov/, 60],
@@ -134,7 +150,7 @@ export function leggiSpesa(testo: string): { nome: string; grammi?: number }[] {
       /\b(un|uno|una|due|tre|quattro|cinque|sei|sette|otto) (chil[oi]|kg|ett[oi]|litr[oi])\b(?: e mezzo)?/gi,
       (m, n: string, u: string) => `${NUMERI[n.toLowerCase()] + (/mezzo/.test(m) ? 0.5 : 0)} ${u}`,
     );
-  return t0.split(/[\n;,]+|\s+e\s+(?!basta)/i).flatMap(p => {
+  return t0.split(LINGUA === 'it' ? /[\n;,]+|\s+e\s+(?!basta)/i : /[\n;,]+|\s+(?:and|y|und|et)\s+/i).flatMap(p => {
     let t = p
       .trim()
       .replace(/^[-•*]\s*/, '')
@@ -153,7 +169,10 @@ export function leggiSpesa(testo: string): { nome: string; grammi?: number }[] {
       grammi = v * (/^(kg|chil|l$|litr)/.test(u) ? 1000 : /^(hg|ett)/.test(u) ? 100 : u === 'cl' ? 10 : 1);
       t = (t.slice(0, q.index) + t.slice(q.index + q[0].length)).trim();
     }
-    const c = /^(\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|dieci|dodici)\s+(?:x\s*)?/i.exec(t);
+    const c =
+      /^(\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|dieci|dodici|one|two|three|four|five|six|dos|tres|cuatro|zwei|drei|vier|deux|trois|quatre)\s+(?:x\s*)?/i.exec(
+        t,
+      );
     if (c) {
       n = NUMERI[c[1].toLowerCase()] ?? Number(c[1]);
       t = t.slice(c[0].length);
@@ -171,7 +190,7 @@ export function leggiSpesa(testo: string): { nome: string; grammi?: number }[] {
     if (t.length < 2 || t.length > 60) return [];
     if (n > 60) n = 1;
     const s = suScaffale(t);
-    const pezzo = PEZZO.find(([r]) => r.test(t.toLowerCase()))?.[1];
+    const pezzo = PEZZO.find(([r]) => r.test(inItaliano(t).toLowerCase()))?.[1];
     if (grammi) grammi *= n;
     else if (n > 1 || (c && !conf && pezzo))
       grammi =

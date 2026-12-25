@@ -1,5 +1,6 @@
 // Il cuore dell'app: tiene l'archivio in memoria, lo salva qui, manda i messaggi al cervello e si allinea con gli altri nodi.
 // Nessun nodo è necessario agli altri: ognuno ha tutti i dati e quando ne incontra un altro si scambiano le novità.
+import { LINGUA, tn } from '../../nucleo/lingua.ts';
 import { CODEX } from '../../nucleo/casa.ts';
 import { chiaveQui, httpQui } from './chiavi.ts';
 import { diretto, esempio, soloWeb, tieniSenzaRete } from './vetrina.ts';
@@ -112,6 +113,7 @@ export interface Preferenze {
   /** l'ultima volta che ha scaricato una copia */ copiaFatta?: string;
   /** false: niente segnali in Oggi */ segnali?: boolean;
   /** usa anche ChatGPT o un'altra chat, con copia e incolla. Se non c'è un provider API, i messaggi vanno lì */ chat?: boolean;
+  /** la pagina Spesa. Assente: chi usava già Ciba la tiene */ spesa?: boolean;
   /** facoltative, spente di partenza */ bilancia?: boolean;
   copiaGiorno?: boolean;
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
@@ -255,6 +257,8 @@ export class App {
     if (telefono) await this.vecchiaApp().catch(() => {});
     if (sfondo) return;
     void nativo('togliAvvisi').catch(() => {});
+    // Le notifiche parlano la stessa lingua dell'app.
+    void nativo('lingua', { lingua: LINGUA }).catch(() => {});
     this.avvisaAndroid();
     addEventListener('online', () => this.risveglia());
     document.addEventListener('visibilitychange', () => {
@@ -491,7 +495,7 @@ export class App {
     const c = this.a.righe.get(`${t}/${id}`);
     if (!c) return;
     await this.scrivi([{ ...c, via: true, agg: Math.max(Date.now(), c.agg + 1) }]);
-    this.di(`${nome}: tolto`, { nome: 'Annulla', fai: () => void this.scrivi([{ ...c, agg: Date.now() + 1 }]) });
+    this.di(`${tn(nome)}: tolto`, { nome: 'Annulla', fai: () => void this.scrivi([{ ...c, agg: Date.now() + 1 }]) });
   }
   pasto(id: string, cambia: Partial<Pasto>) {
     const c = this.a.prendi('pasto', id);
@@ -597,6 +601,9 @@ export class App {
   /** Se mostrare quello che ha bisogno di un modello. Finché il computer non ha risposto si suppone di sì, così niente lampeggia. */
   conModello() {
     return this.puoChiedere() || (!diretto && !this.pc);
+  }
+  conSpesa() {
+    return this.pref.spesa !== false;
   }
   /** Una band o un orologio ci sono: collegati adesso, oppure hanno già lasciato dei dati. */
   conBand() {
@@ -765,7 +772,7 @@ export class App {
       }
     };
     // Una domanda non torna indietro come pasto: si porta di là con i dati che servono, e la risposta si legge lì.
-    if (!i.periodo && !i.spesa && !i.pastoId && !i.foto.length && /\?\s*$|^Dammi .*idee/.test(i.testo)) {
+    if (!i.periodo && !i.spesa && !i.pastoId && !i.foto.length && (/\?\s*$/.test(i.testo) || !!i.titolo)) {
       const dati = messaggio(this.a, { testo: i.testo, giornoMostrato: i.giorno });
       await this.scartaInvio(id);
       return manda(
@@ -961,6 +968,11 @@ export class App {
         ),
       );
     if (sempre && presi.length && nuovi.every(r => r.t === 'dispensa')) {
+      // Chi incolla una spesa la vuole vedere, anche se aveva spento la pagina.
+      if (!this.conSpesa()) {
+        await this.preferenze({ spesa: true });
+        this.di('Ho acceso la pagina Spesa: è lì che l’ho messo');
+      }
       this.arrivo = { id: 'spesa', giorno: giornoDi(new Date()), sempre };
       this.cambia();
     }
@@ -979,7 +991,7 @@ export class App {
       attivita: r => (r as Riga<'attivita'>).d.nome,
       sorso: r => {
         const d = (r as Riga<'sorso'>).d;
-        return `${d.nome}${d.caffeina_mg ? `, ${d.caffeina_mg} mg di caffeina` : d.ml ? `, ${Math.round(d.ml)} ml` : ''}`;
+        return `${tn(d.nome)}${d.caffeina_mg ? `, ${d.caffeina_mg} mg di caffeina` : d.ml ? `, ${Math.round(d.ml)} ml` : ''}`;
       },
       ricordo: r => `Me lo ricordo: ${(r as Riga<'ricordo'>).d.testo}`,
       profilo: () => 'Obiettivo aggiornato',
@@ -1281,7 +1293,7 @@ export class App {
     });
     vibra(10);
     await this.preferenze(b.caffeina_mg ? { caffe: b.nome } : { acqua: b.ml });
-    this.di(`${b.nome}, ${b.caffeina_mg ? `${b.caffeina_mg} mg di caffeina` : `${b.ml} ml`}`, {
+    this.di(`${tn(b.nome)}, ${b.caffeina_mg ? `${b.caffeina_mg} mg di caffeina` : `${b.ml} ml`}`, {
       nome: 'Annulla',
       fai: () => {
         const c = this.a.prendi('sorso', id);
@@ -1366,10 +1378,13 @@ export class App {
       ),
     ]);
     vibra(10);
-    this.di(righe.length === 1 ? `In casa: ${righe[0].d.nome.toLowerCase()}` : `In casa altre ${righe.length} cose`, {
-      nome: 'Annulla',
-      fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
-    });
+    this.di(
+      righe.length === 1 ? `In casa: ${tn(righe[0].d.nome).toLowerCase()}` : `In casa altre ${righe.length} cose`,
+      {
+        nome: 'Annulla',
+        fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
+      },
+    );
   }
   // ---- la lista della spesa ----
   async inLista(cose: { nome: string; grammi?: number; perche?: string }[]) {
@@ -1410,7 +1425,7 @@ export class App {
     if (!c) return;
     vibra(8);
     await this.metti('dispensa', id, { ...c.d, finito: true });
-    this.di(`${c.d.nome}: finito`, {
+    this.di(`${tn(c.d.nome)}: finito`, {
       nome: 'Annulla',
       fai: () => {
         const { finito: _, ...d } = this.a.prendi('dispensa', id)?.d ?? c.d;

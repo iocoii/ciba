@@ -70,13 +70,14 @@ open class Guscio(protected val c: Context) {
             "comandi" -> return fatto.put("comandi", Avvisi.prendiComandi(c))
             "avvisa" -> Avvisi.manda(c, o)
             "promemoria" -> Promemoria.salva(c, o)
+            "lingua" -> Testi.scegli(c, o.getString("lingua"))
             "togliAvvisi" -> Avvisi.togli(c)
             "sfondoFatto" -> sulPrincipale { Sfondo.ora?.fatto(o.optInt("restano")) }
             "salute" -> return salute(id, o)
             "copiaDati" -> copia(o.getString("nome"), o.getString("testo").toByteArray())
             "salva" -> {
                 val nomeFile = o.getString("nome").replace(Regex("[^\\w.-]"), "_"); val dati = o.getString("testo").toByteArray()
-                if (Build.VERSION.SDK_INT >= 29) { val u = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, nomeFile); put(MediaStore.Downloads.MIME_TYPE, o.optString("mime", "application/json")) }) ?: error("Non riesco a salvare"); c.contentResolver.openOutputStream(u)!!.use { it.write(dati) } }
+                if (Build.VERSION.SDK_INT >= 29) { val u = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, nomeFile); put(MediaStore.Downloads.MIME_TYPE, o.optString("mime", "application/json")) }) ?: error(Testi.t(c, "Non riesco a salvare")); c.contentResolver.openOutputStream(u)!!.use { it.write(dati) } }
                 else File(c.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), nomeFile).writeBytes(dati)
             }
             else -> error("Non so fare: $nome")
@@ -85,8 +86,8 @@ open class Guscio(protected val c: Context) {
     }
 
     protected open fun salute(id: String, o: JSONObject): JSONObject? {
-        if (Build.VERSION.SDK_INT < 34) { if (o.getString("azione") == "stato") return JSONObject().put("c_e", false).put("dati", 0).put("tutti", 0).put("sfondo", false); error("Health Connect non c’è") }
-        return when (o.getString("azione")) { "stato" -> Salute.stato(c); "leggi" -> Salute(c).leggi(o.optInt("giorni", 8)); else -> error("Serve l’app aperta") }
+        if (Build.VERSION.SDK_INT < 34) { if (o.getString("azione") == "stato") return JSONObject().put("c_e", false).put("dati", 0).put("tutti", 0).put("sfondo", false); error(Testi.t(c, "Health Connect non c’è")) }
+        return when (o.getString("azione")) { "stato" -> Salute.stato(c); "leggi" -> Salute(c).leggi(o.optInt("giorni", 8)); else -> error(Testi.t(c, "Serve l’app aperta")) }
     }
 
     /** Documenti/Ciba: si vede dal gestore dei file e resta anche se l'app si toglie. */
@@ -94,17 +95,17 @@ open class Guscio(protected val c: Context) {
         if (Build.VERSION.SDK_INT < 29) { File(c.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), nome).writeBytes(dati); return }
         val tutti = MediaStore.Files.getContentUri("external"); val dove = "${Environment.DIRECTORY_DOCUMENTS}/Ciba/"
         val gia = c.contentResolver.query(tutti, arrayOf(MediaStore.MediaColumns._ID), "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?", arrayOf(nome, dove), null)?.use { if (it.moveToFirst()) ContentUris.withAppendedId(tutti, it.getLong(0)) else null }
-        val u = gia ?: c.contentResolver.insert(tutti, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, "application/json"); put(MediaStore.MediaColumns.RELATIVE_PATH, dove) }) ?: error("Non riesco a salvare la copia")
+        val u = gia ?: c.contentResolver.insert(tutti, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, "application/json"); put(MediaStore.MediaColumns.RELATIVE_PATH, dove) }) ?: error(Testi.t(c, "Non riesco a salvare la copia"))
         c.contentResolver.openOutputStream(u, "wt")!!.use { it.write(dati) }
     }
 
     private fun http(o: JSONObject): JSONObject {
-        val url = o.getString("url"); require(url.startsWith("http://") || url.startsWith("https://")) { "Indirizzo non valido" }
+        val url = o.getString("url"); require(url.startsWith("http://") || url.startsWith("https://")) { Testi.t(c, "Indirizzo non valido") }
         val k = URL(url).openConnection() as HttpURLConnection
         try {
             k.requestMethod = o.optString("metodo", "GET"); k.connectTimeout = 4000; k.readTimeout = o.optInt("scadenza", 15_000); k.instanceFollowRedirects = false
             val h = o.optJSONObject("intestazioni") ?: JSONObject()
-            for (n in h.keys()) k.setRequestProperty(n, SEGNAPOSTO.replace(h.getString(n)) { m -> chiave.per(m.groupValues[1], url) ?: error("Chiave API assente") })
+            for (n in h.keys()) k.setRequestProperty(n, SEGNAPOSTO.replace(h.getString(n)) { m -> chiave.per(m.groupValues[1], url) ?: error(Testi.t(c, "Chiave API assente")) })
             val corpo = if (o.has("corpoB64")) Base64.decode(o.getString("corpoB64"), Base64.NO_WRAP) else if (o.has("corpo")) o.getString("corpo").toByteArray() else null
             if (corpo != null) { k.doOutput = true; k.setFixedLengthStreamingMode(corpo.size); k.outputStream.use { it.write(corpo) } }
             val stato = k.responseCode; val b = (if (stato >= 400) k.errorStream else k.inputStream)?.use { it.readBytes() } ?: ByteArray(0)

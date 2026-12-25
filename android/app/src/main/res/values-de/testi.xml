@@ -1,0 +1,7 @@
+<resources>
+  <string name="barre">Barcode</string>
+  <string name="incolla">JSON einfügen</string>
+  <string name="scatta">Mahlzeit fotografieren</string>
+  <string name="scrivi">Schreib, was du gegessen hast</string>
+  <string name="riquadro">Die Summe von heute und der kürzeste Weg zu einer Mahlzeit</string>
+</resources>

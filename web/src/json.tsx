@@ -1,3 +1,4 @@
+import { tn } from '../../nucleo/lingua.ts';
 import { useMemo, useState } from 'react';
 import { ClipboardPaste, Copy, FileUp } from 'lucide-react';
 import { leggi, trovaJson, type Azione, type VoceLetta } from '../../nucleo/json.ts';
@@ -173,7 +174,7 @@ export function FoglioJson({
           <span className="testo">
             <b>{p.titolo}</b>
             <small>
-              {maiusc(p.momento)}, {p.giorno === oggi ? 'oggi' : dataMedia(dataDi(p.giorno))} alle {p.ora}
+              {maiusc(tn(p.momento))}, {p.giorno === oggi ? 'oggi' : dataMedia(dataDi(p.giorno))} alle {p.ora}
             </small>
             <small>{p.voci.map(v => `${n0(v.grammi)} g ${v.nome.split(',')[0].toLowerCase()}`).join(', ')}</small>
           </span>

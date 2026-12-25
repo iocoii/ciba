@@ -258,18 +258,20 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
       )}
       {foto.length > 0 && (
         <div className="pronti">
-          <button
-            onClick={() => {
-              const f = foto.map(x => x.intera),
-                x = t;
-              setFoto([]);
-              setT('');
-              void app.scontrino(f, x);
-              apri({ tipo: 'spesa' });
-            }}>
-            <ReceiptText size={16} />
-            <b>È uno scontrino</b>
-          </button>
+          {a.conSpesa() && (
+            <button
+              onClick={() => {
+                const f = foto.map(x => x.intera),
+                  x = t;
+                setFoto([]);
+                setT('');
+                void app.scontrino(f, x);
+                apri({ tipo: 'spesa' });
+              }}>
+              <ReceiptText size={16} />
+              <b>È uno scontrino</b>
+            </button>
+          )}
           <button
             onClick={() => {
               const f = foto,

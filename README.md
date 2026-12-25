@@ -4,7 +4,7 @@
 
 ### [Open the example diary](https://UTENTE.github.io/NOME/#esempio) · [Use it in the browser](https://UTENTE.github.io/NOME/) · [Download for Android](https://github.com/UTENTE/NOME/releases/latest)
 
-The interface is in Italian for now.
+In English, Italian, Spanish, German and French.
 
 ![Today, a meal, shopping suggestions and trends](docs/schermate.png)
 

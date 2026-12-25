@@ -1,6 +1,7 @@
 import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { lingue } from './strumenti/lingue.ts';
 
 /** «vite build --mode vetrina»: la versione che si apre da un link, senza server. Ha l'anteprima per chi la condivide e funziona senza rete. */
 const vetrina = (dove: string): Plugin => ({
@@ -40,7 +41,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: 'web',
     base: './',
-    plugins: [react(), ...(link ? [vetrina(pagina)] : [])],
+    plugins: [lingue(), react(), ...(link ? [vetrina(pagina)] : [])],
     define: {
       ...(link ? { 'import.meta.env.VITE_SOLO_WEB': '"1"' } : {}),
       'import.meta.env.VITE_REPO': JSON.stringify(repo),

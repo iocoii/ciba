@@ -57,7 +57,7 @@ export function Testata({
   );
   const d = dataDi(giorno);
   const diff = Math.round((d.getTime() - dataDi(oggi).getTime()) / 864e5);
-  const nome = diff === 0 ? 'Oggi' : diff === -1 ? 'Ieri' : maiusc(dataLunga(d).split(' ')[0]);
+  const nome = diff === 0 ? 'Oggi' : diff === -1 ? 'Ieri' : maiusc(dataLunga(d).split(' ')[0].replace(',', ''));
   const adesso = giorno === oggi ? new Date().getHours() + new Date().getMinutes() / 60 : null;
   const da = useRef<{ x: number; y: number } | null>(null);
   const cambia = (n: number) => {
@@ -172,7 +172,7 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
             : (i.titolo ??
               (i.mostra
                 ? `Completo: ${i.mostra}`
-                : i.testo.startsWith('Registra questi pasti')
+                : /^[^\n{]{5,60}:\n\s*[{`]/.test(i.testo)
                   ? 'JSON senza valori: li sto stimando'
                   : i.testo || (i.foto.length > 1 ? `${i.foto.length} foto` : 'Foto')))}
         </p>

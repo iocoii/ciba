@@ -1,6 +1,6 @@
 {
   "name": "ciba",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "vite build",
     "pagina": "vite build --mode vetrina",
     "tipi": "tsc --noEmit",
+    "lingue": "node strumenti/lingue.ts",
     "test": "node --test 'prove/*.test.ts'",
     "server": "node server/server.ts",
     "apk": "android/compila.sh",

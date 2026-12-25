@@ -1,0 +1,614 @@
+{
+"Ceci in scatola": {
+"en": "Canned chickpeas",
+"es": "Garbanzos en conserva",
+"de": "Kichererbsen aus der Dose",
+"fr": "Pois chiches en conserve"
+},
+"Lenticchie in scatola": {
+"en": "Canned lentils",
+"es": "Lentejas en conserva",
+"de": "Linsen aus der Dose",
+"fr": "Lentilles en conserve"
+},
+"Fagioli cannellini o borlotti": {
+"en": "Cannellini or borlotti beans",
+"es": "Alubias cannellini o borlotti",
+"de": "Cannellini- oder Borlotti-Bohnen",
+"fr": "Haricots cannellini ou borlotti"
+},
+"Piselli surgelati": {
+"en": "Frozen peas",
+"es": "Guisantes congelados",
+"de": "Gefrorene Erbsen",
+"fr": "Petits pois surgelés"
+},
+"Hummus": {
+"en": "Hummus",
+"es": "Hummus",
+"de": "Hummus",
+"fr": "Houmous"
+},
+"Sgombro in scatola": {
+"en": "Canned mackerel",
+"es": "Caballa en lata",
+"de": "Makrele aus der Dose",
+"fr": "Maquereau en conserve"
+},
+"Sardine in scatola": {
+"en": "Canned sardines",
+"es": "Sardinas en lata",
+"de": "Sardinen aus der Dose",
+"fr": "Sardines en conserve"
+},
+"Salmone surgelato": {
+"en": "Frozen salmon",
+"es": "Salmón congelado",
+"de": "Gefrorener Lachs",
+"fr": "Saumon surgelé"
+},
+"Merluzzo surgelato": {
+"en": "Frozen cod",
+"es": "Merluza congelada",
+"de": "Gefrorener Kabeljau",
+"fr": "Cabillaud surgelé"
+},
+"Petto di pollo": {
+"en": "Chicken breast",
+"es": "Pechuga de pollo",
+"de": "Hähnchenbrust",
+"fr": "Blanc de poulet"
+},
+"Cosce di pollo": {
+"en": "Chicken thighs",
+"es": "Muslos de pollo",
+"de": "Hähnchenschenkel",
+"fr": "Cuisses de poulet"
+},
+"Fesa di tacchino": {
+"en": "Turkey breast",
+"es": "Pechuga de pavo",
+"de": "Putenbrust",
+"fr": "Escalope de dinde"
+},
+"Macinato magro di manzo": {
+"en": "Lean beef mince",
+"es": "Carne picada magra de ternera",
+"de": "Mageres Rinderhack",
+"fr": "Bœuf haché maigre"
+},
+"Uova": {
+"en": "Eggs",
+"es": "Huevos",
+"de": "Eier",
+"fr": "Œufs"
+},
+"Yogurt greco bianco": {
+"en": "Plain Greek yoghurt",
+"es": "Yogur griego natural",
+"de": "Natur-Griechischer Joghurt",
+"fr": "Yaourt grec nature"
+},
+"Yogurt bianco": {
+"en": "Plain yoghurt",
+"es": "Yogur natural",
+"de": "Naturjoghurt",
+"fr": "Yaourt nature"
+},
+"Latte parzialmente scremato": {
+"en": "Semi-skimmed milk",
+"es": "Leche semidesnatada",
+"de": "Fettarme Milch",
+"fr": "Lait demi-écrémé"
+},
+"Ricotta": {
+"en": "Ricotta",
+"es": "Ricotta",
+"de": "Ricotta",
+"fr": "Ricotta"
+},
+"Kefir": {
+"en": "Kefir",
+"es": "Kéfir",
+"de": "Kefir",
+"fr": "Kéfir"
+},
+"Mozzarella": {
+"en": "Mozzarella",
+"es": "Mozzarella",
+"de": "Mozzarella",
+"fr": "Mozzarella"
+},
+"Fiocchi d’avena": {
+"en": "Oat flakes",
+"es": "Copos de avena",
+"de": "Haferflocken",
+"fr": "Flocons d’avoine"
+},
+"Pane integrale": {
+"en": "Wholemeal bread",
+"es": "Pan integral",
+"de": "Vollkornbrot",
+"fr": "Pain complet"
+},
+"Pasta integrale": {
+"en": "Wholemeal pasta",
+"es": "Pasta integral",
+"de": "Vollkornnudeln",
+"fr": "Pâtes complètes"
+},
+"Farro": {
+"en": "Spelt",
+"es": "Espelta",
+"de": "Dinkel",
+"fr": "Épeautre"
+},
+"Couscous": {
+"en": "Couscous",
+"es": "Cuscús",
+"de": "Couscous",
+"fr": "Couscous"
+},
+"Patate": {
+"en": "Potatoes",
+"es": "Patatas",
+"de": "Kartoffeln",
+"fr": "Pommes de terre"
+},
+"Spinaci surgelati": {
+"en": "Frozen spinach",
+"es": "Espinacas congeladas",
+"de": "Gefrorener Spinat",
+"fr": "Épinards surgelés"
+},
+"Broccoli": {
+"en": "Broccoli",
+"es": "Brócoli",
+"de": "Brokkoli",
+"fr": "Brocoli"
+},
+"Minestrone surgelato": {
+"en": "Frozen minestrone",
+"es": "Minestrone congelado",
+"de": "Gefrorene Minestrone",
+"fr": "Minestrone surgelé"
+},
+"Carote": {
+"en": "Carrots",
+"es": "Zanahorias",
+"de": "Karotten",
+"fr": "Carottes"
+},
+"Pomodorini": {
+"en": "Cherry tomatoes",
+"es": "Tomates cherry",
+"de": "Kirschtomaten",
+"fr": "Tomates cerises"
+},
+"Insalata in busta": {
+"en": "Bagged salad",
+"es": "Ensalada en bolsa",
+"de": "Salat aus der Tüte",
+"fr": "Salade en sachet"
+},
+"Peperoni": {
+"en": "Peppers",
+"es": "Pimientos",
+"de": "Paprika",
+"fr": "Poivrons"
+},
+"Cavolfiore": {
+"en": "Cauliflower",
+"es": "Coliflor",
+"de": "Blumenkohl",
+"fr": "Chou-fleur"
+},
+"Fagiolini surgelati": {
+"en": "Frozen green beans",
+"es": "Judías verdes congeladas",
+"de": "Gefrorene Bohnen",
+"fr": "Haricots verts surgelés"
+},
+"Finocchi": {
+"en": "Fennel",
+"es": "Hinojos",
+"de": "Fenchel",
+"fr": "Fenouil"
+},
+"Banane": {
+"en": "Bananas",
+"es": "Plátanos",
+"de": "Bananen",
+"fr": "Bananes"
+},
+"Arance": {
+"en": "Oranges",
+"es": "Naranjas",
+"de": "Orangen",
+"fr": "Oranges"
+},
+"Clementine": {
+"en": "Clementines",
+"es": "Clementinas",
+"de": "Clementinen",
+"fr": "Clémentines"
+},
+"Kiwi": {
+"en": "Kiwi",
+"es": "Kiwi",
+"de": "Kiwi",
+"fr": "Kiwi"
+},
+"Mele": {
+"en": "Apples",
+"es": "Manzanas",
+"de": "Äpfel",
+"fr": "Pommes"
+},
+"Pere": {
+"en": "Pears",
+"es": "Peras",
+"de": "Birnen",
+"fr": "Poires"
+},
+"Frutti di bosco surgelati": {
+"en": "Frozen berries",
+"es": "Frutos rojos congelados",
+"de": "Gefrorene Beeren",
+"fr": "Fruits rouges surgelés"
+},
+"Fragole": {
+"en": "Strawberries",
+"es": "Fresas",
+"de": "Erdbeeren",
+"fr": "Fraises"
+},
+"Pesche": {
+"en": "Peaches",
+"es": "Melocotones",
+"de": "Pfirsiche",
+"fr": "Pêches"
+},
+"Prugne secche": {
+"en": "Prunes",
+"es": "Ciruelas pasas",
+"de": "Trockenpflaumen",
+"fr": "Pruneaux"
+},
+"Noci": {
+"en": "Walnuts",
+"es": "Nueces",
+"de": "Walnüsse",
+"fr": "Noix"
+},
+"Mandorle": {
+"en": "Almonds",
+"es": "Almendras",
+"de": "Mandeln",
+"fr": "Amandes"
+},
+"Arachidi": {
+"en": "Peanuts",
+"es": "Cacahuetes",
+"de": "Erdnüsse",
+"fr": "Arachides"
+},
+"Burro di arachidi": {
+"en": "Peanut butter",
+"es": "Crema de cacahuete",
+"de": "Erdnussbutter",
+"fr": "Beurre de cacahuète"
+},
+"Latte": {
+"en": "Milk",
+"es": "Leche",
+"de": "Milch",
+"fr": "Lait"
+},
+"Banana": {
+"en": "Banana",
+"es": "Plátano",
+"de": "Banane",
+"fr": "Banane"
+},
+"Yogurt greco": {
+"en": "Greek yoghurt",
+"es": "Yogur griego",
+"de": "Griechischer Joghurt",
+"fr": "Yaourt grec"
+},
+"Frutti di bosco": {
+"en": "Berries",
+"es": "Frutos rojos",
+"de": "Beeren",
+"fr": "Fruits rouges"
+},
+"Lenticchie": {
+"en": "Lentils",
+"es": "Lentejas",
+"de": "Linsen",
+"fr": "Lentilles"
+},
+"Ceci": {
+"en": "Chickpeas",
+"es": "Garbanzos",
+"de": "Kichererbsen",
+"fr": "Pois chiches"
+},
+"Spinaci": {
+"en": "Spinach",
+"es": "Espinacas",
+"de": "Spinat",
+"fr": "Épinards"
+},
+"Salmone": {
+"en": "Salmon",
+"es": "Salmón",
+"de": "Lachs",
+"fr": "Saumon"
+},
+"Mela": {
+"en": "Apple",
+"es": "Manzana",
+"de": "Apfel",
+"fr": "Pomme"
+},
+"Insalata": {
+"en": "Lettuce",
+"es": "Lechuga",
+"de": "Salat",
+"fr": "Salade"
+},
+"colazione": {
+"en": "breakfast",
+"es": "desayuno",
+"de": "Frühstück",
+"fr": "petit-déjeuner"
+},
+"pranzo": {
+"en": "lunch",
+"es": "comida",
+"de": "Mittagessen",
+"fr": "déjeuner"
+},
+"cena": {
+"en": "dinner",
+"es": "cena",
+"de": "Abendessen",
+"fr": "dîner"
+},
+"spuntino": {
+"en": "snack",
+"es": "tentempié",
+"de": "Snack",
+"fr": "collation"
+},
+"Acqua": {
+"en": "Water",
+"es": "Agua",
+"de": "Wasser",
+"fr": "Eau"
+},
+"Espresso": {
+"en": "Espresso",
+"es": "Expreso",
+"de": "Espresso",
+"fr": "Expresso"
+},
+"Moka": {
+"en": "Moka coffee",
+"es": "Café moka",
+"de": "Mokka",
+"fr": "Café moka"
+},
+"Tè": {
+"en": "Tea",
+"es": "Té",
+"de": "Tee",
+"fr": "Thé"
+},
+"Deca": {
+"en": "Decaf",
+"es": "Descafeinado",
+"de": "Koffeinfrei",
+"fr": "Déca"
+},
+"Caffeina": {
+"en": "Caffeine",
+"es": "Cafeína",
+"de": "Koffein",
+"fr": "Caféine"
+},
+"Pane": {
+"en": "Bread",
+"es": "Pan",
+"de": "Brot",
+"fr": "Pain"
+},
+"Uovo": {
+"en": "Egg",
+"es": "Huevo",
+"de": "Ei",
+"fr": "Œuf"
+},
+"Burro": {
+"en": "Butter",
+"es": "Mantequilla",
+"de": "Butter",
+"fr": "Beurre"
+},
+"Formaggio": {
+"en": "Cheese",
+"es": "Queso",
+"de": "Käse",
+"fr": "Fromage"
+},
+"Yogurt": {
+"en": "Yogurt",
+"es": "Yogur",
+"de": "Joghurt",
+"fr": "Yaourt"
+},
+"Pasta": {
+"en": "Pasta",
+"es": "Pasta",
+"de": "Nudeln",
+"fr": "Pâtes"
+},
+"Riso": {
+"en": "Rice",
+"es": "Arroz",
+"de": "Reis",
+"fr": "Riz"
+},
+"Farina": {
+"en": "Flour",
+"es": "Harina",
+"de": "Mehl",
+"fr": "Farine"
+},
+"Zucchero": {
+"en": "Sugar",
+"es": "Azúcar",
+"de": "Zucker",
+"fr": "Sucre"
+},
+"Olio d’oliva": {
+"en": "Olive oil",
+"es": "Aceite de oliva",
+"de": "Olivenöl",
+"fr": "Huile d’olive"
+},
+"Olio": {
+"en": "Oil",
+"es": "Aceite",
+"de": "Öl",
+"fr": "Huile"
+},
+"Pollo": {
+"en": "Chicken",
+"es": "Pollo",
+"de": "Hähnchen",
+"fr": "Poulet"
+},
+"Manzo": {
+"en": "Beef",
+"es": "Ternera",
+"de": "Rindfleisch",
+"fr": "Bœuf"
+},
+"Maiale": {
+"en": "Pork",
+"es": "Cerdo",
+"de": "Schweinefleisch",
+"fr": "Porc"
+},
+"Prosciutto": {
+"en": "Ham",
+"es": "Jamón",
+"de": "Schinken",
+"fr": "Jambon"
+},
+"Pesce": {
+"en": "Fish",
+"es": "Pescado",
+"de": "Fisch",
+"fr": "Poisson"
+},
+"Tonno": {
+"en": "Tuna",
+"es": "Atún",
+"de": "Thunfisch",
+"fr": "Thon"
+},
+"Gamberi": {
+"en": "Shrimp",
+"es": "Gambas",
+"de": "Garnelen",
+"fr": "Crevettes"
+},
+"Verdura": {
+"en": "Vegetables",
+"es": "Verdura",
+"de": "Gemüse",
+"fr": "Légumes"
+},
+"Frutta": {
+"en": "Fruit",
+"es": "Fruta",
+"de": "Obst",
+"fr": "Fruits"
+},
+"Limoni": {
+"en": "Lemons",
+"es": "Limones",
+"de": "Zitronen",
+"fr": "Citrons"
+},
+"Pomodori": {
+"en": "Tomatoes",
+"es": "Tomates",
+"de": "Tomaten",
+"fr": "Tomates"
+},
+"Cipolle": {
+"en": "Onions",
+"es": "Cebollas",
+"de": "Zwiebeln",
+"fr": "Oignons"
+},
+"Zucchine": {
+"en": "Courgettes",
+"es": "Calabacines",
+"de": "Zucchini",
+"fr": "Courgettes"
+},
+"Fagioli": {
+"en": "Beans",
+"es": "Alubias",
+"de": "Bohnen",
+"fr": "Haricots"
+},
+"Cioccolato": {
+"en": "Chocolate",
+"es": "Chocolate",
+"de": "Schokolade",
+"fr": "Chocolat"
+},
+"Biscotti": {
+"en": "Biscuits",
+"es": "Galletas",
+"de": "Kekse",
+"fr": "Biscuits"
+},
+"Miele": {
+"en": "Honey",
+"es": "Miel",
+"de": "Honig",
+"fr": "Miel"
+},
+"Vino": {
+"en": "Wine",
+"es": "Vino",
+"de": "Wein",
+"fr": "Vin"
+},
+"Birra": {
+"en": "Beer",
+"es": "Cerveza",
+"de": "Bier",
+"fr": "Bière"
+},
+"Succo d’arancia": {
+"en": "Orange juice",
+"es": "Zumo de naranja",
+"de": "Orangensaft",
+"fr": "Jus d’orange"
+},
+"Caffè": {
+"en": "Coffee",
+"es": "Café",
+"de": "Kaffee",
+"fr": "Café"
+}
+}

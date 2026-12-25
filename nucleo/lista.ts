@@ -1,4 +1,5 @@
 // La lista da portare al supermercato. Una cosa ci sta una volta sola, e quando risulta comprata esce da sé.
+import { tn } from './lingua.ts';
 import { giornoDi, spostaGiorno, type Archivio } from './calcoli.ts';
 import { compra, inCasa, stessaCosa } from './dispensa.ts';
 import { gruppoDi, suScaffale, type Gruppo } from './scaffale.ts';
@@ -116,6 +117,6 @@ export const listaDaCopiare = (a: Archivio) =>
   lista(a)
     .reparti.map(
       p =>
-        `${p.nome}\n${p.righe.map(r => `- ${r.d.nome}${r.d.grammi ? `, ${r.d.grammi >= 1000 ? `${String(r.d.grammi / 1000).replace('.', ',')} kg` : `${r.d.grammi} g`}` : ''}`).join('\n')}`,
+        `${p.nome}\n${p.righe.map(r => `- ${tn(r.d.nome)}${r.d.grammi ? `, ${r.d.grammi >= 1000 ? `${String(r.d.grammi / 1000).replace('.', ',')} kg` : `${r.d.grammi} g`}` : ''}`).join('\n')}`,
     )
     .join('\n\n');

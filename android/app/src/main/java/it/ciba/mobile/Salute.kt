@@ -109,7 +109,7 @@ class Salute(private val c: Context) {
         return JSONObject().put("start", s.startTime.toString()).put("end", s.endTime.toString()).put("total_minutes", dorme).put("deep_minutes", min["deep"]).put("rem_minutes", min["rem"]).put("light_minutes", min["light"]).put("stages", fasi)
     }
     private fun allenamento(s: ExerciseSessionRecord): JSONObject {
-        val i = s.startTime.atZone(zona); val nome = s.title?.toString()?.takeIf { it.isNotBlank() } ?: NOMI[s.exerciseType] ?: "Allenamento"; val t = ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL
+        val i = s.startTime.atZone(zona); val nome = s.title?.toString()?.takeIf { it.isNotBlank() } ?: Testi.t(c, NOMI[s.exerciseType] ?: "Allenamento"); val t = ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL
         val k = if (!ok("ACTIVE_CALORIES_BURNED")) null else runCatching { attendi { r -> m.aggregate(AggregateRecordsRequest.Builder<android.health.connect.datatypes.units.Energy>(LocalTimeRangeFilter.Builder().setStartTime(i.toLocalDateTime()).setEndTime(s.endTime.atZone(zona).toLocalDateTime()).build()).addAggregationType(t).build(), qui, r) }.get(t)?.let { Math.round(it.inCalories / 1000) } }.getOrNull()
         return JSONObject().put("id", s.metadata.id).put("giorno", i.toLocalDate().toString()).put("ora", i.toLocalTime().truncatedTo(java.time.temporal.ChronoUnit.MINUTES).format(ORA)).put("nome", nome).put("minuti", Duration.between(s.startTime, s.endTime).toMinutes()).apply { if (k != null && k > 0) put("kcal", k) }
     }

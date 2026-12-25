@@ -1,4 +1,5 @@
 // All'ora di pranzo e di cena: quanto resta, e quali dei suoi piatti ci stanno. Nessun modello, solo i suoi pasti.
+import { tn } from '../../nucleo/lingua.ts';
 import { X } from 'lucide-react';
 import { ciSta } from '../../nucleo/abitudini.ts';
 import { giornoDi } from '../../nucleo/calcoli.ts';
@@ -16,7 +17,7 @@ export function CiStaInOggi() {
     <article className="cista">
       <header>
         <b>
-          A {x.momento} ci stanno circa {kcal(x.kcal)} kcal
+          A {tn(x.momento)} ci stanno circa {kcal(x.kcal)} kcal
           {x.proteine >= 15 ? ` e ${n0(x.proteine)} g di proteine` : ''}
         </b>
         <button

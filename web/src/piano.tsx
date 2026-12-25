@@ -123,8 +123,8 @@ export function Consiglio({
       ))}
       {quando && !mia && (
         <p>
-          A questo passo arrivi a {kg(p.peso_meta!)} verso <b>{dataMedia(dataDi(quando)).replace(/^\d+ /, '')}</b>{' '}
-          {quando.slice(0, 4)}.
+          A questo passo arrivi a {kg(p.peso_meta!)} verso{' '}
+          <b>{dataMedia(dataDi(quando)).replace(/^\d+\.? (?:de )?/, '')}</b> {quando.slice(0, 4)}.
         </p>
       )}
       <details>

@@ -1460,7 +1460,7 @@ test('i tetti si dicono solo se superati davvero e con abbastanza dati; un chilo
 });
 
 // ---- chi sei, dispositivi, segnali ----
-const { allergieIn, consumoFormula, rifDi } = await import('../nucleo/persona.ts');
+const { ALTROVE, allergieIn, consumoFormula, rifDi } = await import('../nucleo/persona.ts');
 const { grassoAOcchio, piano, ritmoDa, senzaPiano } = await import('../nucleo/piano.ts');
 const partenza = (p: Parameters<typeof piano>[0], kg: number, o: Date) => {
   const x = piano(p, kg, o);
@@ -2184,4 +2184,38 @@ test('forse è finito: solo quello che compra più volte e non risulta in casa',
   );
   L.aggiungiALista(a, [{ nome: 'Latte' }], 9).forEach(r => a.accogli(r));
   assert.deepEqual(L.daRicomprare(a, q), []);
+});
+test('allergie e gruppi con nomi in un’altra lingua: basta il nome italiano generico', () => {
+  const a = new Archivio();
+  a.accogli({
+    t: 'alimento',
+    id: 'pb',
+    agg: 1,
+    d: { nome: 'Crunchy PB', it: 'burro di arachidi', per100: {}, fonte: 'json' },
+  });
+  assert.deepEqual(allergieIn({ allergie: ['arachidi', 'latte'] }, 'crunchy pb'), ['arachidi']);
+  const p = primo(
+    '{"pasti":[{"titolo":"Lunch","alimenti":[{"nome":"Grilled chicken","it":"petto di pollo","grammi":150,"per_100g":{"energia_kcal":165}}]}]}',
+  );
+  assert.equal(p.voci[0].it, 'petto di pollo');
+});
+test('le allergie in inglese, spagnolo, tedesco e francese, senza i falsi più comuni', () => {
+  const si: [string, string[]][] = [
+    ['arachidi', ['peanut butter', 'cacahuetes', 'erdnussbutter', 'beurre de cacahuète']],
+    ['latte', ['cheddar cheese', 'queso', 'käsebrot', 'fromage', 'butter']],
+    ['glutine', ['white bread', 'pan integral', 'vollkornbrot', 'pain complet']],
+    ['guscio', ['walnuts', 'almendras', 'haselnüsse', 'noix']],
+    ['crostacei', ['shrimp', 'gambas', 'garnelen', 'crevettes']],
+    ['uova', ['scrambled eggs', 'huevos', 'rührei', 'œufs']],
+  ];
+  for (const [k, l] of si) for (const n of l) assert.ok(ALTROVE[k].test(n), `${k}: ${n}`);
+  for (const [k, n] of [
+    ['latte', 'peanut butter'],
+    ['guscio', 'nutmeg'],
+    ['guscio', 'doughnut'],
+    ['latte', 'butternut squash'],
+    ['uova', 'bœuf bourguignon'],
+    ['latte', 'beurre de cacahuète'],
+  ])
+    assert.ok(!ALTROVE[k].test(n), `falso allarme ${k}: ${n}`);
 });

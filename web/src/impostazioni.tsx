@@ -38,6 +38,8 @@ import { nomeCervello } from '../../nucleo/cervelli.ts';
 import { piano, RITMI, ritmoDa } from '../../nucleo/piano.ts';
 import { Consiglio, metaDi, Passo } from './piano.tsx';
 import { accesi, ScegliPromemoria } from './promemoria.tsx';
+import { LINGUA, LINGUE } from '../../nucleo/lingua.ts';
+import { ScegliLingua } from './lingue.tsx';
 import { TuttiGuasti } from './guasti.tsx';
 import { doppioni, unisci } from '../../nucleo/doppioni.ts';
 import { giorniDetti } from './ripete.tsx';
@@ -77,6 +79,13 @@ function InPiu() {
   const a = useApp();
   return (
     <Gruppo t="Funzioni in più">
+      <Interruttore
+        id="spesa"
+        t="Spesa"
+        s="Una lista divisa per reparto, idee da quello che ti manca, e quello che forse hai in casa. Spenta, la pagina sparisce: i dati restano."
+        si={a.conSpesa()}
+        metti={spesa => void a.preferenze({ spesa })}
+      />
       {a.conModello() && (
         <Interruttore
           id="bilancia"
@@ -149,7 +158,7 @@ const TITOLI: Record<Blocco, string> = {
   dispositivi: 'Altri dispositivi',
   formato: 'Chat e agenti',
   dati: 'Dati e copie',
-  aspetto: 'Aspetto',
+  aspetto: 'Aspetto e lingua',
 };
 const ICONE: Record<Blocco, typeof Bell> = {
   stima: Sparkles,
@@ -224,7 +233,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
         ] as [Blocco, string][])),
     ['formato', 'Istruzioni da copiare'],
     ['dati', telefono ? 'Copia automatica ogni giorno' : soloWeb ? 'In questo browser' : 'Su questo computer'],
-    ['aspetto', TEMI[a.pref.tema]],
+    ['aspetto', `${LINGUE.find(l => l.k === LINGUA)!.nome}, ${TEMI[a.pref.tema].toLowerCase()}`],
   ];
   return (
     <div className="vista impostazioni">
@@ -316,19 +325,26 @@ function Notifiche() {
 function Aspetto() {
   const a = useApp();
   return (
-    <div className="segmenti larghi" role="tablist">
-      {(['sistema', 'chiaro', 'scuro'] as const).map(t => (
-        <button key={t} role="tab" aria-selected={a.pref.tema === t} onClick={() => void a.preferenze({ tema: t })}>
-          {TEMI[t]}
-        </button>
-      ))}
-    </div>
+    <>
+      <Gruppo t="Tema">
+        <div className="segmenti larghi" role="tablist">
+          {(['sistema', 'chiaro', 'scuro'] as const).map(t => (
+            <button key={t} role="tab" aria-selected={a.pref.tema === t} onClick={() => void a.preferenze({ tema: t })}>
+              {TEMI[t]}
+            </button>
+          ))}
+        </div>
+      </Gruppo>
+      <Gruppo t="Lingua">
+        <ScegliLingua />
+      </Gruppo>
+    </>
   );
 }
 export function FoglioImpostazioni({ k, chiudi, apri }: { k: Blocco; chiudi: () => void; apri: Vai['apri'] }) {
   const a = useApp();
   const ricarica = () => void a.ricaricaPc();
-  const uno = !['stima', 'notifiche', 'consigli'].includes(k);
+  const uno = !['stima', 'notifiche', 'consigli', 'aspetto'].includes(k);
   return (
     <Foglio titolo={TITOLI[k]} chiudi={chiudi} alto>
       <div className={`impostazioni foglio-imp ${uno ? 'uno' : ''}`}>
@@ -342,8 +358,8 @@ export function FoglioImpostazioni({ k, chiudi, apri }: { k: Blocco; chiudi: () 
           <Persona />
         ) : k === 'consigli' ? (
           <>
-            <Segnali />
             <InPiu />
+            <Segnali />
             <SiRipete />
           </>
         ) : k === 'dispositivi' ? (

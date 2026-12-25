@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
 import { ALLERGENI, ATTIVITA, etaDi, grassoBuono } from '../../nucleo/persona.ts';
 import { grassoAOcchio, piano, RITMI, ritmoDa, type Meta } from '../../nucleo/piano.ts';
 import { Consiglio, metaDi, Passo } from './piano.tsx';
+import { ScegliLingua } from './lingue.tsx';
 import { haScelto, SceltaStima } from './scelta.tsx';
 import { accendi, accesi, ScegliPromemoria } from './promemoria.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
@@ -65,6 +66,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     [kg, setKg] = useState('');
   const [link, setLink] = useState<string | null>(null);
   const [salute, setSalute] = useState<boolean | null>(null);
+  const [conSpesa, setConSpesa] = useState<boolean | undefined>(undefined);
   const [grasso, setGrasso] = useState(''),
     [meta, setMeta] = useState('');
   const [mio, setMio] = useState<{ energia?: number; proteine?: number }>({});
@@ -117,7 +119,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       iniziato: true,
     });
     // Ha visto la domanda: non gliela si rifà in Oggi.
-    if (!a.pref.promemoria) await a.preferenze({ promemoria: [] });
+    await a.preferenze({ spesa: !!conSpesa, ...(a.pref.promemoria ? {} : { promemoria: [] }) });
     vibra(14);
     fatto();
   };
@@ -167,6 +169,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           <p>«pasta al tonno e una mela»</p>
           <p>«ieri sera pizza e birra»</p>
           <p>«che mi conviene mangiare adesso?»</p>
+          <ScegliLingua />
         </div>
       ),
     },
@@ -299,6 +302,26 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      t: 'Vuoi anche la spesa?',
+      s: 'Una pagina in più, solo se ti serve. Si cambia quando vuoi in Impostazioni, Consigli e funzioni.',
+      avanti: 'Avanti',
+      c: (
+        <Scelte
+          nome="Vuoi anche la spesa?"
+          l={[
+            {
+              k: true,
+              nome: 'Sì, anche la spesa',
+              dice: 'Una lista per reparti, con idee da quello che ti manca e quello che hai in casa',
+            },
+            { k: false, nome: 'No, solo i pasti', dice: 'La pagina Spesa non si vede, e Ciba non ne parla' },
+          ]}
+          v={conSpesa}
+          metti={setConSpesa}
+        />
+      ),
+    },
+    {
       t: 'Segnare un pasto è facile, ricordarsene meno',
       s: telefono
         ? 'Un promemoria all’ora giusta, che tace se quel pasto c’è già. Cambia gli orari, o spegnili.'
@@ -400,7 +423,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
         )}
         <button
           className="principale"
-          disabled={strano || (scelta && !haScelto())}
+          disabled={strano || (scelta && !haScelto()) || (passo === 4 && conSpesa == null)}
           onClick={() => {
             vibra(8);
             if (ultimo) void chiudi();

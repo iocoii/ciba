@@ -1,5 +1,6 @@
 // Legge il JSON che arriva da un LLM o da una chat qualsiasi, anche se è scritto male,
 // e lo porta sempre alla stessa forma. È l'unica porta d'ingresso dei dati.
+import { inItaliano } from './lingua.ts';
 import type { ComeQuantita, Domanda, Momento, Nutriente, Valori } from './tipi.ts';
 import { MOMENTI, NUTRIENTI } from './tipi.ts';
 import { leggiSpesa } from './dispensa.ts';
@@ -200,6 +201,7 @@ function nutrienti(o: O | null, scala = 1): Valori {
 }
 
 export interface VoceLetta {
+  /** il nome italiano generico, se `nome` è in un'altra lingua */ it?: string;
   /** valori che l'etichetta non riporta e che ha stimato chi scrive il JSON */ stimati?: Nutriente[];
   nome: string;
   /** nome inglese generico, per il confronto con la tabella */ en?: string;
@@ -329,6 +331,7 @@ function voce(x: unknown): VoceLetta | null {
   return {
     nome,
     id,
+    ...(str(chiave(o, 'it', 'nome_it', 'italiano')) ? { it: str(chiave(o, 'it', 'nome_it', 'italiano')) } : {}),
     ...(str(chiave(o, 'en', 'nome_en', 'english')) ? { en: str(chiave(o, 'en', 'nome_en', 'english')) } : {}),
     grammi,
     per100,
@@ -337,7 +340,7 @@ function voce(x: unknown): VoceLetta | null {
     ...(min != null && max != null && min < max && min <= grammi && max >= grammi ? { min, max } : {}),
     ...(/^(true|si|1)$/.test(norma(String(chiave(o, 'bevanda', 'si_beve', 'drink', 'is_drink') ?? ''))) ||
     chiave(o, 'ml') != null ||
-    ACQUA.test(nome)
+    ACQUA.test(inItaliano(nome))
       ? { bevanda: true }
       : {}),
     ...(q && q.v > 0 ? {} : { senzaPeso: true }),
@@ -523,7 +526,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
     const nome = str(chiave(o, 'nome', 'name', 'cosa', 'bevanda', 'drink')) ?? 'Acqua';
     const c = numero(chiave(o, 'caffeina_mg', 'caffeina', 'caffeine_mg', 'caffeine'))?.v;
     const suo = chiave(o, 'giorno', 'data', 'date', 'ora', 'time', 'quando') != null ? quando(o, adesso) : q;
-    if (ACQUA.test(nome) && !ml) return;
+    if (ACQUA.test(inItaliano(nome)) && !ml) return;
     const volte = Math.min(
       20,
       Math.max(1, Math.round(numero(chiave(o, 'volte', 'numero', 'count', 'tazze', 'bicchieri'))?.v ?? 1)),
@@ -702,7 +705,8 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
     // Acqua, caffè amaro e simili dentro un pasto: contano come bevute, non come cibo.
     const resta = p.voci.filter(v => {
       const e = v.per100.energia_kcal;
-      const solo = v.bevanda && !v.id && (ACQUA.test(v.nome) || (e != null && e < 6)) && !(v.per100.alcol_g ?? 0);
+      const solo =
+        v.bevanda && !v.id && (ACQUA.test(inItaliano(v.nome)) || (e != null && e < 6)) && !(v.per100.alcol_g ?? 0);
       if (solo)
         bevi(
           {

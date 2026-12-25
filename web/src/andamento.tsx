@@ -36,6 +36,8 @@ import {
 import { vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
 
+/** Le letture già fatte si riconoscono dall'inizio, in qualunque lingua siano state chieste. */
+export const LETTURA = /^(Lettura d|Guarda i miei ultimi|Reading from|Lectura del|Lesung vom|Lecture du)/;
 const SEZIONI = [
   ['sintesi', 'Sintesi'],
   ['cibo', 'Cibo'],
@@ -95,7 +97,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
   const inv = a.invii.find(i => i.periodo && !i.segnale);
   const nota = a.a
     .tutte('nota')
-    .filter(x => /^(Lettura dal|Guarda i miei ultimi)/.test(x.d.domanda))
+    .filter(x => LETTURA.test(x.d.domanda))
     .sort((x, y) => y.agg - x.agg)[0];
   const leggi = () => {
     if (nota) void app.scrivi([{ ...nota, via: true, agg: Date.now() }]);

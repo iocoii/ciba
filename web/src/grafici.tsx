@@ -1,4 +1,5 @@
 // I grafici di Andamento. Regola unica: si disegna solo quello che c'è. Senza dati resta la cornice vuota, mai un esempio finto.
+import { tn } from '../../nucleo/lingua.ts';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   bereDel,
@@ -869,7 +870,7 @@ export function PerPasto({ D }: { D: Dati }) {
               return (
                 <g key={q.m}>
                   <text x="0" y={y + 5} className="et">
-                    {maiusc(q.m)}
+                    {maiusc(tn(q.m))}
                   </text>
                   <line x1={sx} x2={L - 40} y1={y} y2={y} className="base" />
                   {q.v.map((p, j) => (

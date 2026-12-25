@@ -1,3 +1,4 @@
+import { tn } from '../../nucleo/lingua.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Braces, ChevronRight, Minus, Plus, Repeat2, Trash2 } from 'lucide-react';
 import { giornoDi, momentoDa, nonTorna, somma, sommaPasti, valoreVoce } from '../../nucleo/calcoli.ts';
@@ -364,7 +365,7 @@ export function FoglioPasto({
             onChange={e => void app.pasto(id, { momento: e.target.value as typeof p.momento })}>
             {MOMENTI.map(m => (
               <option key={m} value={m}>
-                {maiusc(m)}
+                {maiusc(tn(m))}
               </option>
             ))}
           </select>

@@ -3,6 +3,7 @@ import type { Lettura, PastoLetto, VoceLetta } from './json.ts';
 import { ACQUA, titoloDa } from './json.ts';
 import type { Archivio } from './calcoli.ts';
 import { consumo } from './corpo.ts';
+import { impara } from './lingua.ts';
 import { gemello } from './doppioni.ts';
 import { compra, stessaCosa } from './dispensa.ts';
 import { verifica, type Tabella } from './tabella.ts';
@@ -74,6 +75,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
     if (!noto || (haValori && v.etichetta && noto.fonte !== 'corretta')) {
       d = {
         nome: noto?.nome ?? v.nome,
+        ...((v.it ?? noto?.it) ? { it: v.it ?? noto?.it } : {}),
         ...(v.bevanda || noto?.bevanda ? { bevanda: true } : {}),
         per100: haValori ? v.per100 : (noto?.per100 ?? {}),
         fonte: v.etichetta ? 'etichetta' : esterno ? 'json' : m.fonte.tipo === 'storico' ? 'catalogo' : 'stima',
@@ -81,6 +83,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
       if (v.stimati?.length) d.stimati = v.stimati.filter(k => d!.per100[k] != null);
       if (nonTorna(d.per100)) d.dubbio = true;
       if (haValori && m.tabella) d = verifica(m.tabella, d, v.en);
+      if (d.it) impara(d.nome, d.it);
       if (salva && Object.keys(d.per100).length) metti({ t: 'alimento', id, agg, d });
     }
     return {

@@ -1,0 +1,63 @@
+{
+ "oggi": [
+  "nucleo/band.ts",
+  "web/src/cervelli.tsx",
+  "web/src/impostazioni.tsx"
+ ],
+ "ieri": [
+  "nucleo/band.ts",
+  "web/src/cervelli.tsx",
+  "web/src/impostazioni.tsx"
+ ],
+ "passi": [
+  "web/src/oggi.tsx"
+ ],
+ "sonno": [
+  "web/src/oggi.tsx"
+ ],
+ "peso": [
+  "web/src/oggi.tsx"
+ ],
+ "allenamento": [
+  "web/src/settimana.tsx"
+ ],
+ "allenamenti": [
+  "web/src/settimana.tsx"
+ ],
+ "porzione": [
+  "web/src/barre.tsx"
+ ],
+ "mezza": [
+  "web/src/barre.tsx"
+ ],
+ "tutta": [
+  "web/src/barre.tsx"
+ ],
+ "finito": [
+  "web/src/json.tsx"
+ ],
+ "cambia": [
+  "web/src/json.tsx"
+ ],
+ "riferimento": [
+  "web/src/grafici.tsx"
+ ],
+ "orologio": [
+  "nucleo/dispositivi.ts"
+ ],
+ "anello": [
+  "nucleo/dispositivi.ts"
+ ],
+ "bilancia": [
+  "nucleo/dispositivi.ts"
+ ],
+ "telefono": [
+  "nucleo/dispositivi.ts"
+ ],
+ "fascia": [
+  "nucleo/dispositivi.ts"
+ ],
+ "caffeina": [
+  "web/src/bere.tsx"
+ ]
+}

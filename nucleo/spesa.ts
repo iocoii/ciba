@@ -1,5 +1,6 @@
 // Che cosa conviene comprare: parte da quello che manca, da quello che mangi già e da quello che ripeti troppo.
 // Tutto calcolato qui, senza modello: c'è sempre, anche senza rete, e a parità di dati dice sempre la stessa cosa.
+import { minuscolo } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
 import { dataDi, giornoDi, somma, spostaGiorno } from './calcoli.ts';
 import { completo, obiettivo } from './corpo.ts';
@@ -276,7 +277,6 @@ const seme = (s: string) => {
   return ((h >>> 0) % 1000) / 1000;
 };
 const nf = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
-const minu = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const num = (x: number) => nf.format(x >= 10 ? Math.round(x) : x);
 const lunedi = (g: string) => spostaGiorno(g, -((dataDi(g).getDay() + 6) % 7));
 
@@ -342,7 +342,13 @@ export function consigli(
       const utile = Math.min(quota, m.quota) * Math.max(r, 0) * PESO[m.k]!;
       s += Math.min(utile, 0.32);
       if (quota >= 0.08)
-        porta.push({ k: m.k, nome: minu(m.nome), q, u: m.u, quota: Math.min(quota, 1) * PESO[m.k]! * (0.4 + m.quota) });
+        porta.push({
+          k: m.k,
+          nome: minuscolo(m.nome),
+          q,
+          u: m.u,
+          quota: Math.min(quota, 1) * PESO[m.k]! * (0.4 + m.quota),
+        });
     }
     const kc = ((c.v.energia_kcal ?? 0) * c.p.g) / 100;
     s += fame * Math.min(kc / 700, 0.35);
@@ -455,9 +461,9 @@ export function spesaParole(a: Archivio, adesso = new Date()): string {
   const vecchio = s.dieta.vecchia ? ` (ma l'ultimo giorno segnato è il ${s.dieta.giorni.at(-1)})` : '';
   return [
     s.dieta.mancano.length &&
-      `Gli manca di più: ${lista(s.dieta.mancano.slice(0, 5).map(m => `${minu(m.nome)} ${num(m.v)} di ${num(m.rif)} ${m.u}`))}, contando ${s.dieta.giorni.length} giorni segnati${vecchio}.`,
+      `Gli manca di più: ${lista(s.dieta.mancano.slice(0, 5).map(m => `${minuscolo(m.nome)} ${num(m.v)} di ${num(m.rif)} ${m.u}`))}, contando ${s.dieta.giorni.length} giorni segnati${vecchio}.`,
     s.dieta.troppo.length &&
-      `Supera il consigliato: ${lista(s.dieta.troppo.map(m => `${minu(m.nome)} ${num(m.v)} ${m.u} con un tetto di ${num(m.rif)}, soprattutto da ${lista(m.da)}`))}.`,
+      `Supera il consigliato: ${lista(s.dieta.troppo.map(m => `${minuscolo(m.nome)} ${num(m.v)} ${m.u} con un tetto di ${num(m.rif)}, soprattutto da ${lista(m.da)}`))}.`,
     avanzi(a, giornoDi(adesso)).length &&
       `Avanzi già pronti, da proporre per primi: ${lista(avanzi(a, giornoDi(adesso)).map(x => `${x.d.titolo} (${x.d.porzioni} ${x.d.porzioni === 1 ? 'porzione' : 'porzioni'})`))}.`,
     s.ripetuti.length &&

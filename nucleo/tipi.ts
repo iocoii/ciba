@@ -74,6 +74,7 @@ export interface Pasto {
 
 export interface Alimento {
   nome: string;
+  /** il nome italiano generico, quando `nome` è in un'altra lingua: gruppi, allergie e dispensa leggono questo */ it?: string;
   bevanda?: boolean;
   per100: Valori;
   fonte: FonteValori;

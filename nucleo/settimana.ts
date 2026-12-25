@@ -1,4 +1,5 @@
 // La settimana passata, in poche cose vere: quanto, che cosa si è ripetuto, che cosa è mancato e una cosa sola da comprare.
+import { minuscolo } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
 import { bereDel, dataDi, giornoDi, sommaPasti, spostaGiorno } from './calcoli.ts';
 import { bandDi, pocoPortata } from './band.ts';
@@ -137,7 +138,6 @@ export function daRaccontare(a: Archivio, adesso = new Date()): string | null {
 
 const N = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
 const e = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`);
-const minu = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 /** Le frasi del riepilogo: le stesse nella notifica, nell'app e per gli agenti. */
 export function frasi(s: Settimana): string[] {
   if (!s.segnati) return ['Nessun pasto segnato in questa settimana.'];
@@ -148,8 +148,9 @@ export function frasi(s: Settimana): string[] {
         ? `${N.format(s.proteine)} g di proteine al giorno${s.rif.proteine ? ` su ${N.format(s.rif.proteine)}` : ''}${Math.abs(diff) >= 3 ? `, ${Math.abs(diff)} ${diff > 0 ? 'più' : 'meno'} della settimana prima` : ''}.`
         : `${s.segnati === 1 ? 'Un giorno segnato, non completo' : `${s.segnati} giorni segnati, nessuno completo`}: le medie non dicono molto.`),
     `${s.diversi} cibi diversi${s.ripetuti.length ? `, e ${e(s.ripetuti.slice(0, 2).map(c => c.nome))} quasi ogni giorno` : ''}.`,
-    s.dieta.mancano.length > 0 && `Sotto il riferimento: ${e(s.dieta.mancano.slice(0, 2).map(m => minu(m.nome)))}.`,
-    s.dieta.troppo.length > 0 && `Sopra il consigliato: ${e(s.dieta.troppo.slice(0, 2).map(m => minu(m.nome)))}.`,
+    s.dieta.mancano.length > 0 &&
+      `Sotto il riferimento: ${e(s.dieta.mancano.slice(0, 2).map(m => minuscolo(m.nome)))}.`,
+    s.dieta.troppo.length > 0 && `Sopra il consigliato: ${e(s.dieta.troppo.slice(0, 2).map(m => minuscolo(m.nome)))}.`,
     s.consigli[0] && `Se fai la spesa: ${e(s.consigli.map(c => c.p.nome.toLowerCase()))}.`,
   ].filter((x): x is string => !!x);
 }

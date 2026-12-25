@@ -1,4 +1,5 @@
 // I promemoria dei pasti. Sul telefono li manda Android, anche ad app chiusa, e tacciono se quel pasto c'è già. Nel browser si mettono nel calendario.
+import { tn } from '../../nucleo/lingua.ts';
 import { BellRing, CalendarPlus } from 'lucide-react';
 import { ritocchi } from '../../nucleo/abitudini.ts';
 import type { Momento } from '../../nucleo/tipi.ts';
@@ -56,7 +57,7 @@ export function calendario(l: Promemoria[], adesso = new Date()) {
       'DURATION:PT5M',
       'RRULE:FREQ=DAILY',
       'TRANSP:TRANSPARENT',
-      `SUMMARY:Ciba: ${p.k}`,
+      `SUMMARY:Ciba: ${tn(p.k)}`,
       `DESCRIPTION:${DOMANDA[p.k]}`,
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
@@ -82,10 +83,10 @@ export function ScegliPromemoria() {
     <div className="promemoria">
       {l.map((p, i) => (
         <div key={p.k} className={p.si ? 'si' : ''}>
-          <b>{maiusc(p.k)}</b>
+          <b>{maiusc(tn(p.k))}</b>
           <input
             type="time"
-            aria-label={`Ora del promemoria: ${p.k}`}
+            aria-label={`Ora del promemoria: ${tn(p.k)}`}
             value={p.ora}
             disabled={!p.si}
             onChange={e => /^\d{2}:\d{2}$/.test(e.target.value) && void metti(i, { ora: e.target.value })}
@@ -94,7 +95,7 @@ export function ScegliPromemoria() {
             <input
               type="checkbox"
               role="switch"
-              aria-label={`Promemoria: ${p.k}`}
+              aria-label={`Promemoria: ${tn(p.k)}`}
               checked={p.si}
               onChange={e => void metti(i, { si: e.target.checked })}
             />

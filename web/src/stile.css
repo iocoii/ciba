@@ -815,14 +815,14 @@ small {
 nav {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--n, 5), 1fr);
   padding: 7px 5px 6px;
 }
 nav .cursore {
   position: absolute;
   top: 7px;
   left: 5px;
-  width: calc((100% - 10px) / 5);
+  width: calc((100% - 10px) / var(--n, 5));
   height: 32px;
   display: grid;
   place-items: center;
@@ -5574,4 +5574,11 @@ h2 + .sotto-t {
   .idee-g {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+.lingue-c {
+  margin-top: 18px;
+}
+.inizio .lingue-c {
+  margin-top: 26px;
 }

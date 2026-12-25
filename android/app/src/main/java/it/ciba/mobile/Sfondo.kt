@@ -25,7 +25,7 @@ class Sfondo : JobService() {
     /** Android vuole fermarlo (manca la rete, o è passato troppo tempo): si riprova più tardi, niente va perso. */
     override fun onStopJob(q: JobParameters): Boolean { smonta(); p = null; return true }
     fun fatto(restano: Int) {
-        val s = getSharedPreferences("sfondo", MODE_PRIVATE); if (s.getBoolean("prova", false)) { s.edit().remove("prova").apply(); Avvisi.manda(this, JSONObject().put("id", "prova").put("titolo", "Funziona").put("testo", "Ciba ha lavorato da sola con l’app chiusa.")) }
+        val s = getSharedPreferences("sfondo", MODE_PRIVATE); if (s.getBoolean("prova", false)) { s.edit().remove("prova").apply(); Avvisi.manda(this, JSONObject().put("id", "prova").put("titolo", Testi.t(this, "Funziona")).put("testo", Testi.t(this, "Ciba ha lavorato da sola con l’app chiusa."))) }
         val q = p; smonta(); p = null; if (q != null) jobFinished(q, restano > 0 && q.jobId == SUBITO) }
     /** Si apre l'app: continua lei da dove si era rimasti. */
     fun cedi() = fatto(0)

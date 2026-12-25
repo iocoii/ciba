@@ -1,5 +1,6 @@
 // Quello che dipende da chi sei: riferimenti, fabbisogno di partenza, allergie.
 import type { Nutriente, Profilo } from './tipi.ts';
+import { inItaliano, LINGUA } from './lingua.ts';
 import { NUTRIENTI, RIF_ACQUA } from './tipi.ts';
 
 /** Da bere: la parte che non arriva dal cibo, secondo EFSA. 2 litri per un uomo, 1,6 per una donna. */
@@ -90,10 +91,40 @@ export const ALLERGENI: { k: string; nome: string; r: RegExp; off: string }[] = 
   { k: 'soia', nome: 'Soia', off: 'soybeans', r: /soia|tofu|edamame|tempeh|\bmiso\b/ },
   { k: 'sesamo', nome: 'Sesamo', off: 'sesame-seeds', r: /sesamo|tahin|hummus/ },
 ];
+/** Le stesse cose in inglese, spagnolo, tedesco e francese: se manca il nome italiano, l'avviso non può saltare. Nel dubbio avvisa. */
+const SENZA: Record<string, RegExp> = {
+  glutine: /gluten.?free|sin gluten|glutenfrei|sans gluten/,
+  latte:
+    /dairy.?free|lactose.?free|sin lactosa|laktosefrei|sans lactose|(?:oat|soy|almond|rice|coconut) milk|(?:hafer|soja|mandel|reis|kokos)(?:milch|drink)|(?:leche|bebida|lait|boisson) d['’e]+ ?(?:avena|soja|almendra|arroz|coco|avoine|amande|riz)/,
+};
+export const ALTROVE: Record<string, RegExp> = {
+  glutine:
+    /wheat|bread|\btoast|noodle|flour|\bpie\b|cake|cookie|biscuit|cracker|barley|\brye\b|spelt|couscous|bagel|croissant|muffin|pancake|waffle|\bbeer\b|pizza|pasta|spaghetti|lasagn|trigo|\bpan\b|harina|galleta|tostada|cebada|cerveza|empanad|bizcocho|weizen|brot|brötchen|nudel|mehl|kuchen|keks|gerste|roggen|dinkel|\bbier\b|brezel|\bblé\b|\bpain\b|pâtes|farine|gâteau|\borge\b|seigle|épeautre|bière|crêpe|baguette|brioche|seitan/,
+  latte:
+    /\bmilk(?! chocolate substitute)|cheese|yogh?urt|(?<!nut |nuss|almond )butter(?! ?(?:nut|bean))|cream|whey|\bleche\b|queso|yogur|mantequilla|\bnata\b|helado|milch|käse|joghurt|sahne|quark|\brahm|molke|\blait\b|fromage|yaourt|beurre(?! de cacahu)|crème|glace|mozzarella|parmesan|cheddar|\bfeta\b|kefir|skyr|latte|pizza|lasagn/,
+  uova: /\begg|omelet|mayo|\bhuevo|tortilla de patata|mayonesa|\bei(?:er)?\b|spiegelei|rührei|(?<!b)(?:œ|oe)uf|meringue/,
+  arachidi: /peanut|groundnut|cacahuet|cacahuète|maní\b|erdnuss|erdnüsse|satay/,
+  guscio:
+    /\bnuts?\b|walnut|almond|hazelnut|cashew|pistach|pecan|macadamia|nutella|pesto|praline|nuez|nueces|almendra|avellana|anacardo|\bnuss|nüsse|mandel|haselnuss|\bnoix|amande|noisette|marzipan|turrón|nougat/,
+  pesce:
+    /\bfish|tuna|salmon|\bcod\b|haddock|sardine|anchov|mackerel|trout|\bbass\b|sushi|pescado|atún|salmón|merluza|bacalao|anchoa|boquerón|caballa|trucha|\bfisch|thunfisch|lachs|kabeljau|hering|makrele|forelle|sardelle|poisson|thon\b|saumon|morue|cabillaud|anchois|maquereau|truite|surimi/,
+  crostacei:
+    /shrimp|prawn|lobster|\bcrab|crayfish|scampi|gamba|langost|cangrejo|camarón|garnele|hummer|krabbe|krebs|crevette|homard|crabe|écrevisse|paella/,
+  molluschi:
+    /mussel|clam|oyster|squid|octopus|calamar|scallop|cuttlefish|mejill|almeja|\bostra|pulpo|sepia|muschel|auster|tintenfisch|krake|moule|huître|poulpe|seiche|saint-jacques|palourde|paella/,
+  soia: /\bsoy|soja|tofu|edamame|tempeh|\bmiso\b/,
+  sesamo: /sesame|sésamo|sesam|sésame|tahin|hummus|houmous/,
+};
 /** Quali delle sue allergie c'entrano con questo cibo. Guarda il nome e, se c'è, l'etichetta. Un piatto che non le nomina non è per questo sicuro. */
 export function allergieIn(p: Profilo, nome: string, etichetta: string[] = []): string[] {
-  const n = nome.toLowerCase();
-  return ALLERGENI.filter(x => p.allergie?.includes(x.k) && (x.r.test(n) || etichetta.includes(x.k)))
+  const n = inItaliano(nome).toLowerCase(),
+    qui = nome.toLowerCase();
+  return ALLERGENI.filter(
+    x =>
+      p.allergie?.includes(x.k) &&
+      (x.r.test(n) || (LINGUA !== 'it' && ALTROVE[x.k].test(qui)) || etichetta.includes(x.k)),
+  )
+    .filter(x => !(LINGUA !== 'it' && SENZA[x.k]?.test(qui)))
     .filter(x => !new RegExp(`senza ${x.k === 'latte' ? '(?:latte|lattosio)' : x.k}`).test(n))
     .map(x => x.nome.toLowerCase());
 }

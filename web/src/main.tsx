@@ -218,6 +218,11 @@ function Ciba() {
       120,
     );
   }, [a.arrivo]);
+  const viste = VISTE.filter(x => x[0] !== 'spesa' || a.conSpesa());
+  // Spenta mentre la si guarda: si torna a Oggi.
+  useEffect(() => {
+    if (vista === 'spesa' && !a.conSpesa()) setVista('oggi');
+  }, [a.pref.spesa, vista]);
   const [inizio, setInizio] = useState(serveInizio);
   const f = fogli.at(-1);
   if (inizio)
@@ -249,9 +254,11 @@ function Ciba() {
       </main>
       <div className="basso">
         {vista === 'oggi' && <Componi giorno={giorno} apri={apri} />}
-        <nav aria-label="Sezioni" style={{ '--qui': VISTE.findIndex(x => x[0] === vista) } as React.CSSProperties}>
+        <nav
+          aria-label="Sezioni"
+          style={{ '--qui': viste.findIndex(x => x[0] === vista), '--n': viste.length } as React.CSSProperties}>
           <i className="cursore" />
-          {VISTE.map(([v, n, I]) => (
+          {viste.map(([v, n, I]) => (
             <button key={v} aria-current={vista === v ? 'page' : undefined} onClick={() => vai(v)}>
               <I size={21} />
               <span>{n}</span>

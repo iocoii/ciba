@@ -1,5 +1,6 @@
 // Lo scaffale: cibi facili da trovare in un supermercato italiano, che costano poco e chiedono poco tempo.
 // I valori vengono dalla tabella CIQUAL 2020 (scaffale.json, fatto da strumenti/scaffale.ts); qui c'è solo ciò che la tabella non sa.
+import { inItaliano } from './lingua.ts';
 import type { Valori } from './tipi.ts';
 import VALORI from './scaffale.json' with { type: 'json' };
 
@@ -73,7 +74,8 @@ const REGOLE: [Gruppo, RegExp][] = [
     /zucchin|fung|insalat|pomodor|spinac|broccol|cavol|carot|fagiolin|peperon|melanzan|cipoll|finocch|verdur|minestron|biet|carciof|\bzucca|lattug|rucola|radicch|cetriol|asparag|\bporr|sedan|cicori|\brap[ae]|scarol|contorn/,
   ],
 ];
-export const gruppoDi = (nome: string): Gruppo => {
+export const gruppoDi = (detto: string): Gruppo => {
+  const nome = inItaliano(detto);
   const n = nome.toLowerCase();
   return REGOLE.find(([, r]) => r.test(n))?.[0] ?? 'altro';
 };
@@ -423,7 +425,8 @@ const PER = VALORI as unknown as Record<string, Valori>;
 export const valoriDi = (p: Prodotto): Valori => PER[p.id] ?? {};
 export const prodotto = (id: string) => SCAFFALE.find(p => p.id === id);
 /** Lo stesso cibo sullo scaffale, a partire da come lo chiami tu. */
-export const suScaffale = (nome: string) => {
+export const suScaffale = (detto: string) => {
+  const nome = inItaliano(detto);
   const n = nome.toLowerCase();
   return SCAFFALE.find(p => p.e.test(n) && gruppoDi(n) === p.gruppo);
 };

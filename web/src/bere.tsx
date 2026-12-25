@@ -1,3 +1,4 @@
+import { tn } from '../../nucleo/lingua.ts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Coffee, Droplet, Minus, Plus, X } from 'lucide-react';
 import { bereDel, bevandeRapide, dosi, giornoDi, residuo, ultimoSorso, type Bevuta } from '../../nucleo/calcoli.ts';
@@ -61,7 +62,7 @@ export function Contatori({ giorno, apri }: { giorno: string; apri: Vai['apri'] 
         apri={foglio}
         meno={meno(true)}
         dice={oggi && lim.noto ? dettoCaffe(lim) : 'caffeina'}
-        piu={`Aggiungi ${caffe.nome}`}
+        piu={`Aggiungi ${tn(caffe.nome)}`}
         aggiungi={() => void a.bevi(caffe, giorno)}
       />
     </div>
@@ -165,7 +166,7 @@ function Regola({ c, giorno, pieno }: { c: CosaBevi; giorno: string; pieno: numb
   );
 }
 const dice = (nome: string, ml: number, mg?: number) =>
-  `${nome}${ml || mg ? `, ${mg ? `${n0(mg)} mg` : `${n0(ml)} ml`}` : ''}`;
+  `${tn(nome)}${ml || mg ? `, ${mg ? `${n0(mg)} mg` : `${n0(ml)} ml`}` : ''}`;
 
 /** Le cose segnate: la × toglie, toccando il nome si correggono ora, ml e caffeina. */
 function Segnati({ voci, caffe }: { voci: Bevuta[]; caffe?: boolean }) {
@@ -211,13 +212,13 @@ function Segnati({ voci, caffe }: { voci: Bevuta[]; caffe?: boolean }) {
                       setSel(sel === v.id ? null : v.id!);
                     }}>
                     <time>{v.ora}</time>
-                    {v.acqua ? '' : `${v.nome} `}
+                    {v.acqua ? '' : `${tn(v.nome)} `}
                     <b>{t}</b>
                   </button>
                 ) : (
                   <span className="nome">
                     <time>{v.ora}</time>
-                    {v.nome} <b>{t}</b>
+                    {tn(v.nome)} <b>{t}</b>
                     <small>in un pasto</small>
                   </span>
                 )}
@@ -396,7 +397,7 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
         <div className="tocchi">
           {bevandeRapide(a.a).map(q => (
             <button key={q.nome} onClick={() => void a.bevi(q, giorno)}>
-              <b className="n">{q.nome}</b>
+              <b className="n">{tn(q.nome)}</b>
               <small>{q.caffeina_mg} mg</small>
             </button>
           ))}

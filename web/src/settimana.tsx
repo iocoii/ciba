@@ -188,7 +188,7 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
               </Scheda>
             )}
           </div>
-          {s.consigli.length > 0 && (
+          {a.conSpesa() && s.consigli.length > 0 && (
             <section className="gruppo">
               <h2>Per la prossima</h2>
               <Idee l={s.consigli} />

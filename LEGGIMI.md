@@ -98,7 +98,7 @@ Si disegna sempre uguale: pieno fino al minimo, trasparente fino al massimo, una
 Lo stima il modello, caso per caso e senza percentuali fisse; la persona può ritoccarlo, l'app non lo inventa mai. Per un pasto sta nel JSON (`kcal_min`, `kcal_max`, sul pasto intero); se il modello è certo lo lascia fuori, e non si disegna niente. Sulla barra ci sono tre cose da prendere col dito (`tre-mani.ts`): il minimo, il massimo e la linea della stima. La linea cambia la quantità e il margine la segue in proporzione (`conGrammi`); gli estremi cambiano solo il margine, si fermano sulla linea e quando ci arrivano tutti e due sparisce (`conEstremo`). La barra del pasto fa lo stesso per tutto il piatto (`pastoConEstremo`, `margineDopo`). Per il consumo si manda al modello il numero ricavato dai dati, con giorni e pesate, e torna `{"consumo":{"min","max","perche"}}`; un margine che non contiene il numero si scarta.
 
 ## Funzioni in più
-Spente di partenza, spiegate nelle Impostazioni: **piatto sulla bilancia** (una foto per ingrediente, pesi per differenza) e **copia i pasti di un giorno**.
+**Spesa** si sceglie al primo avvio; chi usava già Ciba la tiene. Spente di partenza, spiegate nelle Impostazioni: **piatto sulla bilancia** (una foto per ingrediente, pesi per differenza) e **copia i pasti di un giorno**.
 
 ## Peso, consumo ed etichette
 - **Peso** (`web/src/peso.tsx`): punti, linea senza i su e giù (`pesoLiscio`, col ritardo tolto), meta facoltativa e data con il suo intervallo (`previsione`). Nessuna previsione verso un peso sotto la soglia di sottopeso.
@@ -141,6 +141,13 @@ Il nodo ascolta su questo computer e su Tailscale; la rete di casa si accende da
 ## Aperta da un link
 `npm run pagina` prepara in `dist-web/` la versione senza server (`web/src/vetrina.ts`): dati nel browser, chat con copia e incolla o chiamate dirette ai provider, chiave non cifrata (`web/src/chiavi.ts`), e un service worker per usarla senza rete. DeepSeek non accetta chiamate dalle pagine web e non si vede. `#esempio` apre un diario inventato (`web/src/esempio.ts`) in un archivio a parte che si rifà a ogni apertura.
 
+
+## Lingue
+Il codice resta scritto in italiano. Alla compilazione `strumenti/lingue.ts` mette `__t()` attorno ai testi che stanno in `traduzioni/dizionario.json`; `web/src/avvio.ts` carica la lingua scelta prima del resto. Cambiarla riapre la pagina.
+- `npm run lingue` dice quali testi non hanno traduzione. Un testo nuovo si aggiunge al dizionario, coi buchi numerati: `{0}`.
+- Le parole che finiscono nei dati («cena», «Acqua», i prodotti dello scaffale) restano in italiano e si mostrano con `tn()`: stanno in `nomi.json`. Le parole sole che nel codice sono anche nomi interni si elencano in `parole.json`, file per file.
+- Gruppi, dispensa e allergie riconoscono l'italiano: in un'altra lingua il modello aggiunge a ogni cibo `it`, il nome italiano generico. Per le allergie c'è anche `ALTROVE` in `persona.ts`, che riconosce le quattro lingue da solo.
+- Le frasi di Android stanno in `res/raw/testi.json` e in `res/values-*`.
 
 ## Pubblicare
 - `strumenti/immagini.ts` rifà icone, schermate e anteprima dal diario d'esempio.

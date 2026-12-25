@@ -1,3 +1,4 @@
+import { impara, inItaliano } from './lingua.ts';
 import type { Alimento, Momento, Pasto, Riga, Tipi, Tipo, Valori, Voce } from './tipi.ts';
 import { BEVANDE, NUTRIENTI } from './tipi.ts';
 
@@ -85,6 +86,7 @@ export class Archivio {
   }
   /** Tiene la copia più recente; a parità di istante decide il contenuto, così tutti scelgono la stessa. */
   accogli(r: Riga): boolean {
+    if (r.t === 'alimento' && r.d.it) impara(r.d.nome, r.d.it);
     const k = Archivio.chiave(r.t, r.id);
     const ora = this.righe.get(k);
     if (ora && (ora.agg > r.agg || (ora.agg === r.agg && JSON.stringify(ora) >= JSON.stringify(r)))) return false;
@@ -129,14 +131,20 @@ export function bereDel(a: Archivio, giorno: string) {
       nome: s.d.nome,
       ml: s.d.ml,
       caffeina: s.d.caffeina_mg ?? 0,
-      acqua: /^acqua/i.test(s.d.nome),
+      acqua: /^acqua/i.test(inItaliano(s.d.nome)),
     }));
   for (const p of a.pastiDel(giorno))
     for (const v of p.d.voci) {
       const c = valoreVoce(v, 'caffeina_mg') ?? 0;
       const beve = v.bevanda && (v.per100.alcol_g ?? 0) < 0.8;
       if (beve || c > 0)
-        voci.push({ ora: p.d.ora, nome: v.nome, ml: beve ? v.grammi : 0, caffeina: c, acqua: /^acqua/i.test(v.nome) });
+        voci.push({
+          ora: p.d.ora,
+          nome: v.nome,
+          ml: beve ? v.grammi : 0,
+          caffeina: c,
+          acqua: /^acqua/i.test(inItaliano(v.nome)),
+        });
     }
   voci.sort((x, y) => x.ora.localeCompare(y.ora));
   return { voci, ml: voci.reduce((s, v) => s + v.ml, 0), caffeina: voci.reduce((s, v) => s + v.caffeina, 0) };

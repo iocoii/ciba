@@ -1,4 +1,5 @@
 // La spesa consigliata: che cosa conviene comprare e perché. Quello che hai in casa è facoltativo, indicativo, e sparisce da solo.
+import { minuscolo, tn } from '../../nucleo/lingua.ts';
 import { useMemo, useRef, useState } from 'react';
 import { Camera, Check, ClipboardPaste, Image as Img, Lightbulb, Minus, Plus, X } from 'lucide-react';
 import { dataDi, giornoDi } from '../../nucleo/calcoli.ts';
@@ -26,7 +27,6 @@ import { Scheda } from './grafici.tsx';
 import { vibra } from './guscio.ts';
 
 const euro = (x: number) => `${x.toFixed(2).replace('.', ',')} €`;
-const minu = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const e = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`);
 
 /** Quello che porta, in poche parole: è il motivo per cui è fra i consigli. */
@@ -42,7 +42,7 @@ const porta = (c: Consiglio) => {
 };
 const perLista = (c: Consiglio) => ({
   nome: c.p.nome,
-  perche: c.porta[0] ? `per ${minu(c.porta[0].nome)}` : undefined,
+  perche: c.porta[0] ? `per ${minuscolo(c.porta[0].nome)}` : undefined,
 });
 
 /** Un consiglio: perché, e come si usa. Un tocco lo mette in lista, un altro lo toglie. */
@@ -56,7 +56,7 @@ function Idea({ c, aperta, apri }: { c: Consiglio; aperta: boolean; apri: () => 
     <>
       <article className={`idea ${dentro ? 'scelta-i' : ''}`}>
         <button className="apri" aria-expanded={aperta} onClick={apri}>
-          <b>{c.p.nome}</b>
+          <b>{tn(c.p.nome)}</b>
           <em>{p.dice}</em>
           <small>{c.come}</small>
         </button>
@@ -70,7 +70,7 @@ function Idea({ c, aperta, apri }: { c: Consiglio; aperta: boolean; apri: () => 
       </article>
       {aperta && (
         <div className="idea-aperta">
-          <b>{c.p.nome}</b>. Una porzione, {n0(c.p.g)} g:{' '}
+          <b>{tn(c.p.nome)}</b>. Una porzione, {n0(c.p.g)} g:{' '}
           {[
             `${kcal(p.kc)} kcal`,
             `${n0(p.prot)} g di proteine`,
@@ -138,7 +138,7 @@ export function Varieta({ d, larga }: { d: Dieta; larga?: boolean }) {
         sel ? (
           <>
             <b>
-              {dataBreve(dataDi(sel.g))}, {minu(sel.nome)}:
+              {dataBreve(dataDi(sel.g))}, {minuscolo(sel.nome)}:
             </b>{' '}
             {cibi.length ? e(cibi) : 'niente'}
           </>
@@ -196,7 +196,7 @@ export const Strisce = ({ l }: { l: Pick<Mancanza, 'k' | 'nome' | 'v' | 'rif' | 
 const Cartellino = ({ c, apri }: { c: Cosa; apri: Vai['apri'] }) => (
   <span className={c.dice === 'c’è' ? 'si' : c.dice === 'forse c’è' ? 'forse' : 'poco'}>
     <button className="nome" onClick={() => apri({ tipo: 'comprato', id: c.id })}>
-      <b>{c.d.nome}</b>
+      <b>{tn(c.d.nome)}</b>
       {c.presto ? <small>preso {quantoFa(c.d.giorno)}</small> : c.dice !== 'c’è' && <small>{c.dice}</small>}
     </button>
     <button aria-label={`${c.d.nome} è finito`} onClick={() => void app.finito(c.id)}>
@@ -308,7 +308,7 @@ export function FoglioComprato({ id, chiudi }: { id: string; chiudi: () => void 
   const cambia = (x: Partial<typeof d>) => void a.metti('dispensa', id, { ...d, ...x });
   const leggi = (t: string) => Number(t.replace(',', '.'));
   return (
-    <Foglio titolo={d.nome} chiudi={chiudi}>
+    <Foglio titolo={tn(d.nome)} chiudi={chiudi}>
       <p className="detto-da">
         Preso {quantoFa(d.giorno)}
         {d.negozio ? `, da ${d.negozio}` : ''}. {d.circa ? 'Il peso è quello di una confezione normale.' : ''}
@@ -449,7 +449,7 @@ function Ricompra() {
         {l.map(x => (
           <button key={x.nome} onClick={() => void a.inLista([{ nome: x.nome }])}>
             <Plus size={16} />
-            {x.nome}
+            {tn(x.nome)}
           </button>
         ))}
       </div>
@@ -512,7 +512,7 @@ export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'
               <>
                 Negli ultimi {d.giorni.length === 1 ? 'pasti' : `${d.giorni.length} giorni segnati`}{' '}
                 {d.mancano.length === 1 ? 'è arrivata poca' : 'sono arrivati poco'}{' '}
-                <b>{e(d.mancano.slice(0, 2).map(m => minu(m.nome)))}</b>
+                <b>{e(d.mancano.slice(0, 2).map(m => minuscolo(m.nome)))}</b>
                 {s.ripetuti.length > 0 ? `, e torna spesso ${e(s.ripetuti.slice(0, 2).map(c => c.nome))}` : ''}.
               </>
             ) : (
@@ -569,7 +569,7 @@ export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'
               <div className="ricordi">
                 {scarti.map(r => (
                   <span key={r.id}>
-                    {prodotto(r.id)?.nome ?? r.d.nome}
+                    {tn(prodotto(r.id)?.nome ?? r.d.nome)}
                     <button
                       aria-label={`Proponi di nuovo ${r.d.nome}`}
                       onClick={() => void a.togli('scarto', r.id, r.d.nome)}>
