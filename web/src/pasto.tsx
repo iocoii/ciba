@@ -3,6 +3,7 @@ import { ArrowUp, Braces, ChevronRight, Minus, Plus, Repeat2, Trash2 } from 'luc
 import { giornoDi, momentoDa, nonTorna, somma, sommaPasti, valoreVoce } from '../../nucleo/calcoli.ts';
 import { MOMENTI, NUTRIENTI, type Alimento, type Nutriente, type Valori, type Voce } from '../../nucleo/tipi.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
+import { esporta } from '../../nucleo/formato.ts';
 import { rifDi } from '../../nucleo/persona.ts';
 import { daTabella } from '../../nucleo/tabella.ts';
 import type { Vai } from './main.tsx';
@@ -456,21 +457,6 @@ export function FoglioPasto({
     </Foglio>
   );
 }
-export const esporta = (p: { titolo: string; giorno: string; ora: string; momento: string }, voci: Voce[]) => ({
-  titolo: p.titolo,
-  giorno: p.giorno,
-  ora: p.ora,
-  momento: p.momento,
-  alimenti: voci.map(v => ({
-    nome: v.nome,
-    grammi: v.grammi,
-    ...(v.min != null ? { min: v.min, max: v.max } : {}),
-    come: v.come,
-    ...(v.perche ? { perche: v.perche } : {}),
-    ...(v.bevanda ? { bevanda: true } : {}),
-    per_100g: v.per100,
-  })),
-});
 
 export function FoglioNutrienti({ giorno, chiudi, apri }: { giorno: string; chiudi: () => void; apri: Vai['apri'] }) {
   const a = useApp();
@@ -526,20 +512,46 @@ export function FoglioAlimento({ id, chiudi }: { id: string; chiudi: () => void 
     if (tb?.esito === 'diversa') void a.tabella().then(t => setUfficiale(daTabella(t, tb.codice)?.per100 ?? null));
   }, [tb?.codice]);
   if (!r) return null;
+  const [stimati, setStimati] = useState<Nutriente[]>(r?.d.stimati ?? []);
+  const [aspetta, setAspetta] = useState(false);
+  const vuoti = NUTRIENTI.filter(n => !v[n.k].trim() && n.k !== 'alcol_g');
+  const stima = async () => {
+    setAspetta(true);
+    try {
+      const per: Valori = {};
+      for (const n of NUTRIENTI) if (v[n.k].trim()) per[n.k as Nutriente] = Number(v[n.k].replace(',', '.'));
+      const x = await app.stimaMancanti(nome, per);
+      const k = Object.keys(x) as Nutriente[];
+      setV(q => ({ ...q, ...Object.fromEntries(k.map(y => [y, String(x[y]).replace('.', ',')])) }));
+      setStimati(q => [...new Set([...q, ...k])]);
+      app.di(k.length ? `${k.length} valori stimati: guardali e salva` : 'Non è riuscito a stimarli');
+    } catch (e) {
+      app.di((e as Error).message, undefined, 'errore');
+    }
+    setAspetta(false);
+  };
   const salva = async () => {
     const per100: Valori = {};
     for (const n of NUTRIENTI) {
       const x = Number(v[n.k].replace(',', '.'));
       if (v[n.k].trim() && Number.isFinite(x) && x >= 0) per100[n.k as Nutriente] = x;
     }
+    // Riempire i buchi non è correggere: quello che c'era resta quello dell'etichetta.
+    const soloStime = NUTRIENTI.every(
+      n =>
+        stimati.includes(n.k) ||
+        (r.d.per100[n.k] == null ? per100[n.k] == null : Math.abs((per100[n.k] ?? -1) - r.d.per100[n.k]!) < 0.006),
+    );
     const d: Alimento = {
       ...(r.d.bevanda ? { bevanda: true } : {}),
       ...(r.d.codice ? { codice: r.d.codice } : {}),
+      ...(r.d.allergeni ? { allergeni: r.d.allergeni } : {}),
+      ...(stimati.length ? { stimati } : {}),
       nome: nome.trim() || r.d.nome,
       per100,
-      fonte: 'corretta',
+      fonte: soloStime ? r.d.fonte : 'corretta',
     };
-    if (nonTorna(per100)) app.di('Le calorie non tornano con i macro: salvo lo stesso');
+    if (nonTorna(per100) && !soloStime) app.di('Le calorie non tornano con i macro: salvo lo stesso');
     await app.metti('alimento', id, d);
     for (const p of a.a.tutte('pasto'))
       if (p.d.voci.some(x => x.alimento === id))
@@ -596,16 +608,31 @@ export function FoglioAlimento({ id, chiudi }: { id: string; chiudi: () => void 
           <input id="al-nome" value={nome} onChange={e => setNome(e.target.value)} />
         </label>
         <p>Per 100 g</p>
+        {vuoti.length > 0 && a.puoChiedere() && (
+          <button type="button" className="secondario tutto" disabled={aspetta} onClick={() => void stima()}>
+            {aspetta
+              ? 'Ci penso'
+              : vuoti.length === 1
+                ? 'Stima quello che manca'
+                : `Stima i ${vuoti.length} che mancano`}
+          </button>
+        )}
         {NUTRIENTI.map(n => (
           <label key={n.k}>
-            <span>{n.nome}</span>
+            <span>
+              {n.nome}
+              {stimati.includes(n.k) && <small> stimato</small>}
+            </span>
             <span className="campo">
               <input
                 id={`al-${n.k}`}
                 inputMode="decimal"
                 value={v[n.k]}
                 placeholder="?"
-                onChange={e => setV({ ...v, [n.k]: e.target.value })}
+                onChange={e => {
+                  setV({ ...v, [n.k]: e.target.value });
+                  setStimati(q => q.filter(y => y !== n.k));
+                }}
               />
               <small>{n.u}</small>
             </span>

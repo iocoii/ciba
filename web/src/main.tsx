@@ -35,7 +35,7 @@ export type FoglioT =
   | { tipo: 'peso' }
   | { tipo: 'settimana'; lun: string }
   | { tipo: 'cervello'; id: string | null }
-  | { tipo: 'barre'; giorno: string }
+  | { tipo: 'barre'; giorno: string; etichetta?: boolean }
   | { tipo: 'json'; testo: string; perche: string; spesa?: boolean }
   | { tipo: 'comprato'; id: string }
   | /** non è un foglio: porta alla pagina Spesa */ { tipo: 'spesa' };
@@ -255,7 +255,7 @@ function Ciba() {
       {f?.tipo === 'cervello' && <FoglioCervello key={f.id ?? 'nuovo'} id={f.id} chiudi={chiudi} />}
       {f?.tipo === 'settimana' && <FoglioSettimana lun={f.lun} chiudi={chiudi} apri={apri} />}
       {f?.tipo === 'peso' && <FoglioPeso chiudi={chiudi} />}
-      {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} chiudi={chiudi} />}
+      {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} etichetta={f.etichetta} chiudi={chiudi} />}
       {f?.tipo === 'bere' && <FoglioBere giorno={f.giorno} chiudi={chiudi} />}
       {f?.tipo === 'json' && <FoglioJson iniziale={f.testo} perche={f.perche} spesa={f.spesa} chiudi={chiudi} />}
       {f?.tipo === 'comprato' && <FoglioComprato key={f.id} id={f.id} chiudi={chiudi} />}

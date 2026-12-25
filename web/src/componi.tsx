@@ -303,6 +303,14 @@ export function Componi({ giorno, apri }: { giorno: string; apri: Vai['apri'] })
               Codice a barre<small>I valori precisi della confezione</small>
             </span>
           </button>
+          {app.puoChiedere() && (
+            <button role="menuitem" onClick={() => apri({ tipo: 'barre', giorno, etichetta: true })}>
+              <ReceiptText size={19} />
+              <span>
+                Etichetta<small>Fotografa la tabella dei valori</small>
+              </span>
+            </button>
+          )}
           <button role="menuitem" onClick={() => apri({ tipo: 'peso' })}>
             <Scale size={19} />
             Il tuo peso

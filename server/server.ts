@@ -399,6 +399,8 @@ const codiceApk = () => {
     return undefined;
   }
 };
+/** Chi scarica Ciba di solito non ha Codex: allora Luna non va mostrata come pronta. */
+const codexCe = () => (E.PATH ?? '').split(':').some(p => p && existsSync(join(p, 'codex')));
 const statoPubblico = () => ({
   ciba: 1,
   nome: hostname(),
@@ -407,7 +409,7 @@ const statoPubblico = () => ({
   cervelli: config.cervelli.map(({ chiave: _k, ...c }) =>
     c.id === LUNA ? { ...c, modello: config.codex.modello } : c,
   ),
-  codex: { modello: config.codex.modello, sforzo: config.codex.sforzo },
+  codex: { modello: config.codex.modello, sforzo: config.codex.sforzo, ce: codexCe() },
   nodi: config.nodi.map(n => ({ nome: n.nome, url: n.url, vivo: n.vivo, visto: n.visto })),
 });
 

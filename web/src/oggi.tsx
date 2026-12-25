@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ClipboardPaste, Clock, Download, Dumbbell, RotateCcw, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, Clock, Download, Dumbbell, RotateCcw, X } from 'lucide-react';
 import { dataDi, giornoDi, oraSolita, soliti, sommaPasti, spostaGiorno } from '../../nucleo/calcoli.ts';
 import type { Nutriente, Riga } from '../../nucleo/tipi.ts';
 import { app, useApp, type Invio } from './stato.ts';
@@ -160,7 +160,11 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
         </p>
         <p className="stato">
           {i.stato === 'altrove' ? (
-            'Aspetto la risposta dell’altra chat: copiala e incollala qui.'
+            app.inChat() ? (
+              'Aspetto la risposta della tua chat: copiala tutta, poi tocca qui sotto.'
+            ) : (
+              'Aspetto la risposta dell’altra chat: copiala e incollala qui.'
+            )
           ) : attesa ? (
             <>
               <i className="onda" />
@@ -195,7 +199,7 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
               <ClipboardPaste size={15} />
               Incolla la risposta
             </button>
-            <button onClick={() => void app.riprova(i.id)}>Fallo capire a Ciba</button>
+            {app.puoChiedere() && <button onClick={() => void app.riprova(i.id)}>Fallo capire a Ciba</button>}
             <button aria-label="Scarta" onClick={() => void app.scartaInvio(i.id)}>
               <X size={16} />
             </button>
@@ -435,6 +439,12 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         </div>
       )}
       {a.a.pastiDel(giorno).length > 0 && <GiornoCompleto giorno={giorno} {...fine} />}
+      {giorno < oggi && a.a.pastiDel(giorno).length > 0 && (
+        <button className="secondario copia-giorno" onClick={() => void app.copiaGiorno(giorno)}>
+          <Copy size={17} />
+          Copia questi pasti in oggi
+        </button>
+      )}
       {daBand.length > 0 && (
         <dl className="corpo-giorno" aria-label="Corpo e movimento" onClick={() => apri({ tipo: 'corpo', giorno })}>
           {daBand.map(([v, t]) => (

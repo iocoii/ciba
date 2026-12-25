@@ -1,12 +1,12 @@
 // La prima volta: quattro passi, tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ClipboardPaste, KeyRound, Laptop, Watch } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Laptop, Watch } from 'lucide-react';
 import { ALLERGENI, ATTIVITA, etaDi, partenza } from '../../nucleo/persona.ts';
-import { nomeCervello } from '../../nucleo/cervelli.ts';
+import { haScelto, SceltaModo } from './scelta.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import type { Profilo } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
-import { copia, nativo, telefono, vibra } from './guscio.ts';
+import { nativo, telefono, vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
 
 /** Solo a chi non ha ancora niente: chi ha già pasti o un profilo non la vede mai. */
@@ -77,19 +77,18 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   const eta = etaDi(intero);
   const conto = partenza(intero, num(kg));
   const piccolo = eta != null && eta < 18;
-  const cervelli = a.cervelli().filter(c => c.acceso && (c.base || a.nodi.some(n => n.id !== 'qui') || !telefono));
-  const chiudi = async (salva: boolean) => {
+  const chiudi = async () => {
     const e = num(en) ?? conto?.energia_kcal,
       q = num(pr) ?? conto?.proteine_g;
-    const pulito = Object.fromEntries(Object.entries(salva ? intero : {}).filter(([, v]) => v != null)) as Profilo;
+    const pulito = Object.fromEntries(Object.entries(intero).filter(([, v]) => v != null)) as Profilo;
     const oggi = giornoDi(new Date());
-    const peso = salva ? num(kg) : undefined;
+    const peso = num(kg);
     if (peso && peso > 20 && peso < 300) await a.metti('peso', oggi, { giorno: oggi, kg: Math.round(peso * 10) / 10 });
     await a.metti('profilo', 'io', {
       ...a.a.profilo(),
       ...pulito,
-      ...(salva && e ? { energia_kcal: Math.round(e) } : {}),
-      ...(salva && q ? { proteine_g: Math.round(q) } : {}),
+      ...(e ? { energia_kcal: Math.round(e) } : {}),
+      ...(q ? { proteine_g: Math.round(q) } : {}),
       iniziato: true,
     });
     vibra(14);
@@ -226,7 +225,9 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
               Senza sesso, età, altezza e peso non faccio conti: vedrai quanto mangi, senza un traguardo.
             </p>
           )}
-          <h2>Allergie o intolleranze</h2>
+          <h2>
+            Allergie o intolleranze <small>se ne hai</small>
+          </h2>
           <div className="pastiglie">
             {ALLERGENI.map(x => {
               const si = !!p.allergie?.includes(x.k);
@@ -255,37 +256,23 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     },
     {
       t: 'Chi capisce i pasti',
-      s: 'Le stime le fa un modello scelto da te. Ne basta uno, e puoi aggiungerlo anche dopo.',
+      s: 'Ciba tiene il diario e fa i conti. A riconoscere i cibi è un’intelligenza artificiale: scegli quale.',
       avanti: 'Ho finito',
       c: (
-        <div className="copie">
-          <Riga
-            I={KeyRound}
-            t={cervelli.length ? cervelli.map(nomeCervello).join(', ') : 'Un fornitore con la sua chiave'}
-            s={
-              cervelli.length
-                ? 'Pronto. Tocca per aggiungerne un altro'
-                : 'OpenAI, Gemini, Anthropic, OpenRouter e altri'
-            }
-            ok={cervelli.length > 0}
-            fai={() => apri({ tipo: 'cervello', id: null })}
-          />
-          <Riga
-            I={ClipboardPaste}
-            t="La chat che usi già"
-            s="Copia il prompt, incollalo lì e riporta qui la risposta: non serve una chiave"
-            fai={() => void copia(a.prompt()).then(() => a.di('Prompt copiato'))}
-          />
+        <>
+          <SceltaModo apri={apri} />
           {telefono && salute && (
-            <Riga
-              I={Watch}
-              t="Band o orologio"
-              s="Passi, sonno e battito da Health Connect, per regolare l’obiettivo"
-              ok={!!a.pref.salute}
-              fai={() => void collegaSalute()}
-            />
+            <div className="copie">
+              <Riga
+                I={Watch}
+                t="Band o orologio"
+                s="Facoltativo. Passi, sonno e battito per regolare l’obiettivo"
+                ok={!!a.pref.salute}
+                fai={() => void collegaSalute()}
+              />
+            </div>
           )}
-        </div>
+        </>
       ),
     },
   ];
@@ -333,6 +320,13 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
               </button>
             </form>
           ))}
+        {ultimo && !haScelto() && (
+          <p className="nota-g">
+            {a.pref.modo === 'chiave'
+              ? 'Manca la chiave: collegala, oppure scegli la tua chat.'
+              : 'Scegline una per cominciare. Si cambia quando vuoi dalle Impostazioni.'}
+          </p>
+        )}
         {strano && <p className="esito male">Uno di questi numeri non torna: ricontrollalo.</p>}
       </main>
       <footer>
@@ -341,16 +335,16 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
             <ArrowLeft size={21} />
           </button>
         ) : (
-          <button className="link" onClick={() => void chiudi(false)}>
-            Salta tutto
+          <button className="link" onClick={() => setPasso(passi.length - 1)}>
+            Salta le domande
           </button>
         )}
         <button
           className="principale"
-          disabled={strano}
+          disabled={strano || (ultimo && !haScelto())}
           onClick={() => {
             vibra(8);
-            if (ultimo) void chiudi(true);
+            if (ultimo) void chiudi();
             else setPasso(passo + 1);
           }}>
           {x.avanti}

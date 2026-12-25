@@ -4,11 +4,12 @@ import { dataDi, giornoDi, sommaPasti, spostaGiorno, valoreVoce } from '../../nu
 import { NUTRIENTI, RIF_ACQUA, RIF_CAFFEINA, type Nutriente } from '../../nucleo/tipi.ts';
 import { quantoFa, statoBand } from '../../nucleo/band.ts';
 import { rifDi } from '../../nucleo/persona.ts';
-import { completo, pesoLiscio } from '../../nucleo/corpo.ts';
+import { completo } from '../../nucleo/corpo.ts';
 import { lunediDi } from '../../nucleo/settimana.ts';
 import { app, useApp } from './stato.ts';
 import { Barra, dataBreve, dataMedia, kcal, maiusc, n0, n1 } from './pezzi.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
+import { GraficoPeso } from './peso.tsx';
 import { TuttiSegnali } from './segnali.tsx';
 import { Circolo, litri } from './bere.tsx';
 import {
@@ -101,8 +102,6 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
     void app.leggiPeriodo(giorni[0], fine, `Lettura dal ${dataBreve(dataDi(giorni[0]))} al ${dataBreve(dataDi(fine))}`);
   };
   const seg = { D, mira };
-  const liscio = useMemo(() => pesoLiscio(a.a), [ver]);
-  const mese = liscio.filter(x => x.giorno <= spostaGiorno(oggi, -21)).at(-1);
   const sb = useMemo(() => statoBand(a.a, oggi), [ver, oggi]);
   const quiBand = D.band.some(b => !!b);
   const poco = parziali(D);
@@ -408,29 +407,14 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
         )}
         {sez === 'corpo' && (
           <>
-            <Giorni
-              nome="Peso"
-              u="kg"
-              linea
-              tinta="corpo"
-              v={D.peso}
-              f={n1}
-              vuoto="Segnalo qui sotto, una volta a settimana"
-              larga
-              {...seg}
-            />
-            {liscio.length >= 4 && (
-              <p className="nota-g larga">
-                Senza i su e giù di ogni giorno sei a <b>{n1(liscio.at(-1)!.kg)} kg</b>
-                {mese
-                  ? `, ${mese.kg === liscio.at(-1)!.kg ? 'fermo' : `${liscio.at(-1)!.kg > mese.kg ? '+' : '−'}${n1(Math.abs(liscio.at(-1)!.kg - mese.kg))} kg`} dal ${dataMedia(dataDi(mese.giorno))}`
-                  : ''}
-                . Guarda questo, non la singola pesata.
-              </p>
-            )}
+            <GraficoPeso larga />
+            <button className="secondario" onClick={() => apri({ tipo: 'peso' })}>
+              <Scale size={18} />
+              Pesati, o scegli una meta
+            </button>
             <button className="secondario" onClick={() => apri({ tipo: 'corpo', giorno: oggi })}>
               <Scale size={18} />
-              Obiettivo, peso e consumo vero
+              Obiettivo e consumo vero
             </button>
             <Giorni
               nome="Allenamento"

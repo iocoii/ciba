@@ -1684,5 +1684,63 @@ test('il consumo dice quanto può sbagliare, e il peso liscio non insegue una pe
   const d = consumo(a, '2026-12-28');
   assert.ok(d.kcal! > c.kcal! && d.kcal! < 2200, 'con dati buoni la formula sposta poco');
   a.accogli({ t: 'peso', id: '2026-12-29', agg: 1, d: { giorno: '2026-12-29', kg: 62 } });
-  assert.ok(pesoLiscio(a).at(-1)!.kg < 60.4);
+  assert.ok(pesoLiscio(a).at(-1)!.kg < 60.5);
+  const s = new Archivio();
+  for (let i = 0; i < 6; i++) {
+    const g = `2026-11-${String(1 + i * 5).padStart(2, '0')}`;
+    s.accogli({ t: 'peso', id: g, agg: 1, d: { giorno: g, kg: 72 - i * 0.4 } });
+  }
+  assert.ok(Math.abs(pesoLiscio(s).at(-1)!.kg - 70) < 0.25, 'una discesa regolare si segue senza ritardo');
+});
+
+// ---- meta di peso e valori mancanti ----
+const { previsione } = await import('../nucleo/corpo.ts');
+const { mancantiDi, stimeDa } = await import('../nucleo/etichetta.ts');
+test('quando si arriva al peso voluto: una data con il suo intervallo, e nessuna promessa se il ritmo non ci va', () => {
+  const con = (kg: number[], meta?: number) => {
+    const a = new Archivio();
+    a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { peso_meta: meta } });
+    kg.forEach((k, i) => {
+      const g = `2026-12-${String(1 + i * 5).padStart(2, '0')}`;
+      a.accogli({ t: 'peso', id: g, agg: 1, d: { giorno: g, kg: k } });
+    });
+    return previsione(a, '2026-12-21');
+  };
+  assert.equal(con([70, 69.8, 69.6], 68), null, 'tre pesate non bastano');
+  const p = con([70, 69.7, 69.5, 69.2, 69], 68)!;
+  assert.ok(p.quando! > '2027-01-01' && p.quando! < '2027-02-10', p.quando);
+  assert.ok(p.presto! <= p.quando! && p.quando! <= p.tardi!);
+  assert.equal(con([70, 69.7, 69.5, 69.2, 69], 72)!.quando, undefined, 'si va dall’altra parte');
+  assert.equal(con([70, 70.1, 69.9, 70, 70], 65)!.quando, undefined, 'fermo');
+  assert.equal(con([70, 69.7, 69.5, 69.2, 69])!.quando, undefined);
+});
+test('i valori che l’etichetta non dice: solo quelli chiesti, solo numeri possibili', () => {
+  const m = mancantiDi({ energia_kcal: 450, proteine_g: 7, grassi_g: 20 });
+  assert.ok(m.includes('calcio_mg') && !m.includes('proteine_g') && !m.includes('alcol_g'));
+  assert.deepEqual(
+    stimeDa({ calcio_mg: 60, proteine_g: 99, ferro_mg: null, fibra_g: 400, zinco_mg: '1.5', magnesio_mg: -2 }, [
+      'calcio_mg',
+      'ferro_mg',
+      'fibra_g',
+      'zinco_mg',
+      'magnesio_mg',
+    ]),
+    { calcio_mg: 60, zinco_mg: 1.5 },
+  );
+});
+test('il modello proposto a chi incolla la prima chiave: piccolo, che vede le foto, non sperimentale', async () => {
+  const { modelloBuono } = await import('../nucleo/motori.ts');
+  assert.equal(
+    modelloBuono([
+      'gemini-3-flash',
+      'gemini-3-pro',
+      'gemini-3.5-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash-preview-tts',
+      'text-embedding-004',
+    ]),
+    'gemini-3.5-flash',
+  );
+  assert.equal(modelloBuono(['claude-opus-5-6', 'claude-haiku-5-5', 'claude-sonnet-5-6']), 'claude-haiku-5-5');
+  assert.equal(modelloBuono(['boh', 'altro']), '');
 });

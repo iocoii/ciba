@@ -7,7 +7,7 @@ A food diary that does the numbers for you. Write, say or photograph what you at
 ## What it does
 
 - **Log in one line.** "Pasta with tuna and an apple", a photo, a barcode, a nutrition label. While you type it offers meals you already had: one tap, no model, no network.
-- **Any chat works.** Copy the prompt into the chat you already use and paste the JSON back. No API key needed.
+- **With a key or with the chat you already use.** Connect a provider and everything happens in the app, or let Ciba hand each message to ChatGPT, Gemini or any other chat and paste the answer back. No key needed.
 - **Shopping that starts from you.** It looks at what is missing and what you repeat, then suggests cheap, quick foods and how to use them. Photograph a receipt and it knows roughly what is at home, what to use first and what your protein costs.
 - **Rules first, model second.** Most advice is plain arithmetic with a written threshold ([`nucleo/segnali.ts`](nucleo/segnali.ts)). When the numbers show something but cannot say why, Ciba says so and offers to ask the model.
 - **Your body changes the target.** Steps, sleep and resting heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and any other app that writes there), or from a CSV file.

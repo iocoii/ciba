@@ -79,6 +79,7 @@ export interface Alimento {
   /** codice a barre della confezione */
   codice?: string;
   /** quelli dichiarati in etichetta, chiavi di ALLERGENI */ allergeni?: string[];
+  /** non scritti in etichetta: li ha stimati il modello */ stimati?: Nutriente[];
   /** l'alimento corrispondente nella tabella CIQUAL: «usata» se i valori vengono da lì, «vicina» se li conferma, «diversa» se il modello diceva un'altra cosa */
   tabella?: { codice: number; nome: string; esito: 'usata' | 'vicina' | 'diversa' };
 }
@@ -159,6 +160,7 @@ export interface Profilo {
   caffeina_mg?: number;
   /** quanto ci si muove di solito: moltiplica il consumo a riposo */ attivita?: number;
   /** chiavi di ALLERGENI */ allergie?: string[];
+  /** il peso a cui si vuole arrivare, se si vuole */ peso_meta?: number;
   /** ha già visto la schermata di benvenuto */ iniziato?: boolean;
 }
 /** Una cosa comprata, se si ha voglia di dirlo. È un indizio, non un inventario: scade da sola dopo `dura` giorni. */

@@ -22,13 +22,19 @@ function Azione({ s, apri }: { s: Segnale; apri: Vai['apri'] }) {
     return (
       <button
         className="chiedi"
-        disabled={attesa || !a.puoChiedere()}
+        disabled={attesa || !(a.puoChiedere() || a.inChat())}
         onClick={() => {
           vibra(8);
           void a.interpreta(s);
         }}>
         <Sparkles size={16} />
-        {attesa ? 'Ci sto pensando' : a.puoChiedere() ? 'Chiedi al modello' : 'Serve un modello'}
+        {attesa
+          ? 'Ci sto pensando'
+          : a.inChat()
+            ? 'Chiedi alla tua chat'
+            : a.puoChiedere()
+              ? 'Chiedi al modello'
+              : 'Serve un modello'}
       </button>
     );
   const f = s.apri;

@@ -246,14 +246,60 @@ export function pesoLiscio(a: Archivio): { giorno: string; kg: number }[] {
     .tutte('peso')
     .map(x => x.d)
     .sort((x, y) => x.giorno.localeCompare(y.giorno));
-  let m = 0,
+  // Una media che insegue arriva sempre in ritardo. La seconda misura il ritardo della prima, e lo si toglie.
+  let uno = 0,
+    due = 0,
     prima = '';
-  return l.map((p, i) => {
-    const g = prima ? (dataDi(p.giorno).getTime() - dataDi(prima).getTime()) / 864e5 : 0;
-    m = i && g < 45 ? m + (p.kg - m) * (1 - Math.exp(-g / 10)) : p.kg;
+  return l.map(p => {
+    const g = prima ? (dataDi(p.giorno).getTime() - dataDi(prima).getTime()) / 864e5 : Infinity;
     prima = p.giorno;
-    return { giorno: p.giorno, kg: m };
+    if (g >= 45) uno = due = p.kg;
+    else {
+      const q = 1 - Math.exp(-g / 10);
+      uno += (p.kg - uno) * q;
+      due += (uno - due) * q;
+    }
+    return { giorno: p.giorno, kg: 2 * uno - due };
   });
+}
+export interface Previsione {
+  /** kg al giorno, dalla retta delle ultime sei settimane */ alGiorno: number;
+  /** assente se a questo ritmo non ci si arriva entro due anni */ quando?: string;
+  presto?: string;
+  tardi?: string;
+}
+/** Quando si arriva al peso voluto se si continua così. Il «fra» viene dall'incertezza della pendenza, non è decorazione. */
+export function previsione(a: Archivio, oggi: string): Previsione | null {
+  const meta = a.profilo().peso_meta;
+  const t = (g: string) => dataDi(g).getTime() / 864e5;
+  const l = a
+    .tutte('peso')
+    .map(x => x.d)
+    .filter(p => p.giorno <= oggi && p.giorno > spostaGiorno(oggi, -42))
+    .sort((x, y) => x.giorno.localeCompare(y.giorno));
+  if (l.length < 4 || t(l.at(-1)!.giorno) - t(l[0].giorno) < 14) return null;
+  const mx = media(l.map(p => t(p.giorno))),
+    my = media(l.map(p => p.kg));
+  const sxx = l.reduce((s, p) => s + (t(p.giorno) - mx) ** 2, 0);
+  const b = l.reduce((s, p) => s + (t(p.giorno) - mx) * (p.kg - my), 0) / sxx;
+  const sparso = Math.max(
+    0.0225,
+    l.reduce((s, p) => s + (p.kg - my - b * (t(p.giorno) - mx)) ** 2, 0) / (l.length - 2),
+  );
+  const e = Math.sqrt(sparso / sxx);
+  const r: Previsione = { alGiorno: b };
+  if (!meta) return r;
+  const manca = meta - (my + b * (t(oggi) - mx));
+  const fra = (v: number) =>
+    manca / v > 0 && manca / v <= 730 ? spostaGiorno(oggi, Math.round(manca / v)) : undefined;
+  if (Math.abs(b * 7) < 0.05) return r;
+  const verso = Math.sign(b);
+  return {
+    ...r,
+    quando: fra(b),
+    presto: fra(b + verso * e),
+    ...(b * (b - verso * e) > 0 ? { tardi: fra(b - verso * e) } : {}),
+  };
 }
 /** Un chilo in pochi giorni non è grasso né muscolo: servirebbero 7.700 kcal di differenza. */
 export function saltoPeso(a: Archivio, giorno: string, kg: number): string | null {

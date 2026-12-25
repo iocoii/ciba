@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Minus, Plus, ScanBarcode } from 'lucide-react';
 import { controllo, daOpenFoodFacts, leggiImmagine, urlProdotto, type Prodotto } from '../../nucleo/ean.ts';
-import { alimentiUsati, valoreVoce } from '../../nucleo/calcoli.ts';
+import { slug } from '../../nucleo/applica.ts';
+import type { Nutriente, Valori } from '../../nucleo/tipi.ts';
+import { alimentiUsati, nonTorna, valoreVoce } from '../../nucleo/calcoli.ts';
 import { allergieIn } from '../../nucleo/persona.ts';
 import { app, useApp } from './stato.ts';
 import { nativo, rete, telefono, vibra } from './guscio.ts';
@@ -95,7 +97,63 @@ function Mirino({ letto }: { letto: (c: string) => void }) {
   );
 }
 
-export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => void }) {
+const DA_VEDERE: [Nutriente, string, string][] = [
+  ['energia_kcal', 'Energia', 'kcal'],
+  ['grassi_g', 'Grassi', 'g'],
+  ['saturi_g', 'di cui saturi', 'g'],
+  ['carboidrati_g', 'Carboidrati', 'g'],
+  ['zuccheri_g', 'di cui zuccheri', 'g'],
+  ['fibra_g', 'Fibre', 'g'],
+  ['proteine_g', 'Proteine', 'g'],
+  ['sodio_mg', 'Sale', 'g'],
+];
+/** La tabella come sta sulla confezione, nello stesso ordine e col sale al posto del sodio: si controlla a colpo d'occhio e si corregge lì. */
+function Tabella({ per100, metti }: { per100: Valori; metti: (v: Valori) => void }) {
+  const testo = (k: Nutriente) => {
+    const x = per100[k];
+    return x == null ? '' : String(Math.round((k === 'sodio_mg' ? x / 393.4 : x) * 100) / 100).replace('.', ',');
+  };
+  return (
+    <div className="etichetta">
+      <p>
+        Per 100 g <small>come sulla confezione: tocca un numero per correggerlo</small>
+      </p>
+      {DA_VEDERE.map(([k, nome, u]) => (
+        <label key={k} className={/^di cui/.test(nome) ? 'dentro-di' : ''}>
+          <span>{nome}</span>
+          <input
+            inputMode="decimal"
+            key={testo(k)}
+            defaultValue={testo(k)}
+            placeholder="–"
+            aria-label={`${nome}, ${u} per 100 grammi`}
+            onFocus={e => e.target.select()}
+            onBlur={e => {
+              const t = e.target.value.trim().replace(',', '.');
+              const x = Number(t);
+              const { [k]: _, ...resto } = per100;
+              if (!t) metti(resto);
+              else if (Number.isFinite(x) && x >= 0)
+                metti({ ...per100, [k]: k === 'sodio_mg' ? Math.round(x * 393.4) : x });
+            }}
+          />
+          <small>{u}</small>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** `etichetta`: si parte dalla foto della tabella, senza codice a barre. */
+export function FoglioBarre({
+  giorno,
+  chiudi,
+  etichetta: subito,
+}: {
+  giorno: string;
+  chiudi: () => void;
+  etichetta?: boolean;
+}) {
   const a = useApp();
   const [codice, setCodice] = useState('');
   const [scritto, setScritto] = useState('');
@@ -116,7 +174,7 @@ export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => 
       const r = await rete({
         url: urlProdotto(c),
         metodo: 'GET',
-        intestazioni: telefono ? { 'user-agent': 'Ciba/1.9 (Android)' } : {},
+        intestazioni: telefono ? { 'user-agent': 'Ciba/2.0 (Android)' } : {},
         scadenza: 15_000,
       });
       const x = r.stato === 200 ? daOpenFoodFacts(c, JSON.parse(r.testo)) : null;
@@ -131,16 +189,18 @@ export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => 
       setStato('rete');
     }
   };
+  const [letta, setLetta] = useState(false);
   const foto = useRef<HTMLInputElement>(null);
   const etichetta = async (f: File) => {
     setStato('legge');
     try {
       const x = await a.leggiEtichetta(f, codice);
-      setP({ ...x, id: `ean-${codice}` });
+      setP({ ...x, id: codice ? `ean-${codice}` : slug(x.d.nome) });
+      setLetta(true);
       setG(x.porzione ?? 100);
       setStato(null);
     } catch (e) {
-      setStato('niente');
+      setStato(codice ? 'niente' : null);
       a.di((e as Error).message, undefined, 'errore');
     }
   };
@@ -156,8 +216,33 @@ export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => 
   const voce = p && { nome: p.d.nome, alimento: p.id, grammi: g, come: 'etichetta' as const, per100: p.d.per100 };
   const passo = g < 30 ? 1 : g < 200 ? 5 : 10;
   return (
-    <Foglio titolo={p ? p.d.nome : 'Codice a barre'} chiudi={chiudi} alto>
-      {!codice && (
+    <Foglio titolo={p ? p.d.nome : subito ? 'Etichetta' : 'Codice a barre'} chiudi={chiudi} alto>
+      <input
+        ref={foto}
+        id="foto-etichetta"
+        hidden
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={e => {
+          const f = e.target.files?.[0];
+          if (f) void etichetta(f);
+          e.target.value = '';
+        }}
+      />
+      {subito && !p && stato !== 'legge' && (
+        <div className="da-foto">
+          <p>
+            Inquadra la tabella dei valori, dritta e da vicino. Prima di aggiungere vedi tutti i numeri e puoi
+            correggerli.
+          </p>
+          <button className="principale" onClick={() => foto.current?.click()}>
+            <Camera size={18} />
+            Fotografa l’etichetta
+          </button>
+        </div>
+      )}
+      {!codice && !subito && (
         <>
           <Mirino letto={c => void trova(c)} />
           <form
@@ -201,19 +286,6 @@ export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => 
               ? 'Fotografa la tabella dei valori: la legge il modello, e la prossima volta basta il codice.'
               : 'Con un modello collegato potresti fotografare l’etichetta.'}
           </p>
-          <input
-            ref={foto}
-            id="foto-etichetta"
-            hidden
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={e => {
-              const f = e.target.files?.[0];
-              if (f) void etichetta(f);
-              e.target.value = '';
-            }}
-          />
           <div className="fila">
             {a.puoChiedere() && (
               <button className="principale" onClick={() => foto.current?.click()}>
@@ -242,6 +314,16 @@ export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => 
             <p className="esito male" role="alert">
               Contiene {allergie.join(', ')}: l’hai segnato fra le allergie.
             </p>
+          )}
+          {(letta || senza) && (
+            <>
+              <Tabella per100={p.d.per100} metti={v => setP({ ...p, d: { ...p.d, per100: v } })} />
+              {nonTorna(p.d.per100) && (
+                <p className="esito male" role="status">
+                  Le calorie non corrispondono a grassi, carboidrati e proteine: ricontrolla i numeri.
+                </p>
+              )}
+            </>
           )}
           <div className="passo grande">
             <button
@@ -302,9 +384,15 @@ export function FoglioBarre({ giorno, chiudi }: { giorno: string; chiudi: () => 
                 </button>
               ))}
           </div>
-          {senza && <p className="detto-da">Nell’archivio mancano le calorie: fotografa l’etichetta per averle.</p>}
+          {senza && a.puoChiedere() && (
+            <button className="secondario" onClick={() => foto.current?.click()}>
+              <Camera size={18} />
+              Mancano le calorie: fotografa l’etichetta
+            </button>
+          )}
           <button
             className="principale piena"
+            disabled={!!senza}
             onClick={() => {
               void app.mangiaProdotto(p.id, p.d, g, giorno);
               chiudi();

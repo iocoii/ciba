@@ -4,6 +4,7 @@ import { Activity, Check, ChevronRight, Footprints, Minus, Moon, Plus, Scale, Wa
 import { dataDi, giornoDi } from '../../nucleo/calcoli.ts';
 import { bandDi, leggiFasi, quantoFa } from '../../nucleo/band.ts';
 import { hm, inOre, quadro, SOGLIA_LETTO, type Quadro, saltoPeso } from '../../nucleo/corpo.ts';
+import { FasciaConsumo, GraficoPeso, Meta } from './peso.tsx';
 import { useApp } from './stato.ts';
 import { Barra, dataMedia, Foglio, kcal, n0 } from './pezzi.tsx';
 import { vibra } from './guscio.ts';
@@ -117,9 +118,15 @@ export function Pesata({ fatto }: { fatto?: () => void }) {
   );
 }
 export function FoglioPeso({ chiudi }: { chiudi: () => void }) {
+  const a = useApp();
+  const piu = a.a.tutte('peso').length > 1;
   return (
-    <Foglio titolo="Il tuo peso" chiudi={chiudi}>
-      <Pesata fatto={chiudi} />
+    <Foglio titolo="Il tuo peso" chiudi={chiudi} alto={piu}>
+      <Pesata fatto={piu ? undefined : chiudi} />
+      {piu && <GraficoPeso />}
+      <div className="sotto-peso">
+        <Meta />
+      </div>
       <p className="nota-g">
         Basta una volta a settimana, al mattino. Con tre pesate in almeno due settimane e dieci giorni completi,
         l’obiettivo si ricava da quello che consumi davvero.
@@ -318,22 +325,7 @@ export function FoglioCorpo({ giorno, chiudi }: { giorno: string; chiudi: () => 
           Peso e consumo vero
         </h3>
         {oggi && <Pesata />}
-        {c.kcal != null ? (
-          <p>
-            In queste {Math.round(c.durata / 7)} settimane hai mangiato in media <b>{kcal(c.mangiato!)}</b> kcal e il
-            peso è cambiato di{' '}
-            <b>
-              {c.ritmo! >= 0 ? '+' : '−'}
-              {virgola(Math.abs(c.ritmo!), 2)} kg
-            </b>{' '}
-            a settimana. Per tenerlo fermo te ne servono circa <b>{kcal(c.kcal)}</b>
-            {c.margine ? <>, con un margine di {kcal(c.margine)} in più o in meno</> : null}.
-          </p>
-        ) : (
-          <p className="detto-da">
-            Per ricavare l’obiettivo da te servono ancora {c.manca.join(', ')}. Intanto vale il numero scelto.
-          </p>
-        )}
+        <FasciaConsumo c={c} obiettivo={o.base} />
         <div className="ritmo">
           <span>Quanto vuoi cambiare</span>
           <div className="passo">

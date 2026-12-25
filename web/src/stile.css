@@ -4389,3 +4389,281 @@ nav [aria-current] {
     margin-inline: auto;
   }
 }
+
+.modi {
+  display: grid;
+  gap: 12px;
+}
+.modi article {
+  border-radius: 24px;
+  background: var(--carta2);
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.modi .si {
+  border-color: var(--blu);
+  background: color-mix(in srgb, var(--blu) 6%, var(--carta));
+}
+.modi article > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 16px;
+  text-align: left;
+}
+.modi article > button > svg {
+  flex: none;
+  color: var(--blu);
+}
+.modi article > button span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.modi article > button b {
+  font: 680 18px/1.2 var(--num);
+}
+.modi small {
+  color: var(--ink2);
+  line-height: 1.35;
+}
+.modi article > button i {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--carta3);
+  display: grid;
+  place-items: center;
+}
+.modi .si > button i {
+  background: var(--blu);
+  border-color: var(--blu);
+  color: var(--carta);
+}
+.modi article > div {
+  padding: 0 16px 17px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  animation: sale 0.3s var(--dolce);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.modi .secondario {
+  background: var(--carta);
+}
+.tre-passi {
+  list-style: none;
+  counter-reset: t;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 15px;
+  line-height: 1.42;
+}
+.tre-passi li {
+  counter-increment: t;
+  display: block;
+  position: relative;
+  padding-left: 34px;
+  min-height: 24px;
+}
+.tre-passi li::before {
+  content: counter(t);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--sole);
+  color: var(--sole-ink);
+  font: 680 13px/23px var(--num);
+  text-align: center;
+}
+.tre-passi a {
+  color: var(--blu);
+  font-weight: 620;
+}
+.inizio h2 small {
+  font:
+    400 14px 'Figtree Variable',
+    sans-serif;
+  color: var(--ink2);
+}
+.inizio .modi + .copie {
+  margin-top: 14px;
+}
+.peso-g svg {
+  display: block;
+  overflow: visible;
+}
+.linea-p {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pesata-p {
+  fill: var(--ink2);
+  opacity: 0.5;
+}
+.ora-p {
+  fill: var(--ink);
+  stroke: var(--carta2);
+  stroke-width: 2.5;
+}
+.avanti {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.peso-g .meta {
+  stroke: var(--m3);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+.meta-p {
+  display: grid;
+  gap: 4px;
+}
+.sotto-peso {
+  margin-top: 16px;
+}
+.fascia {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 18px;
+}
+.fascia > p {
+  line-height: 1.45;
+}
+.fascia > small {
+  color: var(--ink2);
+  line-height: 1.42;
+}
+.righello {
+  position: relative;
+  height: 46px;
+  margin-top: 4px;
+}
+.righello::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--carta3);
+}
+.righello .tratto {
+  position: absolute;
+  top: 10px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--m1);
+}
+.righello .centro {
+  position: absolute;
+  top: 5px;
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.ob {
+  position: absolute;
+  top: 25px;
+  font-size: 13px;
+  color: var(--ink2);
+  white-space: nowrap;
+  padding-left: 7px;
+}
+.ob i {
+  position: absolute;
+  left: 0;
+  top: -19px;
+  height: 35px;
+  border-left: 2px dashed var(--ink2);
+}
+.ob.sx {
+  transform: translateX(-100%);
+  padding: 0 7px 0 0;
+}
+.ob.sx i {
+  left: auto;
+  right: 0;
+}
+.etichetta {
+  margin: 14px 0 4px;
+  padding: 13px 16px 8px;
+  border-radius: 20px;
+  border: 2px solid var(--ink);
+}
+.etichetta p {
+  font-weight: 680;
+  padding-bottom: 7px;
+  border-bottom: 5px solid var(--ink);
+}
+.etichetta p small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink2);
+}
+.etichetta label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--riga);
+  font-weight: 620;
+}
+.etichetta p + label {
+  border-top: 0;
+}
+.etichetta .dentro-di {
+  font-weight: 400;
+  padding-left: 16px;
+}
+.etichetta label span {
+  flex: 1;
+}
+.etichetta input {
+  width: 76px;
+  height: 42px;
+  padding: 0 6px;
+  background: none;
+  text-align: right;
+  font: 640 17px var(--num);
+}
+.etichetta label small {
+  width: 28px;
+  font-weight: 400;
+  color: var(--ink2);
+}
+.da-foto {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 6px 0 10px;
+  line-height: 1.45;
+}
+.copia-giorno {
+  margin: 10px 20px 4px;
+}
+.valori .secondario.tutto {
+  grid-column: 1/-1;
+}
+.nota-g .link {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+}

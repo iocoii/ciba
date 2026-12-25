@@ -4,7 +4,7 @@ import { alimentiUsati, bereDel, giornoDi, sommaPasti, spostaGiorno } from './ca
 import { bandBreve, bandDi, giorniBand, quantoFa, statoBand } from './band.ts';
 import { completo, obiettivo } from './corpo.ts';
 import { rifDi } from './persona.ts';
-import { MOMENTI, NUTRIENTI } from './tipi.ts';
+import { MOMENTI, NUTRIENTI, type Voce } from './tipi.ts';
 
 export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
   { campo: 'pasti[]', serve: false, cosa: 'uno per ogni momento in cui hai mangiato' },
@@ -354,3 +354,20 @@ Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alime
 ${JSON.stringify({ riferimenti_al_giorno: rif, giorni: righe })}
 \`\`\``;
 }
+
+/** Un pasto nel formato che si può reincollare. */
+export const esporta = (p: { titolo: string; giorno: string; ora: string; momento: string }, voci: Voce[]) => ({
+  titolo: p.titolo,
+  giorno: p.giorno,
+  ora: p.ora,
+  momento: p.momento,
+  alimenti: voci.map(v => ({
+    nome: v.nome,
+    grammi: v.grammi,
+    ...(v.min != null ? { min: v.min, max: v.max } : {}),
+    come: v.come,
+    ...(v.perche ? { perche: v.perche } : {}),
+    ...(v.bevanda ? { bevanda: true } : {}),
+    per_100g: v.per100,
+  })),
+});

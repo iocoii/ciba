@@ -33,7 +33,7 @@ import {
   SISTEMA,
   SISTEMA_SPESA,
 } from '../../nucleo/prompt.ts';
-import { datiPerAnalisi } from '../../nucleo/formato.ts';
+import { datiPerAnalisi, esporta } from '../../nucleo/formato.ts';
 import {
   MOMENTI,
   PROFILO_INIZIALE,
@@ -44,6 +44,7 @@ import {
   type Riga,
   type Tipi,
   type Tipo,
+  type Valori,
   type Voce,
 } from '../../nucleo/tipi.ts';
 import { copia, httpMotori, nativo, rete, telefono, vibra } from './guscio.ts';
@@ -55,7 +56,7 @@ import { gruppoDi, prodotto, valoriDi } from '../../nucleo/scaffale.ts';
 import { daRaccontare, frasi, settimana } from '../../nucleo/settimana.ts';
 import { daMostrare, domandaSegnale, segnali, type Segnale } from '../../nucleo/segnali.ts';
 import { DA_GUARDARE, type Fonte } from '../../nucleo/dispositivi.ts';
-import { SISTEMA_ETICHETTA, etichettaDa } from '../../nucleo/etichetta.ts';
+import { SISTEMA_ETICHETTA, SISTEMA_MANCANTI, etichettaDa, mancantiDi, stimeDa } from '../../nucleo/etichetta.ts';
 import { apriTabella, type DatiTabella, type Tabella } from '../../nucleo/tabella.ts';
 import { buttaFoto, daB64, inB64, prendiScontrino, type FotoPresa } from './foto.ts';
 import { apriMemoria, leggiCosa, leggiFoto, leggiRighe, salvaCosa, salvaRighe } from './memoria.ts';
@@ -94,6 +95,7 @@ export interface Preferenze {
   /** l'ultimo riepilogo aperto, dal suo lunedì */ settimanaVista?: string;
   /** false: niente notifica la domenica */ riepilogo?: boolean;
   /** false: niente segnali in Oggi */ segnali?: boolean;
+  /** 'chat': le stime le fa la chat che la persona usa già, con copia e incolla */ modo?: 'chat' | 'chiave';
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
   /** da quali app e dispositivi arrivano i dati del corpo */ fonti?: Fonte[];
   /** chi capisce i pasti, in ordine */ cervelli?: Cervello[];
@@ -456,6 +458,7 @@ class App {
       stato: 'coda',
     });
     await this.salvaInvii();
+    if (this.inChat()) return this.inviaAllaChat();
     void this.smaltisci();
     if (telefono && !(await leggiCosa('avvisi-chiesti'))) {
       await salvaCosa('avvisi-chiesti', true);
@@ -486,6 +489,7 @@ class App {
       stato: 'coda',
     });
     await this.salvaInvii();
+    if (this.inChat()) return this.inviaAllaChat();
     void this.smaltisci();
   }
   /** Chiede al cervello di leggere i giorni che si stanno guardando, non gli ultimi e basta. */
@@ -502,6 +506,7 @@ class App {
       stato: 'coda',
     });
     await this.salvaInvii();
+    if (this.inChat()) return this.inviaAllaChat();
     void this.smaltisci();
   }
   // ---- segnali ----
@@ -510,7 +515,16 @@ class App {
   }
   /** C'è almeno un modello a cui si può chiedere? */
   puoChiedere() {
-    return this.cervelli().some(c => c.acceso && (c.id !== LUNA || !telefono || this.nodi.length > 0));
+    return !this.inChat() && this.pronti().length > 0;
+  }
+  inChat() {
+    return this.pref.modo === 'chat';
+  }
+  /** I modelli che possono rispondere davvero. Luna conta solo se c'è un computer, e se su quel computer c'è Codex. */
+  pronti() {
+    return this.cervelli().filter(
+      c => c.acceso && (c.id !== LUNA || (telefono ? this.nodi.length > 0 : this.pc?.codex?.ce !== false)),
+    );
   }
   async interpreta(s: Segnale) {
     if (this.invii.some(i => i.segnale === s.id)) return;
@@ -527,6 +541,7 @@ class App {
       stato: 'coda',
     });
     await this.salvaInvii();
+    if (this.inChat()) return this.inviaAllaChat();
     void this.smaltisci();
   }
   /** Solo se lo si è acceso, e di rado: una domanda ogni tre giorni, sul segnale incerto più importante che non è ancora stato letto. */
@@ -541,6 +556,67 @@ class App {
   }
   // ---- etichette ----
   /** I valori di una confezione che nessun archivio conosce: li legge il modello dalla foto, e il codice a barre li ricorda. */
+  /** I valori che la confezione non dice. Si chiedono solo quelli: ciò che è scritto non si tocca. */
+  async stimaMancanti(nome: string, per100: Valori): Promise<Valori> {
+    const chieste = mancantiDi(per100);
+    if (!chieste.length) return {};
+    const x = await this.chiedi({
+      sistema: SISTEMA_MANCANTI,
+      testo: `PRODOTTO: ${nome}\nVALORI NOTI PER 100 g: ${JSON.stringify(per100)}\nDA STIMARE: ${chieste.join(', ')}`,
+      immagini: [],
+    });
+    return stimeDa(trovaJson(x.testo), chieste);
+  }
+  /** Lo fa da sola dopo un codice a barre, in silenzio: altrimenti vitamine e minerali sembrerebbero mancare nella dieta. */
+  private async riempi(id: string) {
+    const d = this.a.prendi('alimento', id)?.d;
+    if (!d || !this.puoChiedere() || mancantiDi(d.per100).length < 4 || d.per100.energia_kcal == null) return;
+    try {
+      const v = await this.stimaMancanti(d.nome, d.per100);
+      const ora = this.a.prendi('alimento', id)?.d;
+      const k = Object.keys(v) as Nutriente[];
+      if (!ora || !k.length) return;
+      const per100 = { ...v, ...ora.per100 };
+      await this.metti('alimento', id, { ...ora, per100, stimati: k });
+      for (const p of this.a.tutte('pasto'))
+        if (p.d.voci.some(x => x.alimento === id))
+          await this.pasto(p.id, {
+            voci: p.d.voci.map(x => (x.alimento === id ? { ...x, per100: { ...v, ...x.per100 } } : x)),
+          });
+    } catch {
+      /* resta com'è: si può sempre chiedere dalla scheda dell'alimento */
+    }
+  }
+  /** I pasti di un altro giorno, uguali, in oggi. */
+  async copiaGiorno(da: string) {
+    const oggi = giornoDi(new Date()),
+      ora = oraDi(new Date());
+    const righe = this.a.pastiDel(da).map(({ d }): Riga => ({
+      t: 'pasto',
+      id: nuovoId(),
+      agg: Date.now(),
+      d: {
+        ...d,
+        giorno: oggi,
+        ora: d.ora > ora ? ora : d.ora,
+        fonte: { tipo: 'ripetuto' },
+        domanda: null,
+        foto: undefined,
+        creato: Date.now(),
+      },
+    }));
+    if (!righe.length) return;
+    await this.scrivi(righe);
+    vibra(12);
+    this.mostra(
+      righe.map(r => r.id),
+      true,
+    );
+    this.di(righe.length === 1 ? 'Copiato in oggi' : `${righe.length} pasti copiati in oggi`, {
+      nome: 'Annulla',
+      fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
+    });
+  }
   async leggiEtichetta(foto: Blob, codice: string) {
     const ids = await prendiScontrino(foto);
     try {
@@ -549,7 +625,11 @@ class App {
         const b = await leggiFoto(id);
         if (b) immagini.push({ mime: 'image/jpeg', b64: await inB64(b) });
       }
-      const x = await this.chiedi({ sistema: SISTEMA_ETICHETTA, testo: `Codice a barre: ${codice}`, immagini });
+      const x = await this.chiedi({
+        sistema: SISTEMA_ETICHETTA,
+        testo: codice ? `Codice a barre: ${codice}` : 'Leggi la tabella.',
+        immagini,
+      });
       return etichettaDa(trovaJson(x.testo), codice);
     } finally {
       await buttaFoto(ids);
@@ -573,16 +653,37 @@ class App {
   async portaAltrove(id: string) {
     const i = this.invii.find(x => x.id === id);
     if (!i) return;
+    const manda = async (testo: string) => {
+      if (telefono) await nativo('condividi', { testo, foto: [] });
+      else {
+        await copia(testo);
+        this.di('Copiato: incollalo nella tua chat');
+      }
+    };
+    // Una domanda non torna indietro come pasto: si porta di là con i dati che servono, e la risposta si legge lì.
+    if (!i.periodo && !i.spesa && !i.pastoId && !i.foto.length && /\?\s*$|^Dammi .*idee/.test(i.testo)) {
+      const dati = messaggio(this.a, { testo: i.testo, giornoMostrato: i.giorno });
+      await this.scartaInvio(id);
+      return manda(
+        `Sono i dati del mio diario alimentare. Rispondi a parole alla domanda in fondo, con i miei numeri, in modo breve e senza giudizi.\n\n${dati}`,
+      );
+    }
     if (i.periodo) {
       const q = Math.round((dataDi(i.periodo.a).getTime() - dataDi(i.periodo.da).getTime()) / 864e5) + 1;
-      await copia(datiPerAnalisi(this.a, q, undefined, i.periodo.a));
+      const dati = datiPerAnalisi(this.a, q, undefined, i.periodo.a);
+      const domanda = i.segnale ? segnali(this.a).find(x => x.id === i.segnale) : undefined;
       await this.scartaInvio(id);
-      this.di('Dati del periodo copiati: incollali in una chat');
-      return;
+      if (i.segnale) await this.letto(i.segnale);
+      return manda(
+        domanda
+          ? `${dati}\n\nLA MIA DOMANDA\nUna regola automatica ha notato: «${domanda.titolo}». ${domanda.fatti} Qual è la spiegazione più probabile, quale l'alternativa, e che cosa potrei segnare per distinguerle?`
+          : dati,
+      );
     }
+    const corr = i.pastoId ? this.a.prendi('pasto', i.pastoId)?.d : undefined;
     const testo = i.spesa
       ? `${promptScontrino()}\n\nEcco lo scontrino${i.foto.length > 1 ? ', a pezzi dall’alto in basso' : ''}. ${i.testo}`.trim()
-      : `${this.prompt()}\n\nEcco il pasto: ${i.testo || 'guarda la foto'}`;
+      : `${this.prompt()}\n\n${corr ? `Questo pasto è già registrato:\n${JSON.stringify({ ciba: 2, pasti: [esporta(corr, corr.voci)] })}\n\nCorreggilo così e rimanda il JSON intero: ${i.testo}` : `Ecco il pasto: ${i.testo || 'guarda la foto'}`}`;
     if (telefono) {
       const foto = [];
       for (const f of i.foto) {
@@ -598,6 +699,11 @@ class App {
     i.portato = Date.now();
     i.errore = undefined;
     await this.salvaInvii();
+  }
+  /** In modalità chat ogni messaggio parte subito verso la chat, e qui resta la scheda per incollare la risposta. */
+  private async inviaAllaChat() {
+    const i = this.invii.at(-1);
+    if (i?.stato === 'coda') await this.portaAltrove(i.id);
   }
   prompt() {
     return promptEsterno(this.pref.promptAlimenti ? this.a : undefined);
@@ -619,6 +725,7 @@ class App {
     }));
   }
   private async smaltisciOra() {
+    if (this.inChat()) return;
     if (this.lavora) return;
     this.lavora = true;
     const tabella = await this.tabella().catch(() => undefined);
@@ -865,6 +972,13 @@ class App {
           ? new Date(inv.creato)
           : dataDi(inv.giorno);
     const l = inv && !inv.spesa ? leggi(trovaJson(testo), quando) : letto;
+    // Era la correzione di un pasto già segnato: la risposta lo sostituisce, non ne aggiunge un altro.
+    if (inv?.pastoId && this.a.prendi('pasto', inv.pastoId))
+      l.azioni = l.azioni.map((z, i) => {
+        if (z.tipo !== 'pasto' || l.azioni.findIndex(y => y.tipo === 'pasto') !== i) return z;
+        const { giorno: _g, ora: _o, momento: _m, ...pasto } = z.pasto;
+        return { tipo: 'correggi' as const, id: inv.pastoId!, pasto };
+      });
     // Lo stesso testo incollato due volte non raddoppia niente: si mostra quello che c'è già.
     const h = impronta(testo);
     const visti = ((await leggiCosa<{ h: string; ids: string[]; t: number }[]>('importati')) ?? []).filter(
@@ -887,6 +1001,10 @@ class App {
       });
       return 0;
     }
+    if (senzaValori(l, this.a) && this.inChat())
+      throw new ErroreJson(
+        'In questa risposta mancano i valori: chiedi alla chat di rimandare il JSON completo, con per_100g.',
+      );
     if (senzaValori(l, this.a)) {
       this.invii.push({
         id: nuovoId(),
@@ -918,6 +1036,7 @@ class App {
   }
   /** Quello che c'era è già salvato; quello che manca lo stima il modello, quando risponde. */
   private completa(e: Esito) {
+    if (this.inChat()) return;
     const oggi = giornoDi(new Date());
     const nuovo = (x: Partial<Invio>) =>
       this.invii.push({
@@ -1051,6 +1170,7 @@ class App {
   /** Un prodotto letto dal codice a barre: entra nel pasto appena segnato, se è dello stesso momento, altrimenti ne fa uno. */
   async mangiaProdotto(id: string, d: Alimento, grammi: number, giorno: string) {
     await this.metti('alimento', id, d);
+    void this.riempi(id);
     const ora = giorno === giornoDi(new Date()) ? oraDi(new Date()) : '12:00';
     const momento = momentoDa(ora);
     const min = (o: string) => Number(o.slice(0, 2)) * 60 + Number(o.slice(3, 5));

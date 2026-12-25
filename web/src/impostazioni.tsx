@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import qrcode from 'qrcode-generator';
 import { Check, Copy, Download, Laptop, Plus, Smartphone, Upload, Watch, X } from 'lucide-react';
+import { SceltaModo } from './scelta.tsx';
 import { Cervelli } from './cervelli.tsx';
 import { chiama, type StatoPc } from './pc.ts';
 import type { Vai } from './main.tsx';
@@ -8,13 +9,12 @@ import { giornoDi, nuovoId, dataDi, oraDi } from '../../nucleo/calcoli.ts';
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
 import { ALLERGENI, ATTIVITA, partenza } from '../../nucleo/persona.ts';
 import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
-import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato } from '../../nucleo/formato.ts';
+import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
 import { promptScontrino } from '../../nucleo/prompt.ts';
 import type { Profilo, Riga } from '../../nucleo/tipi.ts';
 import { app, useApp, type Preferenze } from './stato.ts';
 import { copia, nativo, salvaFile, telefono } from './guscio.ts';
 import { dataMedia } from './pezzi.tsx';
-import { esporta } from './pasto.tsx';
 import { giorniDetti } from './ripete.tsx';
 
 const Gruppo = ({ t, children, nota }: { t: string; children: ReactNode; nota?: ReactNode }) => (
@@ -79,7 +79,8 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
         <h1>Impostazioni</h1>
       </header>
       <Gruppo t="Chi capisce i pasti">
-        <Cervelli apri={apri} locale={!!pc?.locale} />
+        <SceltaModo apri={apri} />
+        {!a.inChat() && <Cervelli apri={apri} locale={!!pc?.locale} />}
       </Gruppo>
       {telefono && <Corpo />}
       {telefono && <Chiusa />}

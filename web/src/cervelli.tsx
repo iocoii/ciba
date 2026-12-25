@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp, Check, ChevronRight, KeyRound, Laptop, Plus, Trash2 } from 'lucide-react';
 import { host, indirizzoBuono, LUNA, nomeCervello, type Cervello } from '../../nucleo/cervelli.ts';
-import { FORNITORI } from '../../nucleo/motori.ts';
+import { FORNITORI, modelloBuono } from '../../nucleo/motori.ts';
 import { giornoDi, nuovoId, oraDi } from '../../nucleo/calcoli.ts';
 import { quantoFa } from '../../nucleo/band.ts';
 import { app, useApp } from './stato.ts';
@@ -131,6 +131,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
     try {
       const l = await a.modelliDi({ id: mio, fornitore: f, base: indirizzo, modello: m }, k.trim() || undefined);
       setLista(l);
+      if (!m.trim() || !l.includes(m.trim())) setM(q => modelloBuono(l) || q);
       setDice(l.length ? null : { t: 'Non mi dice quali modelli ha: scrivi tu il nome.' });
     } catch (x) {
       setLista(null);
@@ -225,6 +226,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
     );
   return (
     <Foglio titolo={c0 ? nomeCervello(c0) : 'Aggiungi un fornitore'} chiudi={annulla} alto>
+      {!c0 && !f && <p className="detto-da">Scegli dove hai già un account, o dove vuoi crearlo.</p>}
       {!c0 && (
         <div className="pastiglie">
           {FORNITORI.map(x => (
@@ -253,6 +255,19 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
             x.preventDefault();
             void salva();
           }}>
+          {!c0 && F?.dove && (
+            <ol className="tre-passi tutto">
+              <li>
+                Apri{' '}
+                <a href={`https://${F.dove}`} target="_blank" rel="noreferrer">
+                  {F.dove}
+                </a>{' '}
+                ed entra col tuo account.
+              </li>
+              <li>Crea una chiave nuova («Create API key») e copiala: di solito si vede una volta sola.</li>
+              <li>Incollala qui sotto. Resta cifrata su questo {telefono ? 'telefono' : 'computer'}.</li>
+            </ol>
+          )}
           {f === 'altro' && (
             <label className="tutto">
               Indirizzo

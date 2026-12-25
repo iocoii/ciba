@@ -172,3 +172,18 @@ export async function modelliApi(c: ConfigApi, chiave: string, http: Http): Prom
     .filter(Boolean)
     .sort();
 }
+
+/** Chi incolla la sua prima chiave non deve conoscere i nomi: si propone il più recente fra i piccoli e veloci. Vuoto se non se ne riconosce uno. */
+export function modelloBuono(l: string[]): string {
+  const no =
+    /embed|tts|audio|image|live|preview|exp\b|experimental|vision-only|search|realtime|transcri|moderation|instruct|codex|nano|\d{4}-?\d{2}-?\d{2}$/i;
+  const si = [/flash(?!.*lite)/i, /haiku/i, /luna/i, /\bmini\b|-mini/i, /small/i, /flash-lite/i];
+  const versione = (m: string) => Number(/(\d+(?:[.-]\d{1,2})?)/.exec(m)?.[1].replace('-', '.') ?? 0);
+  for (const r of si) {
+    const x = l
+      .filter(m => r.test(m) && !no.test(m))
+      .sort((a, b) => versione(b) - versione(a) || a.length - b.length)[0];
+    if (x) return x;
+  }
+  return '';
+}

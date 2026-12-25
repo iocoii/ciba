@@ -18,6 +18,7 @@ const REGOLE_STIMA = `COME STIMARE
 - Un peso detto per pasta, riso e legumi fra 50 e 130 g è quasi sempre a crudo: usa l'alimento secco con i valori del secco e scrivilo nel nome («pasta di semola, secca»). Senza peso, stima il piatto cotto («pasta di semola, cotta»).
 - Scomponi i piatti negli ingredienti che contano (di solito da 2 a 7) e includi i condimenti che quel piatto ha normalmente, soprattutto l'olio. Un prodotto confezionato o di marca resta una voce sola, con i valori della sua etichetta.
 - Nelle foto usa piatti (26 cm), posate, mani e confezioni come metro. Se c'è un'etichetta nutrizionale leggi i numeri veri e metti "fonte":"etichetta".
+- Se più foto mostrano lo stesso piatto su una bilancia, con un ingrediente aggiunto ogni volta, il peso di ognuno è la differenza fra due letture del display: mettilo con "come":"detta". Se la bilancia segna anche il piatto vuoto, la prima lettura non è cibo.
 - min e max dicono quanto sei incerto sui grammi: stretti se la quantità è detta, larghi se tiri a indovinare.
 - per_100g sono i valori di 100 g dell'alimento nello stato in cui l'hai pesato (cotto o secco). Tutte le chiavi, con le unità scritte nel nome. null solo se non ne hai proprio idea. L'energia deve tornare con i macro.
 - "bevanda":true se l'alimento si beve. caffeina_mg conta per caffè, tè, cola, energy drink e cioccolato.
