@@ -1,0 +1,82 @@
+{
+  "controllati": "2026-12-25",
+  "paesi": {
+    "IT": {
+      "emergenza": "112",
+      "chi": [
+        {
+          "nome": "SOS Disturbi Alimentari",
+          "tel": "800 180 969",
+          "dice": "Gratuito e anonimo, lun–ven 9–21",
+          "sito": "https://sosdisturbialimentari.it/"
+        },
+        {
+          "nome": "Centri di cura vicino a te",
+          "dice": "La mappa dell’Istituto Superiore di Sanità",
+          "sito": "https://piattaformadisturbialimentari.iss.it/"
+        }
+      ]
+    },
+    "GB": {
+      "emergenza": "999",
+      "chi": [
+        {
+          "nome": "Beat",
+          "tel": "0808 801 0677",
+          "dice": "Eating disorders helpline",
+          "sito": "https://www.beateatingdisorders.org.uk/"
+        }
+      ]
+    },
+    "US": {
+      "emergenza": "911",
+      "chi": [
+        {
+          "nome": "ANAD",
+          "tel": "1 888 375 7767",
+          "dice": "Free eating disorders helpline",
+          "sito": "https://anad.org/"
+        },
+        {
+          "nome": "988 Lifeline",
+          "tel": "988",
+          "dice": "In a crisis, call or text",
+          "sito": "https://988lifeline.org/"
+        }
+      ]
+    },
+    "DE": {
+      "emergenza": "112",
+      "chi": [
+        {
+          "nome": "Beratungstelefon Essstörungen",
+          "tel": "0221 892031",
+          "dice": "Mo–Do 10–22, Fr–So 10–18 Uhr",
+          "sito": "https://essstoerungen.bioeg.de/"
+        }
+      ]
+    },
+    "FR": {
+      "emergenza": "112",
+      "chi": [
+        {
+          "nome": "Anorexie Boulimie, Info Écoute",
+          "tel": "09 69 325 900",
+          "dice": "Numéro non surtaxé",
+          "sito": "https://www.ffab.fr/"
+        }
+      ]
+    },
+    "ES": {
+      "emergenza": "112",
+      "chi": [
+        {
+          "nome": "FEACAB",
+          "tel": "976 389 575",
+          "dice": "Teléfono de información y ayuda",
+          "sito": "https://feacab.org/"
+        }
+      ]
+    }
+  }
+}

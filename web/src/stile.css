@@ -5604,3 +5604,73 @@ a.copia-riga > svg {
 .unita em {
   white-space: nowrap;
 }
+
+/* L'avviso per chi mangia troppo poco o troppo spesso tantissimo: calmo, non rosso. */
+.riguardo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% - 32px);
+  margin: 8px 16px 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--carta);
+  text-align: left;
+}
+.riguardo > svg {
+  flex: none;
+}
+.riguardo span {
+  flex: 1;
+  min-width: 0;
+}
+.riguardo b {
+  display: block;
+  font: 660 17px/1.25 var(--num);
+}
+.riguardo small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  opacity: 0.82;
+}
+.riguardo.piano {
+  width: 100%;
+  margin: 12px 0;
+  background: var(--carta2);
+  color: var(--ink);
+}
+.testo-riguardo p {
+  font-size: 16.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.testo-riguardo p + p {
+  margin-top: 12px;
+}
+.testo-riguardo h3 {
+  margin: 22px 0 6px;
+  font: 680 19px/1.25 var(--num);
+}
+.testo-riguardo .subito {
+  margin-top: 18px;
+  font-weight: 600;
+}
+.testo-riguardo .subito a {
+  color: inherit;
+  text-decoration: underline;
+}
+.fine-riguardo {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  justify-items: center;
+}
+.fine-riguardo .principale {
+  width: 100%;
+}
+.fine-riguardo .link {
+  min-height: 48px;
+}

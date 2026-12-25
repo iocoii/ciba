@@ -8,11 +8,12 @@ import { join } from 'node:path';
 import { leggi, sembraJson, trovaJson } from '../nucleo/json.ts';
 import { annulla, applica } from '../nucleo/applica.ts';
 import type { Cervello } from '../nucleo/cervelli.ts';
-import { Archivio, nonTorna, somma } from '../nucleo/calcoli.ts';
+import { Archivio, nonTorna, somma, spostaGiorno } from '../nucleo/calcoli.ts';
 import { bandDi, pocoPortata, quantoFa, righeBand, statoBand } from '../nucleo/band.ts';
 import { datiPerAnalisi } from '../nucleo/formato.ts';
 import type { Riga } from '../nucleo/tipi.ts';
 import { conEstremo, conGrammi, fasciaGiorno, fasciaPasto, margineDopo, pastoConEstremo } from '../nucleo/margine.ts';
+import { daDire, paeseDi, riguardo } from '../nucleo/riguardo.ts';
 import { CODEX } from '../nucleo/casa.ts';
 import { regolaBere, totaleBere } from '../nucleo/bere.ts';
 const ora = new Date(2026, 11, 23, 21, 0);
@@ -2261,5 +2262,77 @@ test('dal rapporto sui bug: date impossibili, fusi orari, unità attaccate, movi
       fonte: 'file',
     }),
     [],
+  );
+});
+
+test('troppo poco o tantissimo per tanti giorni: si dice, ma nel dubbio si tace', () => {
+  const io = { sesso: 'f', altezza_cm: 165, anno_nascita: new Date().getFullYear() - 25, attivita: 1.4 };
+  const oggi = '2026-12-23';
+  // riposo 1314 a 57 kg: «poco» è sotto 1183. Consumo 1840: «tanto» è sopra 2944.
+  const fa = (
+    kcal: (number | null)[],
+    o: { kg?: number; p?: object; margine?: [number, number]; detto?: boolean; oggiDetto?: boolean } = {},
+  ) => {
+    const a = new Archivio();
+    const metti = (t: string, id: string, d: unknown) =>
+      a.righe.set(`${t}/${id}`, { t, id, agg: 1, d } as unknown as Riga);
+    metti('profilo', 'io', { ...io, ...o.p });
+    if (o.kg !== 0) metti('peso', '2026-11-20', { giorno: '2026-11-20', kg: o.kg ?? 57 });
+    kcal.forEach((k, i) => {
+      if (k == null) return;
+      const giorno = spostaGiorno(oggi, -i);
+      for (const [momento, ora_] of [
+        ['pranzo', '13:00'],
+        ['cena', '20:00'],
+      ])
+        metti('pasto', `${giorno}-${momento}`, {
+          giorno,
+          ora: ora_,
+          momento,
+          titolo: 'x',
+          voci: [{ nome: 'x', alimento: 'x', grammi: 100, come: 'stimata', per100: { energia_kcal: k / 2 } }],
+          ...(o.margine ? { margine: { min: (k * o.margine[0]) / 2, max: (k * o.margine[1]) / 2 } } : {}),
+          fonte: { tipo: 'json' },
+          creato: 1,
+        });
+      if (o.detto !== false && (i || o.oggiDetto !== false)) metti('giorno', giorno, { completo: true });
+    });
+    return a;
+  };
+  const tipo = (a: Archivio) => riguardo(a, ora)?.tipo ?? null;
+  assert.equal(tipo(fa([900, 900, 900, 900])), 'poco');
+  assert.equal(tipo(fa([900, 900, 900])), null);
+  assert.equal(tipo(fa([1300, 1300, 1300, 1300, 1300, 1300, 1300])), null);
+  // Il margine è a favore di chi mangia, e oggi conta solo se è stato chiuso.
+  assert.equal(tipo(fa([1000, 1000, 1000, 1000, 1000], { margine: [0.8, 1.3] })), null);
+  assert.equal(tipo(fa([900, 900, 900, 900], { oggiDetto: false })), null);
+  // Sottopeso: bastano tre giorni. Peso alto: una dieta da 1500 non fa scattare niente.
+  assert.equal(tipo(fa([900, 900, 900], { kg: 48 })), 'poco');
+  assert.equal(tipo(fa([1500, 1500, 1500, 1500, 1500, 1500, 1500], { kg: 120 })), null);
+  // Minorenne e gravidanza, dove le formule tacciono: l'avviso c'è lo stesso. Senza dati sul corpo, solo sotto 800.
+  assert.equal(tipo(fa([900, 900, 900, 900], { p: { anno_nascita: new Date().getFullYear() - 15 } })), 'poco');
+  assert.equal(tipo(fa([900, 900, 900, 900], { p: { gravidanza: true } })), 'poco');
+  assert.equal(tipo(fa([900, 900, 900, 900], { kg: 0 })), null);
+  assert.equal(tipo(fa([700, 700, 700, 700], { kg: 0 })), 'poco');
+  // Tantissimo: quattro giorni in una settimana di feste no, sparsi in un mese sì.
+  const N = 1900,
+    T = 3300;
+  assert.equal(tipo(fa([T, T, T, T, N, N])), null);
+  assert.equal(tipo(fa([T, N, N, N, N, N, N, N, T, N, N, N, N, N, N, T, N, N, N, N, N, N, T])), 'tanto');
+  assert.equal(tipo(fa([900, T, 900, T, 900, T])), 'onde');
+  // Giorni supposti completi: lo si dice, così chi ha dimenticato qualcosa la segna.
+  assert.equal(riguardo(fa([null, 900, 900, 900, 900], { detto: false }), ora)?.supposti, true);
+  // Letto: tace due settimane. «Non è il mio caso»: due mesi.
+  const visto = (id: string, giorno: string) => {
+    const a = fa([900, 900, 900, 900]);
+    a.righe.set(`visto/${id}`, { t: 'visto', id, agg: 1, d: { giorno } } as unknown as Riga);
+    return daDire(a, ora)?.tipo ?? null;
+  };
+  assert.equal(visto('riguardo-poco', '2026-12-15'), null);
+  assert.equal(visto('riguardo-poco', '2026-12-09'), 'poco');
+  assert.equal(visto('riguardo-no', '2026-11-10'), null);
+  assert.deepEqual(
+    [paeseDi(['it-IT', 'en']), paeseDi(['en-US']), paeseDi(['en']), paeseDi(['pt-BR']), paeseDi(['de'])],
+    ['IT', 'US', null, null, 'DE'],
   );
 });

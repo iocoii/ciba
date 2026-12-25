@@ -10,4 +10,5 @@ First public release.
 - Optional shopping list by aisle, with ideas from what you are missing.
 - Steps, sleep and heart rate from Health Connect.
 - Meal reminders that stay silent when the meal is already there.
+- A careful notice, with helplines by country, when completed days show very little food for most of a week, or very large amounts again and again.
 - English, Italian, Spanish, German and French.

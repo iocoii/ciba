@@ -6,6 +6,7 @@ import { app, useApp, type Invio } from './stato.ts';
 import { Curva } from './curva.tsx';
 import { Contatori } from './bere.tsx';
 import { GiornoCompleto, RigaCorpo } from './corpo.tsx';
+import { CartaRiguardo, useRiguardo } from './riguardo.tsx';
 import { bandDi } from '../../nucleo/band.ts';
 import { buco, completo, obiettivo } from '../../nucleo/corpo.ts';
 import { fasciaGiorno, fasciaPasto, type Fascia } from '../../nucleo/margine.ts';
@@ -397,6 +398,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
   const inv = a.invii.filter(i => !i.pastoId && !i.spesa && (i.giorno === giorno || giorno === oggi));
   const b = bandDi(a.a, giorno);
   const fine = completo(a.a, giorno);
+  const cura = useRiguardo();
   const peso = a.a.prendi('peso', giorno)?.d.kg;
   const daBand = [
     b?.passi && [n0(b.passi), 'passi'],
@@ -418,6 +420,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         </button>
       )}
       {giorno === oggi && <GuastoInOggi apri={apri} />}
+      {giorno === oggi && cura && <CartaRiguardo r={cura} apri={apri} />}
       <Contatori giorno={giorno} apri={apri} />
       <RigaCorpo giorno={giorno} apri={apri} />
       {giorno === oggi && (
@@ -426,7 +429,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           <RigaSettimana apri={apri} />
           <Buco />
           <CiStaInOggi />
-          <UnSegnale apri={apri} />
+          {!cura && <UnSegnale apri={apri} />}
         </>
       )}
       {inv
@@ -479,7 +482,7 @@ export function Oggi({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           </p>
         </div>
       )}
-      {a.a.pastiDel(giorno).length > 0 && <GiornoCompleto giorno={giorno} {...fine} />}
+      {a.a.pastiDel(giorno).length > 0 && <GiornoCompleto giorno={giorno} {...fine} apri={apri} />}
       {a.pref.copiaGiorno && giorno < oggi && a.a.pastiDel(giorno).length > 0 && (
         <button className="secondario copia-giorno" onClick={() => void app.copiaGiorno(giorno)}>
           <Copy size={17} />

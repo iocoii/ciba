@@ -27,6 +27,7 @@ import { nativo, telefono, vibra } from './guscio.ts';
 import { esempio } from './vetrina.ts';
 import { FasciaEsempio } from './fascia.tsx';
 import { daB64 } from './foto.ts';
+import { FoglioRiguardo } from './riguardo.tsx';
 
 export type FoglioT =
   | { tipo: 'pasto'; id: string }
@@ -35,6 +36,7 @@ export type FoglioT =
   | { tipo: 'bere'; giorno: string }
   | { tipo: 'corpo'; giorno: string }
   | { tipo: 'peso' }
+  | { tipo: 'riguardo' }
   | { tipo: 'settimana'; lun: string }
   | { tipo: 'cervello'; id: string | null }
   | { tipo: 'imp'; k: Blocco }
@@ -275,6 +277,7 @@ function Ciba() {
       {f?.tipo === 'imp' && <FoglioImpostazioni key={f.k} k={f.k} chiudi={chiudi} apri={apri} />}
       {f?.tipo === 'settimana' && <FoglioSettimana lun={f.lun} chiudi={chiudi} apri={apri} />}
       {f?.tipo === 'peso' && <FoglioPeso chiudi={chiudi} />}
+      {f?.tipo === 'riguardo' && <FoglioRiguardo chiudi={chiudi} />}
       {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} etichetta={f.etichetta} chiudi={chiudi} />}
       {f?.tipo === 'bere' && <FoglioBere giorno={f.giorno} chiudi={chiudi} />}
       {f?.tipo === 'json' && <FoglioJson iniziale={f.testo} perche={f.perche} spesa={f.spesa} chiudi={chiudi} />}

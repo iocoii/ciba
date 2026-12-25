@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Activity, Check, ChevronRight, Footprints, Minus, Moon, Plus, Scale, Watch } from 'lucide-react';
 import { dataDi, giornoDi } from '../../nucleo/calcoli.ts';
 import { bandDi, leggiFasi, quantoFa } from '../../nucleo/band.ts';
+import { daDire } from '../../nucleo/riguardo.ts';
 import { hm, inOre, quadro, SOGLIA_LETTO, type Quadro, saltoPeso } from '../../nucleo/corpo.ts';
 import { FasciaConsumo, GraficoPeso, Meta } from './peso.tsx';
 import { useApp } from './stato.ts';
@@ -40,7 +41,17 @@ export function RigaCorpo({ giorno, apri }: { giorno: string; apri: Vai['apri'] 
 }
 
 /** Il giorno è tutto qui? Le medie contano solo i giorni completi. */
-export function GiornoCompleto({ giorno, si, detto }: { giorno: string; si: boolean; detto: boolean }) {
+export function GiornoCompleto({
+  giorno,
+  si,
+  detto,
+  apri,
+}: {
+  giorno: string;
+  si: boolean;
+  detto: boolean;
+  apri: Vai['apri'];
+}) {
   const a = useApp();
   const oggi = giorno === giornoDi(new Date());
   if (oggi && !si && new Date().getHours() < 17) return null;
@@ -50,7 +61,10 @@ export function GiornoCompleto({ giorno, si, detto }: { giorno: string; si: bool
       aria-pressed={si}
       onClick={() => {
         vibra(8);
-        void a.completo(giorno, !si);
+        // Chiuso il giorno, se è uno di troppi così lo si dice subito.
+        void a.completo(giorno, !si).then(() => {
+          if (!si && daDire(a.a)) apri({ tipo: 'riguardo' });
+        });
       }}>
       <i>{si && <Check size={15} strokeWidth={3} />}</i>
       <span>{si ? 'Giorno completo' : 'Manca qualcosa'}</span>

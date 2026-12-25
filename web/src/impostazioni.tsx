@@ -4,6 +4,7 @@ import {
   Bell,
   Check,
   ChevronRight,
+  HeartHandshake,
   Copy,
   Download,
   HardDrive,
@@ -258,6 +259,14 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
           );
         })}
       </div>
+      <button className="riguardo piano" onClick={() => apri({ tipo: 'riguardo' })}>
+        <HeartHandshake size={24} />
+        <span>
+          <b>Se il cibo diventa un peso</b>
+          <small>Con chi puoi parlarne</small>
+        </span>
+        <ChevronRight size={18} />
+      </button>
     </div>
   );
 }
