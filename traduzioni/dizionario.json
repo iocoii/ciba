@@ -13480,5 +13480,278 @@
 "es": "A partir de ahí cuéntale las comidas a ese chat, con palabras o fotos. En una foto pon un tenedor junto al plato: ayuda a ver las cantidades.",
 "de": "Ab dann erzählst du diesem Chat deine Mahlzeiten, in Worten oder Fotos. Leg auf Fotos eine Gabel neben den Teller: Das hilft, die Mengen zu erkennen.",
 "fr": "À partir de là, raconte tes repas à ce chat, avec des mots ou des photos. Sur une photo, mets une fourchette à côté de l’assiette : ça aide à voir les quantités."
+},
+"I tuoi numeri li scrivi nella prossima pagina. Questi dati servono solo per vitamine e minerali.": {
+"it": "I tuoi numeri li scrivi nella prossima pagina. Questi dati servono solo per vitamine e minerali.",
+"en": "You write your own numbers on the next page. These details are only used for vitamins and minerals.",
+"es": "Tus números los escribes en la página siguiente. Estos datos solo sirven para vitaminas y minerales.",
+"de": "Deine Zahlen trägst du auf der nächsten Seite ein. Diese Angaben dienen nur für Vitamine und Mineralstoffe.",
+"fr": "Tes chiffres, tu les écris à la page suivante. Ces données ne servent que pour les vitamines et les minéraux."
+},
+"I tuoi numeri": {
+"it": "I tuoi numeri",
+"en": "Your numbers",
+"es": "Tus números",
+"de": "Deine Zahlen",
+"fr": "Tes chiffres"
+},
+"Veloce, consigliato": {
+"it": "Veloce, consigliato",
+"en": "Quick, recommended",
+"es": "Rápido, recomendado",
+"de": "Schnell, empfohlen",
+"fr": "Rapide, conseillé"
+},
+"Cinque cose su di te, un minuto": {
+"it": "Cinque cose su di te, un minuto",
+"en": "Five things about you, one minute",
+"es": "Cinco cosas sobre ti, un minuto",
+"de": "Fünf Angaben zu dir, eine Minute",
+"fr": "Cinq choses sur toi, une minute"
+},
+"Approfondito": {
+"it": "Approfondito",
+"en": "Detailed",
+"es": "Detallado",
+"de": "Ausführlich",
+"fr": "Approfondi"
+},
+"Anche lavoro, passi e sport": {
+"it": "Anche lavoro, passi e sport",
+"en": "Also work, steps and sport",
+"es": "También trabajo, pasos y deporte",
+"de": "Auch Arbeit, Schritte und Sport",
+"fr": "Aussi travail, pas et sport"
+},
+"A mano": {
+"it": "A mano",
+"en": "By hand",
+"es": "A mano",
+"de": "Von Hand",
+"fr": "À la main"
+},
+"I numeri li ho già, miei o di chi mi segue": {
+"it": "I numeri li ho già, miei o di chi mi segue",
+"en": "I already have the numbers, mine or from whoever follows me",
+"es": "Ya tengo los números, míos o de quien me lleva",
+"de": "Ich habe die Zahlen schon, eigene oder von meiner Fachperson",
+"fr": "J’ai déjà les chiffres, les miens ou ceux de qui me suit"
+},
+"Come vuoi gli obiettivi": {
+"it": "Come vuoi gli obiettivi",
+"en": "How you want your targets",
+"es": "Cómo quieres los objetivos",
+"de": "Wie du deine Ziele möchtest",
+"fr": "Comment tu veux tes objectifs"
+},
+"Il tuo lavoro o lo studio": {
+"it": "Il tuo lavoro o lo studio",
+"en": "Your work or study",
+"es": "Tu trabajo o estudio",
+"de": "Deine Arbeit oder dein Studium",
+"fr": "Ton travail ou tes études"
+},
+"Seduto": {
+"it": "Seduto",
+"en": "Sitting",
+"es": "Sentado",
+"de": "Sitzend",
+"fr": "Assis"
+},
+"ufficio, studio, guida": {
+"it": "ufficio, studio, guida",
+"en": "office, study, driving",
+"es": "oficina, estudio, conducir",
+"de": "Büro, Studium, Fahren",
+"fr": "bureau, études, conduite"
+},
+"In piedi": {
+"it": "In piedi",
+"en": "On your feet",
+"es": "De pie",
+"de": "Im Stehen",
+"fr": "Debout"
+},
+"negozio, cucina, corsia": {
+"it": "negozio, cucina, corsia",
+"en": "shop, kitchen, hospital ward",
+"es": "tienda, cocina, planta de hospital",
+"de": "Laden, Küche, Pflege",
+"fr": "magasin, cuisine, hôpital"
+},
+"Di fatica": {
+"it": "Di fatica",
+"en": "Heavy work",
+"es": "Pesado",
+"de": "Körperlich schwer",
+"fr": "Physique"
+},
+"cantiere, campi, traslochi": {
+"it": "cantiere, campi, traslochi",
+"en": "building site, farming, removals",
+"es": "obra, campo, mudanzas",
+"de": "Baustelle, Feldarbeit, Umzüge",
+"fr": "chantier, champs, déménagements"
+},
+"Nessuno": {
+"it": "Nessuno",
+"en": "None",
+"es": "Ninguno",
+"de": "Keine",
+"fr": "Aucun"
+},
+"adesso non lavoro": {
+"it": "adesso non lavoro",
+"en": "not working right now",
+"es": "ahora no trabajo",
+"de": "arbeite gerade nicht",
+"fr": "je ne travaille pas en ce moment"
+},
+"Passi al giorno, senza lo sport": {
+"it": "Passi al giorno, senza lo sport",
+"en": "Steps a day, without sport",
+"es": "Pasos al día, sin el deporte",
+"de": "Schritte am Tag, ohne Sport",
+"fr": "Pas par jour, sans le sport"
+},
+"Usa i passi della band: {0} al giorno": {
+"it": "Usa i passi della band: {0} al giorno",
+"en": "Use the steps from your band: {0} a day",
+"es": "Usa los pasos de la pulsera: {0} al día",
+"de": "Schritte vom Armband übernehmen: {0} am Tag",
+"fr": "Utilise les pas du bracelet : {0} par jour"
+},
+"Non li sai? Lascia vuoto: conto un’ora di cammino al giorno.": {
+"it": "Non li sai? Lascia vuoto: conto un’ora di cammino al giorno.",
+"en": "Don’t know? Leave it empty: I’ll count one hour of walking a day.",
+"es": "¿No los sabes? Déjalo vacío: cuento una hora de caminata al día.",
+"de": "Weißt du nicht? Lass es leer: Ich rechne mit einer Stunde Gehen am Tag.",
+"fr": "Tu ne sais pas ? Laisse vide : je compte une heure de marche par jour."
+},
+"Lo sport": {
+"it": "Lo sport",
+"en": "Sport",
+"es": "El deporte",
+"de": "Sport",
+"fr": "Le sport"
+},
+"Pesi": {
+"it": "Pesi",
+"en": "Weights",
+"es": "Pesas",
+"de": "Krafttraining",
+"fr": "Musculation"
+},
+"Corsa, bici, nuoto": {
+"it": "Corsa, bici, nuoto",
+"en": "Running, cycling, swimming",
+"es": "Correr, bici, nadar",
+"de": "Laufen, Rad, Schwimmen",
+"fr": "Course, vélo, natation"
+},
+"Un po’ di tutto": {
+"it": "Un po’ di tutto",
+"en": "A bit of everything",
+"es": "Un poco de todo",
+"de": "Von allem etwas",
+"fr": "Un peu de tout"
+},
+"Ore a settimana": {
+"it": "Ore a settimana",
+"en": "Hours a week",
+"es": "Horas a la semana",
+"de": "Stunden pro Woche",
+"fr": "Heures par semaine"
+},
+"Ore vere a settimana, senza gli spogliatoi": {
+"it": "Ore vere a settimana, senza gli spogliatoi",
+"en": "Real hours a week, without the changing room",
+"es": "Horas reales a la semana, sin contar el vestuario",
+"de": "Echte Stunden pro Woche, ohne Umkleide",
+"fr": "Heures réelles par semaine, sans le vestiaire"
+},
+"Ho delle misure fatte da un professionista": {
+"it": "Ho delle misure fatte da un professionista",
+"en": "I have measurements taken by a professional",
+"es": "Tengo medidas hechas por un profesional",
+"de": "Ich habe Messwerte von einer Fachperson",
+"fr": "J’ai des mesures faites par un professionnel"
+},
+"Consumo a riposo, da calorimetria": {
+"it": "Consumo a riposo, da calorimetria",
+"en": "Resting expenditure, from calorimetry",
+"es": "Gasto en reposo, por calorimetría",
+"de": "Ruheumsatz, aus Kalorimetrie",
+"fr": "Dépense au repos, par calorimétrie"
+},
+"Grasso, da DXA o plicometria": {
+"it": "Grasso, da DXA o plicometria",
+"en": "Body fat, from DXA or skinfolds",
+"es": "Grasa, por DXA o plicometría",
+"de": "Körperfett, aus DXA oder Hautfaltenmessung",
+"fr": "Graisse, par DXA ou plis cutanés"
+},
+"La percentuale di una bilancia di casa non la chiedo: sbaglia di diversi chili, e peggiorerebbe il conto.": {
+"it": "La percentuale di una bilancia di casa non la chiedo: sbaglia di diversi chili, e peggiorerebbe il conto.",
+"en": "I don’t ask for the figure from a home scale: it can be off by several kilos and would make the result worse.",
+"es": "No pido el porcentaje de una báscula de casa: se equivoca en varios kilos y empeoraría el cálculo.",
+"de": "Nach dem Wert einer Haushaltswaage frage ich nicht: Er liegt oft um mehrere Kilo daneben und würde das Ergebnis verschlechtern.",
+"fr": "Je ne demande pas le chiffre d’une balance de maison : elle se trompe de plusieurs kilos et le calcul serait moins bon."
+},
+"Restano questi finché non li cambi: né le pesate né i passi li spostano. Quello che lasci vuoto lo ricavo dal resto, se si può.": {
+"it": "Restano questi finché non li cambi: né le pesate né i passi li spostano. Quello che lasci vuoto lo ricavo dal resto, se si può.",
+"en": "They stay like this until you change them: neither weigh-ins nor steps move them. What you leave empty I work out from the rest, if possible.",
+"es": "Se quedan así hasta que los cambies: ni el peso ni los pasos los mueven. Lo que dejas vacío lo saco del resto, si se puede.",
+"de": "Sie bleiben so, bis du sie änderst: Weder Wiegen noch Schritte verschieben sie. Was du leer lässt, leite ich aus dem Rest ab, wenn es geht.",
+"fr": "Ils restent ainsi jusqu’à ce que tu les changes : ni les pesées ni les pas ne les déplacent. Ce que tu laisses vide, je le déduis du reste, si possible."
+},
+"Due volte su tre quello giusto sta fra": {
+"it": "Due volte su tre quello giusto sta fra",
+"en": "Two times out of three the right one is between",
+"es": "Dos de cada tres veces el correcto está entre",
+"de": "In zwei von drei Fällen liegt der richtige zwischen",
+"fr": "Deux fois sur trois, le bon se situe entre"
+},
+"misurato, come mi hai detto": {
+"it": "misurato, come mi hai detto",
+"en": "measured, as you told me",
+"es": "medido, como me has dicho",
+"de": "gemessen, wie du gesagt hast",
+"fr": "mesuré, comme tu me l’as dit"
+},
+"dalla massa magra misurata": {
+"it": "dalla massa magra misurata",
+"en": "from measured lean mass",
+"es": "a partir de la masa magra medida",
+"de": "aus der gemessenen Magermasse",
+"fr": "à partir de la masse maigre mesurée"
+},
+"con la formula per chi fa sport": {
+"it": "con la formula per chi fa sport",
+"en": "with the formula for people who train",
+"es": "con la fórmula para quien hace deporte",
+"de": "mit der Formel für Sporttreibende",
+"fr": "avec la formule pour les sportifs"
+},
+"cammini circa un’ora al giorno": {
+"it": "cammini circa un’ora al giorno",
+"en": "you walk about an hour a day",
+"es": "caminas más o menos una hora al día",
+"de": "du gehst etwa eine Stunde am Tag",
+"fr": "tu marches environ une heure par jour"
+},
+"Da {0} a {1}": {
+"it": "Da {0} a {1}",
+"en": "From {0} to {1}",
+"es": "De {0} a {1}",
+"de": "Von {0} bis {1}",
+"fr": "De {0} à {1}"
+},
+"Carboidrati e grassi si dividono quello che resta dopo le proteine: cambiando calorie o proteine si spostano da soli. I grassi saturi meglio tenerli sotto": {
+"it": "Carboidrati e grassi si dividono quello che resta dopo le proteine: cambiando calorie o proteine si spostano da soli. I grassi saturi meglio tenerli sotto",
+"en": "Carbs and fat share what is left after protein: change calories or protein and they move by themselves. Saturated fat is best kept under",
+"es": "Hidratos y grasas se reparten lo que queda tras las proteínas: si cambias calorías o proteínas, se mueven solos. Las grasas saturadas, mejor por debajo de",
+"de": "Kohlenhydrate und Fett teilen sich, was nach dem Eiweiß übrig bleibt: Änderst du Kalorien oder Eiweiß, verschieben sie sich von selbst. Gesättigte Fette am besten höchstens",
+"fr": "Glucides et lipides se partagent ce qui reste après les protéines : si tu changes calories ou protéines, ils bougent tout seuls. Les graisses saturées, mieux vaut rester sous"
 }
 }

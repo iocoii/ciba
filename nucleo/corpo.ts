@@ -105,10 +105,11 @@ export function movimento(a: Archivio, giorno: string, adesso = new Date()): Mov
   const b = bandDi(a, giorno),
     ab = abitudini(a, giorno),
     finora = giorno === giornoDi(adesso);
-  const allenamento = a
-    .tutte('attivita')
-    .filter(x => x.d.giorno === giorno)
-    .reduce((s, x) => s + (x.d.kcal ?? 0), 0);
+  const segnati = a.tutte('attivita');
+  const allenamento = segnati.filter(x => x.d.giorno === giorno).reduce((s, x) => s + (x.d.kcal ?? 0), 0);
+  // Gli allenamenti di sempre stanno già nel consumo di base: in più conta solo quello che supera la media del mese prima.
+  const mese = segnati.filter(x => x.d.giorno < giorno && x.d.giorno >= spostaGiorno(giorno, -28));
+  const solito = mese.reduce((s, x) => s + (x.d.kcal ?? 0), 0) / 28;
   let quota = 1;
   if (finora && ab) {
     // Un file porta il totale senza dire fin dove arriva: si confronta con il solito a quest'ora.
@@ -120,7 +121,7 @@ export function movimento(a: Archivio, giorno: string, adesso = new Date()): Mov
   const daBand = b?.kcal && ab?.kcal ? b.kcal - ab.kcal * quota : null;
   const daPassi = b?.passi && ab?.passi ? (b.passi - ab.passi * quota) * KCAL_PASSO : null;
   const misura = daBand ?? daPassi ?? 0;
-  const oltre = Math.max(0, misura, allenamento);
+  const oltre = Math.max(0, misura, allenamento - solito);
   const extra = Math.round((oltre * FIDUCIA) / 10) * 10;
   return {
     passi: b?.passi,
@@ -180,7 +181,8 @@ export function consumo(a: Archivio, fino: string): Consumo {
   const durata = pesi.length > 1 ? Math.round(t(pesi.at(-1)!.giorno) - t(pesi[0].giorno)) : 0;
   const inizio = pesi[0]?.giorno ?? da;
   const giorni: number[] = [];
-  for (let g = inizio; g <= fino; g = spostaGiorno(g, 1))
+  // Il peso di una mattina racconta i giorni prima: quello che si mangia dopo l'ultima pesata non c'entra ancora.
+  for (let g = inizio; g < (pesi.at(-1)?.giorno ?? fino); g = spostaGiorno(g, 1))
     if (completo(a, g).si) {
       const k = sommaPasti(a.pastiDel(g).map(p => p.d)).valori.energia_kcal;
       if (k) giorni.push(k);
@@ -195,9 +197,14 @@ export function consumo(a: Archivio, fino: string): Consumo {
   if (manca.length) return r;
   const mx = media(pesi.map(p => t(p.giorno))),
     my = media(pesi.map(p => p.kg));
-  const pend =
-    pesi.reduce((s, p) => s + (t(p.giorno) - mx) * (p.kg - my), 0) /
-    pesi.reduce((s, p) => s + (t(p.giorno) - mx) ** 2, 0);
+  // La pendenza è quella di mezzo fra tutte le coppie di pesate lontane almeno una settimana: una pesata sbagliata non la sposta.
+  const coppie = pesi.flatMap((x, i) =>
+    pesi
+      .slice(i + 1)
+      .filter(y => t(y.giorno) - t(x.giorno) >= 7)
+      .map(y => (y.kg - x.kg) / (t(y.giorno) - t(x.giorno))),
+  );
+  const pend = mediana(coppie)!;
   const mangiato = media(giorni);
   const dati = mangiato - pend * KCAL_KG;
   // Quanto fidarsi: la dispersione delle pesate attorno alla retta e quella dei giorni. Se si sa chi sei, la formula pesa in proporzione a quanto i dati sono incerti.
@@ -242,7 +249,9 @@ export function obiettivo(a: Archivio, giorno: string, adesso = new Date()): Obi
         ) / 50,
       ) * 50
     : (energiaScelta(p, kg, adesso) ?? null);
-  return { energia: base == null ? null : base + m.extra, base, extra: m.extra, movimento: m, consumo: c, adattato };
+  // Un numero scritto a mano, magari da un medico, resta quello anche se ci si muove di più.
+  const extra = p.livello === 'manuale' ? 0 : m.extra;
+  return { energia: base == null ? null : base + extra, base, extra, movimento: m, consumo: c, adattato };
 }
 
 /** Il peso senza i su e giù: ogni pesata sposta la linea in proporzione a quanto tempo è passato. */

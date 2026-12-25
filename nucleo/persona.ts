@@ -23,10 +23,69 @@ export function rifDi(k: Nutriente, p: Profilo): number | null {
 // ---- fabbisogno di partenza ----
 export const ATTIVITA = [
   { k: 1.4, nome: 'Poco', dice: 'quasi sempre seduto' },
-  { k: 1.55, nome: 'Normale', dice: 'cammini ogni giorno' },
+  { k: 1.55, nome: 'Normale', dice: 'cammini circa un’ora al giorno' },
   { k: 1.7, nome: 'Tanto', dice: 'in piedi, o ti alleni spesso' },
   { k: 1.9, nome: 'Tantissimo', dice: 'lavoro fisico o sport ogni giorno' },
 ] as const;
+/**
+ * Il consumo di un adulto in un giorno: Dietary Reference Intakes 2023, National Academies (doi 10.17226/26818). Quattro equazioni per sesso,
+ * una per ogni livello di attività, ricavate da migliaia di misure con acqua doppiamente marcata: danno il totale, senza moltiplicare niente.
+ * Costante, età, altezza in cm, peso in kg.
+ */
+const DRI: Record<'m' | 'f', [number, number, number, number][]> = {
+  m: [
+    [753.07, -10.83, 6.5, 14.1],
+    [581.47, -10.83, 8.3, 14.94],
+    [1004.82, -10.83, 6.52, 15.91],
+    [-517.88, -10.83, 15.61, 19.11],
+  ],
+  f: [
+    [584.9, -7.01, 5.72, 11.71],
+    [575.77, -7.01, 6.6, 12.14],
+    [710.25, -7.01, 6.54, 12.34],
+    [511.83, -7.01, 9.07, 12.56],
+  ],
+};
+/** Quanto sbagliano su una persona sola, in kcal: lo scarto quadratico medio pubblicato. Circa due persone su tre stanno entro questo. */
+export const SCARTO = { m: 339, f: 246 } as const;
+/** Il centro dei quattro livelli. Fra uno e l'altro si va in linea retta: chi sta in mezzo non salta di 300 kcal per un'ora di sport. */
+const PAL = [1.4, 1.6, 1.75, 2.05];
+/** Quante volte il consumo da fermo costa ogni cosa: FAO/WHO/UNU 2004, tabella 5.1. Gli sport vengono dal Compendium delle attività fisiche. */
+const COSTO = {
+  sonno: 1,
+  casa: (2.3 + 1.5 + 2.1 + 2.8) / 4,
+  cammino: 3.2,
+  resto: 1.4,
+  lavoro: { nessuno: 1.4, seduto: 1.5, piedi: 2.2, fisico: 4.1 },
+  sport: { nessuno: 1.4, forza: 4.2, misto: 6, resistenza: 8 },
+};
+/** Quanto ci si muove, come multiplo del riposo: la giornata messa insieme pezzo per pezzo, senza contare due volte le stesse ore. */
+export function palDi(p: Profilo): number {
+  const i = ATTIVITA.reduce(
+    (b, x, j) => (Math.abs(x.k - (p.attivita ?? 1.55)) < Math.abs(ATTIVITA[b].k - (p.attivita ?? 1.55)) ? j : b),
+    0,
+  );
+  if (p.livello !== 'preciso' || !p.lavoro) return PAL[i];
+  const lavoro = p.lavoro === 'nessuno' ? 0 : Math.min(84, p.lavoro_ore ?? 38) / 7;
+  const sport = p.sport && p.sport !== 'nessuno' ? Math.min(30, p.sport_ore ?? 0) / 7 : 0;
+  // Cento passi al minuto; senza saperli, l'ora di cammino della giornata tipo FAO.
+  const cammino = Math.min(6, (p.passi_solito ?? 6000) / 6000);
+  // Chi lavora in piedi quei passi li fa lavorando: prendono il posto del lavoro, non si sommano.
+  const dentro = p.lavoro === 'piedi' || p.lavoro === 'fisico' ? Math.min(cammino, lavoro) : 0;
+  const resto = Math.max(0, 24 - 8 - 4 - lavoro - sport - (cammino - dentro));
+  const ore = 8 + 4 + lavoro + sport + (cammino - dentro) + resto;
+  const c = COSTO.lavoro[p.lavoro];
+  const tot =
+    8 * COSTO.sonno +
+    4 * COSTO.casa +
+    (lavoro - dentro) * c +
+    dentro * Math.max(c, COSTO.cammino) +
+    (cammino - dentro) * COSTO.cammino +
+    sport * COSTO.sport[p.sport ?? 'nessuno'] +
+    resto * COSTO.resto;
+  // Oltre 2,5 non si regge a lungo: è anche dove si fermano le equazioni.
+  return Math.min(2.5, tot / ore);
+}
 /** La percentuale di grasso, solo se torna col peso e l'altezza: nessun corpo ha più di 28 kg di massa magra per metro quadro, o meno di 11. */
 export function grassoBuono(p: Profilo, kg?: number): number | undefined {
   const g = p.grasso_pct;
@@ -34,18 +93,46 @@ export function grassoBuono(p: Profilo, kg?: number): number | undefined {
   const magra = (kg * (1 - g / 100)) / (p.altezza_cm / 100) ** 2;
   return magra >= 11 && magra <= 28 ? g : undefined;
 }
-/** Quanto si spende da fermi. Con la percentuale di grasso si parte dalla massa magra (Katch-McArdle), altrimenti Mifflin-St Jeor. */
+/** Chi si allena da almeno tre ore a settimana, fra i 18 e i 35 anni: Mifflin lo sottostima in più di metà dei casi. */
+const sportivo = (p: Profilo, eta: number) =>
+  p.livello === 'preciso' && !!p.sport && p.sport !== 'nessuno' && (p.sport_ore ?? 0) >= 3 && eta <= 35;
+/** Da dove viene il consumo da fermo, dal dato migliore al più comune. */
+export function comeRiposo(p: Profilo, kg?: number, oggi = new Date()): 'misurato' | 'magra' | 'sport' | 'corpo' {
+  if (p.livello === 'preciso' && p.riposo_kcal && p.riposo_kcal >= 700 && p.riposo_kcal <= 4000) return 'misurato';
+  if (p.grasso_misurato && grassoBuono(p, kg) != null) return 'magra';
+  return sportivo(p, etaDi(p, oggi) ?? 99) ? 'sport' : 'corpo';
+}
+/**
+ * Quanto si spende da fermi: misurato, se c'è; dalla massa magra, se il grasso l'ha misurato qualcuno per bene (Katch-McArdle);
+ * ten Haaf e Weijs 2014 per chi fa sport (doi 10.1371/journal.pone.0108460); per tutti gli altri Mifflin-St Jeor.
+ */
 export function riposoFormula(p: Profilo, kg?: number, oggi = new Date()): number | null {
   const eta = etaDi(p, oggi);
   if (!kg || !p.altezza_cm || !eta || !p.sesso || eta < 18 || p.gravidanza) return null;
-  const g = grassoBuono(p, kg);
-  if (g != null) return 370 + 21.6 * kg * (1 - g / 100);
+  const come = comeRiposo(p, kg, oggi);
+  if (come === 'misurato') return p.riposo_kcal!;
+  if (come === 'magra') return 370 + 21.6 * kg * (1 - grassoBuono(p, kg)! / 100);
+  if (come === 'sport') return 29.28 + 11.94 * kg + 5.88 * p.altezza_cm - 8.13 * eta + (p.sesso === 'm' ? 191.03 : 0);
   return 10 * kg + 6.25 * p.altezza_cm - 5 * eta + (p.sesso === 'm' ? 5 : -161);
 }
-/** Il consumo di un giorno. È una stima: per una persona sola sbaglia facilmente del 10%, e poi la correggono i dati. */
+/** Il consumo di un giorno. È una stima di partenza: poi la correggono i dati. */
 export function consumoFormula(p: Profilo, kg?: number, oggi = new Date()): number | null {
-  const r = riposoFormula(p, kg, oggi);
-  return r && r * (p.attivita ?? 1.55);
+  const r = riposoFormula(p, kg, oggi),
+    eta = etaDi(p, oggi);
+  if (!r || !kg || !eta) return null;
+  const pal = palDi(p);
+  // Con un riposo misurato si parte da quello. Le equazioni DRI valgono dai 19 anni.
+  if (comeRiposo(p, kg, oggi) === 'misurato' || eta < 19) return r * pal;
+  const di = (i: number) => {
+    const [c, a, h, w] = DRI[p.sesso!][i];
+    return c + a * eta + h * p.altezza_cm! + w * kg;
+  };
+  const j = PAL.findIndex(x => x >= pal);
+  if (j === 0) return di(0);
+  if (j < 0) return di(3);
+  const q = (pal - PAL[j - 1]) / (PAL[j] - PAL[j - 1]);
+  // Mai sotto il minimo con cui si vive muovendosi poco: a pesi estremi una retta può sbagliare.
+  return Math.max(r * 1.2, di(j - 1) * (1 - q) + di(j) * q);
 }
 
 // ---- quando un numero può fare male, o è scritto male ----

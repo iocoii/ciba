@@ -28,7 +28,7 @@ import { soloWeb } from './vetrina.ts';
 import type { Vai } from './main.tsx';
 import { giornoDi, nuovoId, dataDi, oraDi, ultimoPeso } from '../../nucleo/calcoli.ts';
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
-import { ALLERGENI, ATTIVITA, energiaScelta, grassoBuono } from '../../nucleo/persona.ts';
+import { ALLERGENI, ATTIVITA, energiaScelta } from '../../nucleo/persona.ts';
 import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
 import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
 import { promptScontrino } from '../../nucleo/prompt.ts';
@@ -39,6 +39,7 @@ import { dataMedia, Foglio, n0 } from './pezzi.tsx';
 import { nomeCervello } from '../../nucleo/cervelli.ts';
 import { macroDi, piano } from '../../nucleo/piano.ts';
 import { Consiglio, Mete } from './piano.tsx';
+import { AMano, Approfondito, ScegliLivello } from './livelli.tsx';
 import { accesi, ScegliPromemoria } from './promemoria.tsx';
 import { LINGUA, LINGUE } from '../../nucleo/lingua.ts';
 import { Aiuto, REPO } from './aiuto.tsx';
@@ -648,8 +649,15 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
   const conto = piano(p, peso);
   const resto = macroDi(p, p.energia_kcal);
   const auto = { carboidrati_g: resto.carboidrati, grassi_g: resto.grassi } as Partial<Record<keyof Profilo, number>>;
+  const livello = p.livello ?? 'rapido';
   const metti = (x: Partial<Profilo>) => {
     const n = { ...p, ...x };
+    // Chi seguiva il consiglio continua a seguirlo quando cambia un dato; un numero scelto a mano resta.
+    if (conto && n.livello !== 'manuale' && x.energia_kcal === undefined && !('energia_kcal' in x)) {
+      const c = piano(n, peso);
+      if (c && p.energia_kcal === conto.energia) n.energia_kcal = c.energia;
+      if (c && p.proteine_g === conto.proteine) n.proteine_g = c.proteine;
+    }
     void a.metti('profilo', 'io', n);
   };
   const campo = (k: keyof Profilo, nome: string, u: string) => (
@@ -683,34 +691,62 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
           : undefined
       }>
       <div className="obiettivo-c">
-        <Mete p={p} peso={peso} metti={ritmo_kg => metti({ ritmo_kg })} apri={apri} />
-        {p.grasso_pct != null && peso && p.altezza_cm && grassoBuono(p, peso) == null && (
-          <p className="nota-g">La percentuale di grasso non torna con peso e altezza: la ignoro.</p>
-        )}
-        <Consiglio
-          x={conto}
+        <ScegliLivello
           p={p}
-          peso={peso}
-          energia={p.energia_kcal}
-          proteine={p.proteine_g}
-          apri={apri}
-          metti={v =>
-            metti({
-              energia_kcal: v.energia ?? conto?.energia,
-              proteine_g: v.proteine ?? conto?.proteine,
-              ...(v.energia == null && conto ? { ritmo_kg: conto.ritmo } : {}),
-            })
+          metti={k =>
+            metti(
+              k === 'manuale'
+                ? { livello: k, obiettivo_fisso: true }
+                : {
+                    livello: k,
+                    obiettivo_fisso: undefined,
+                    ...(livello === 'manuale'
+                      ? {
+                          carboidrati_g: undefined,
+                          grassi_g: undefined,
+                          energia_kcal: piano({ ...p, livello: k }, peso)?.energia,
+                          proteine_g: piano({ ...p, livello: k }, peso)?.proteine,
+                        }
+                      : {}),
+                  },
+            )
           }
         />
+        {livello === 'preciso' && <Approfondito p={p} peso={peso} metti={metti} />}
+        {livello === 'manuale' ? (
+          <AMano p={p} metti={x => metti({ ...x, obiettivo_fisso: true })} />
+        ) : (
+          <>
+            <Mete p={p} peso={peso} metti={ritmo_kg => metti({ ritmo_kg })} apri={apri} />
+            <Consiglio
+              x={conto}
+              p={p}
+              peso={peso}
+              energia={p.energia_kcal}
+              proteine={p.proteine_g}
+              apri={apri}
+              metti={v =>
+                metti({
+                  energia_kcal: v.energia ?? conto?.energia,
+                  proteine_g: v.proteine ?? conto?.proteine,
+                  ...(v.energia == null && conto ? { ritmo_kg: conto.ritmo } : {}),
+                })
+              }
+            />
+          </>
+        )}
       </div>
       <div className="modulo griglia">
-        {!conto && campo('energia_kcal', 'Energia', 'kcal')}
-        {!conto && campo('proteine_g', 'Proteine', 'g')}
-        {campo('carboidrati_g', 'Carboidrati', 'g')}
-        {campo('grassi_g', 'Grassi', 'g')}
+        {livello !== 'manuale' && (
+          <>
+            {!conto && campo('energia_kcal', 'Energia', 'kcal')}
+            {!conto && campo('proteine_g', 'Proteine', 'g')}
+            {campo('carboidrati_g', 'Carboidrati', 'g')}
+            {campo('grassi_g', 'Grassi', 'g')}
+          </>
+        )}
         {campo('altezza_cm', 'Altezza', 'cm')}
         {campo('anno_nascita', 'Nato nel', '')}
-        {campo('grasso_pct', 'Grasso, se lo sai', '%')}
         {campo('peso_meta', 'Peso meta', 'kg')}
         <label>
           Sesso
@@ -754,6 +790,7 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
                 e.target.checked
                   ? {
                       delicato: true,
+                      livello: undefined,
                       ritmo_kg: 0,
                       energia_kcal: undefined,
                       obiettivo_fisso: undefined,
@@ -764,20 +801,22 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
             }
           />
         </label>
-        <label className="tutto">
-          Quanto ti muovi
-          <select
-            id="p-att"
-            value={p.attivita ?? ''}
-            onChange={e => void a.metti('profilo', 'io', { ...p, attivita: Number(e.target.value) || undefined })}>
-            <option value="">–</option>
-            {ATTIVITA.map(x => (
-              <option key={x.k} value={x.k}>
-                {x.nome}, {x.dice}
-              </option>
-            ))}
-          </select>
-        </label>
+        {livello === 'rapido' && (
+          <label className="tutto">
+            Quanto ti muovi
+            <select
+              id="p-att"
+              value={p.attivita ?? ''}
+              onChange={e => void a.metti('profilo', 'io', { ...p, attivita: Number(e.target.value) || undefined })}>
+              <option value="">–</option>
+              {ATTIVITA.map(x => (
+                <option key={x.k} value={x.k}>
+                  {x.nome}, {x.dice}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="tutto allergie">
           <span>Allergie o intolleranze</span>
           <div className="pastiglie">

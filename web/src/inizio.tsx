@@ -1,9 +1,10 @@
 // La prima volta: pochi passi, quasi tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
-import { ALLERGENI, ATTIVITA, daRicontrollare, etaDi, grassoBuono, senzaPiano } from '../../nucleo/persona.ts';
-import { grassoAOcchio, piano, ritmoDa } from '../../nucleo/piano.ts';
+import { ALLERGENI, ATTIVITA, daRicontrollare, etaDi, senzaPiano } from '../../nucleo/persona.ts';
+import { piano, ritmoDa } from '../../nucleo/piano.ts';
 import { ConChi, Consiglio, metaDi, Mete } from './piano.tsx';
+import { AMano, Approfondito, ScegliLivello } from './livelli.tsx';
 import { ScegliLingua } from './lingue.tsx';
 import { haScelto, SceltaStima } from './scelta.tsx';
 import { accendi, accesi, ScegliPromemoria } from './promemoria.tsx';
@@ -65,8 +66,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   const [salta, setSalta] = useState(false);
   /** il corpo che ha confermato: cambiando un numero si richiede */ const [giusto, setGiusto] = useState('');
   const [conSpesa, setConSpesa] = useState<boolean | undefined>(undefined);
-  const [grasso, setGrasso] = useState(''),
-    [meta, setMeta] = useState('');
+  const [meta, setMeta] = useState('');
   const [mio, setMio] = useState<{ energia?: number; proteine?: number }>({});
   useEffect(() => {
     if (telefono)
@@ -83,11 +83,10 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ...p,
       anno_nascita: num(anno),
       altezza_cm: num(alt),
-      grasso_pct: num(grasso),
       peso_meta: num(meta),
       delicato: delicato === 'si' || undefined,
     }),
-    [p, anno, alt, grasso, meta, delicato],
+    [p, anno, alt, meta, delicato],
   );
   const eta = etaDi(intero);
   const peso = num(kg);
@@ -103,16 +102,15 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   const conto = piano(intero, peso);
   const dubbio = daRicontrollare(intero, peso);
   const corpo = `${anno}/${alt}/${kg}`;
-  const occhio = grassoAOcchio(intero, peso);
-  const grassoStrano = num(grasso) != null && !!peso && !!num(alt) && grassoBuono(intero, peso) == null;
+  const aMano = p.livello === 'manuale';
   const chiudi = async () => {
-    const e = mio.energia ?? conto?.energia,
-      q = mio.proteine ?? conto?.proteine;
+    const e = aMano ? p.energia_kcal : (mio.energia ?? conto?.energia),
+      q = aMano ? p.proteine_g : (mio.proteine ?? conto?.proteine);
     const pulito = Object.fromEntries(
       Object.entries({
         ...intero,
-        ritmo_kg: conto?.ritmo ?? 0,
-        ...(grassoStrano ? { grasso_pct: undefined } : {}),
+        ritmo_kg: aMano ? 0 : (conto?.ritmo ?? 0),
+        ...(aMano && e ? { obiettivo_fisso: true } : {}),
         ...(conto?.freni.includes('meta-bassa') || !conto?.settimane ? { peso_meta: undefined } : {}),
       }).filter(([, v]) => v != null),
     ) as Profilo;
@@ -228,6 +226,8 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       avanti: 'Avanti',
       c: (
         <>
+          <ScegliLivello p={p} metti={livello => setP({ ...p, livello })} />
+          <h2>Tu</h2>
           <Scelte
             nome="Sesso"
             l={[
@@ -242,16 +242,6 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
             {campo('alt', 'Altezza', 'cm', alt, setAlt, '170')}
             {campo('kg', 'Peso', 'kg', kg, setKg, '65')}
           </div>
-          <div className="modulo una">
-            {campo('gr', 'Percentuale di grasso, se la sai', '%', grasso, setGrasso, '–')}
-          </div>
-          <p className="nota-g">
-            {grassoStrano
-              ? 'Con questo peso e questa altezza quella percentuale non torna: la ignoro.'
-              : occhio && !dubbio
-                ? `Facoltativa: rende il conto più preciso. A occhio la tua è fra ${occhio[0]} e ${occhio[1]}%, ma se hai molti muscoli può essere più bassa.`
-                : 'Facoltativa: rende il conto più preciso.'}
-          </p>
           {p.sesso === 'f' && (eta == null || (eta >= 18 && eta < 55)) && (
             <div className="pastiglie">
               <button
@@ -262,37 +252,57 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
               </button>
             </div>
           )}
-          <h2>Quanto ti muovi</h2>
-          <Scelte
-            nome="Quanto ti muovi"
-            l={ATTIVITA.map(x => ({ ...x, k: x.k as number }))}
-            v={p.attivita}
-            metti={x => setP({ ...p, attivita: x })}
-          />
+          {p.livello === 'preciso' ? (
+            <Approfondito p={p} peso={peso} metti={x => setP(y => ({ ...y, ...x }))} />
+          ) : aMano ? (
+            <p className="nota-g">
+              I tuoi numeri li scrivi nella prossima pagina. Questi dati servono solo per vitamine e minerali.
+            </p>
+          ) : (
+            <>
+              <h2>Quanto ti muovi</h2>
+              <Scelte
+                nome="Quanto ti muovi"
+                l={ATTIVITA.map(x => ({ ...x, k: x.k as number }))}
+                v={p.attivita}
+                metti={x => setP({ ...p, attivita: x })}
+              />
+            </>
+          )}
         </>
       ),
     },
     {
-      t: senzaPiano(intero, undefined, peso) ? 'Prima di cominciare' : 'Che cosa vuoi che succeda',
+      t: senzaPiano(intero, undefined, peso)
+        ? 'Prima di cominciare'
+        : aMano
+          ? 'I tuoi numeri'
+          : 'Che cosa vuoi che succeda',
       s: senzaPiano(intero, undefined, peso) ? '' : 'Puoi cambiarlo quando vuoi.',
       avanti: 'Avanti',
       c: (
         <>
-          <Mete
-            p={intero}
-            peso={peso}
-            apri={apri}
-            metti={r => {
-              setMio({});
-              setP({ ...p, ritmo_kg: r });
-            }}
-          />
-          {conto && !!conto.ritmo && metaDi(p) !== 'fermo' && (
-            <div className="modulo una">
-              {campo('meta', 'Un peso a cui vorresti arrivare, se ce l’hai', 'kg', meta, setMeta, '–')}
-            </div>
+          {aMano && !['grave', 'delicato'].includes(senzaPiano(intero, undefined, peso) ?? '') ? (
+            <AMano p={p} metti={x => setP(y => ({ ...y, ...x }))} />
+          ) : (
+            <>
+              <Mete
+                p={intero}
+                peso={peso}
+                apri={apri}
+                metti={r => {
+                  setMio({});
+                  setP({ ...p, ritmo_kg: r });
+                }}
+              />
+              {conto && !!conto.ritmo && metaDi(p) !== 'fermo' && (
+                <div className="modulo una">
+                  {campo('meta', 'Un peso a cui vorresti arrivare, se ce l’hai', 'kg', meta, setMeta, '–')}
+                </div>
+              )}
+              <Consiglio x={conto} p={intero} peso={peso} {...mio} metti={setMio} apri={apri} />
+            </>
           )}
-          <Consiglio x={conto} p={intero} peso={peso} {...mio} metti={setMio} apri={apri} />
           <h2>
             Allergie o intolleranze <small>se ne hai</small>
           </h2>

@@ -166,7 +166,17 @@ export interface Profilo {
   /** quanto ci si muove di solito: moltiplica il consumo a riposo */ attivita?: number;
   /** chiavi di ALLERGENI */ allergie?: string[];
   /** il peso a cui si vuole arrivare, se si vuole */ peso_meta?: number;
-  /** percentuale di grasso, se la si sa: rende il conto più preciso */ grasso_pct?: number;
+  /** percentuale di grasso, se la si sa */ grasso_pct?: number;
+  /** la percentuale viene da DXA o plicometria di un professionista, non da una bilancia di casa: solo così entra nel conto */
+  grasso_misurato?: boolean;
+  /** come si danno gli obiettivi: poche domande, più domande, o i numeri scritti a mano. Assente vale rapido */
+  livello?: 'rapido' | 'preciso' | 'manuale';
+  lavoro?: 'nessuno' | 'seduto' | 'piedi' | 'fisico';
+  /** ore a settimana */ lavoro_ore?: number;
+  /** in un giorno normale, senza lo sport */ passi_solito?: number;
+  sport?: 'nessuno' | 'forza' | 'resistenza' | 'misto';
+  /** ore vere a settimana */ sport_ore?: number;
+  /** kcal al giorno da fermo, misurate con la calorimetria */ riposo_kcal?: number;
   /** incinta o in allattamento: le formule non valgono e non si danno obiettivi */ gravidanza?: boolean;
   /** ha detto di avere, o aver avuto, un disturbo alimentare: niente obiettivi di calorie né proposte di dimagrire */
   delicato?: boolean;

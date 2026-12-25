@@ -1,6 +1,17 @@
 // Il punto di partenza: quanto mangiare, ricavato da chi sei e da che cosa vuoi. Sono formule note, scritte qui, e sono consigli:
 // chi usa l'app li cambia come vuole, e dopo un paio di settimane contano i suoi dati.
-import { bmi, consumoFormula, etaDi, grassoBuono, rifAcqua, riposoFormula, senzaPiano } from './persona.ts';
+import {
+  bmi,
+  comeRiposo,
+  consumoFormula,
+  etaDi,
+  grassoBuono,
+  palDi,
+  rifAcqua,
+  riposoFormula,
+  SCARTO,
+  senzaPiano,
+} from './persona.ts';
 import type { Profilo } from './tipi.ts';
 
 export type Meta = 'giu' | 'fermo' | 'su';
@@ -25,16 +36,17 @@ const a50 = (x: number) => Math.round(x / 50) * 50,
 export type Freno = 'minore' | 'gravidanza' | 'sottopeso' | 'riposo' | 'quarto' | 'sopra' | 'meta-bassa';
 export interface Piano {
   riposo: number;
-  /** con quale formula: la massa magra se si sa il grasso, altrimenti peso, altezza, età e sesso */ da:
-    'magra' | 'corpo';
+  /** da dove viene il riposo */ da: ReturnType<typeof comeRiposo>;
+  /** quante volte il riposo */ pal: number;
   consumo: number;
   energia: number;
-  /** entro il 10%: è quanto sbagliano di solito queste formule su una persona sola */ fra: [number, number];
+  /** più o meno lo scarto pubblicato delle equazioni: ci sta circa due volte su tre */ fra: [number, number];
   /** kg a settimana, dopo gli eventuali freni */ ritmo: number;
   proteine: number;
   grassi: number;
   carboidrati: number;
   fibra: number;
+  saturi: number;
   acqua_ml: number;
   /** quanto pesa ciascun motivo, da far leggere */ bmi: number;
   pesoSano: [number, number];
@@ -55,22 +67,37 @@ export function grassoAOcchio(p: Profilo, kg?: number, oggi = new Date()): [numb
   const minimo = p.sesso === 'm' ? 4 : 11;
   return [Math.max(minimo, Math.round(x - 4)), Math.max(minimo + 4, Math.round(x + 4))];
 }
-/** Il resto dell'energia, tolte le proteine: tre decimi in grassi e quello che avanza in carboidrati. Un numero scelto a mano resta, e l'altro si adatta. */
-export function macro(energia: number, proteine: number, mio: { grassi?: number; carboidrati?: number } = {}) {
-  const resta = energia - proteine * 4;
+/**
+ * Il resto dell'energia, tolte proteine e fibra (2 kcal al grammo). I grassi partono da tre decimi e scendono fino a due se i carboidrati
+ * restano sotto il 45%: sono gli intervalli di LARN ed EFSA. Un numero scelto a mano resta, e l'altro si adatta.
+ */
+export function macro(
+  energia: number,
+  proteine: number,
+  mio: { grassi?: number; carboidrati?: number } = {},
+  resistenza = false,
+) {
+  const fibra = Math.max(25, Math.round((energia * 14) / 1000));
+  const resta = energia - proteine * 4 - fibra * 2;
+  // Chi fa resistenza usa soprattutto carboidrati: i grassi partono da un quarto.
+  const quota = Math.max(0.2, Math.min(resistenza ? 0.25 : 0.3, resta / energia - 0.45));
   const grassi =
     mio.grassi ??
-    (mio.carboidrati != null ? Math.max(0, a5((resta - mio.carboidrati * 4) / 9)) : a5((energia * 0.3) / 9));
+    (mio.carboidrati != null ? Math.max(0, a5((resta - mio.carboidrati * 4) / 9)) : a5((energia * quota) / 9));
   return {
     grassi,
     carboidrati: mio.carboidrati ?? Math.max(0, a5((resta - grassi * 9) / 4)),
-    fibra: Math.max(25, Math.round((energia * 14) / 1000)),
+    fibra,
+    /** OMS: non più di un decimo dell'energia */ saturi: Math.floor((energia * 0.1) / 9),
   };
 }
+const lungo = (p: Profilo) => p.livello === 'preciso' && p.sport === 'resistenza' && (p.sport_ore ?? 0) >= 4;
 /** Gli obiettivi di carboidrati, grassi e fibra per l'energia di un giorno. Senza energia o proteine restano solo quelli scritti a mano. */
 export function macroDi(p: Profilo, energia: number | null | undefined) {
   const mio = { grassi: p.grassi_g, carboidrati: p.carboidrati_g };
-  return energia && p.proteine_g ? macro(energia, p.proteine_g, mio) : { ...mio, fibra: 25 };
+  return energia && p.proteine_g
+    ? macro(energia, p.proteine_g, mio, lungo(p))
+    : { ...mio, fibra: 25, saturi: undefined };
 }
 export function piano(p: Profilo, kg?: number, oggi = new Date()): Piano | null {
   const eta = etaDi(p, oggi);
@@ -78,7 +105,7 @@ export function piano(p: Profilo, kg?: number, oggi = new Date()): Piano | null 
   const consumo = consumoFormula(p, kg, oggi);
   if (!riposo || !consumo || !kg || !p.altezza_cm || !eta || senzaPiano(p, oggi, kg)) return null;
   const freni: Freno[] = [];
-  const g = grassoBuono(p, kg);
+  const g = p.grasso_misurato ? grassoBuono(p, kg) : undefined;
   const b = bmi(kg, p.altezza_cm);
   const sano = pesoSano(p.altezza_cm, eta);
   let ritmo = p.ritmo_kg ?? 0;
@@ -112,17 +139,25 @@ export function piano(p: Profilo, kg?: number, oggi = new Date()): Piano | null 
   const proteine = a5(
     g != null
       ? kg * (1 - g / 100) * (ritmo < 0 ? 2.1 : ritmo > 0 ? 2 : 1.4)
-      : conta! * (ritmo ? 1.6 : eta >= 65 ? 1.2 : 1.1),
+      : conta! *
+          (ritmo || p.sport === 'forza' || p.sport === 'misto'
+            ? 1.6
+            : p.sport === 'resistenza'
+              ? 1.4
+              : eta >= 65
+                ? 1.2
+                : 1.1),
   );
   const r: Piano = {
     riposo: Math.round(riposo),
-    da: g != null ? 'magra' : 'corpo',
+    da: comeRiposo(p, kg, oggi),
+    pal: palDi(p),
     consumo: a50(consumo),
     energia,
-    fra: [a50(energia * 0.9), a50(energia * 1.1)],
+    fra: [a50(energia - SCARTO[p.sesso!]), a50(energia + SCARTO[p.sesso!])],
     ritmo,
     proteine,
-    ...macro(energia, proteine),
+    ...macro(energia, proteine, {}, lungo(p)),
     acqua_ml: rifAcqua(p),
     bmi: Math.round(b * 10) / 10,
     pesoSano: sano,

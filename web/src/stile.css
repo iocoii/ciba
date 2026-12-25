@@ -5198,6 +5198,32 @@ h2 + .sotto-t {
   line-height: 1.35;
   color: var(--ink2);
 }
+/* Tre scelte su due colonne: l'ultima prende tutta la riga. */
+.scelte.lunghe button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.approfondito .scelte:not(.lunghe) button {
+  flex-basis: 40%;
+}
+.approfondito + .scelte {
+  margin-top: 14px;
+}
+.approfondito h2 {
+  margin: 22px 0 8px;
+}
+.approfondito .modulo {
+  margin-top: 12px;
+}
+.approfondito summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 640;
+  cursor: pointer;
+}
+.campo:has([aria-invalid='true']) {
+  outline: 2px solid var(--rosso, #c0392b);
+}
 .modulo.una {
   grid-template-columns: 1fr;
 }

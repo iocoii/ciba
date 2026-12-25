@@ -556,7 +556,7 @@ test('il corpo cambia il cibo: movimento solo in su, a giornata in corso confron
   att('y', '2026-12-24', 300);
   assert.deepEqual(
     [C.obiettivo(a, '2026-12-24').extra, C.obiettivo(a, '2026-12-24').movimento.da],
-    [150, 'allenamento'],
+    [140, 'allenamento'], // un po' meno: ce n'era già uno nel mese prima
   );
   a.accogli({ t: 'band', id: '2026-12-24~salute', agg: 1, d: { passi: 9000 } });
   band('2026-12-24', { passi: 7000, sonno_min: 300 });
@@ -659,7 +659,8 @@ test('giorni completi e consumo vero: dal peso e dai pasti, solo con abbastanza 
   ] as const)
     a.accogli({ t: 'peso', id: `p${g}`, agg: 1, d: { giorno: `2026-12-${String(g).padStart(2, '0')}`, kg } });
   const c = C.consumo(a, '2026-12-21');
-  assert.equal(c.giorni, 16);
+  // Il giorno dell'ultima pesata non conta: quel peso non lo racconta ancora.
+  assert.equal(c.giorni, 15);
   assert.equal(Math.round(c.mangiato!), 2200);
   assert.ok(Math.abs(c.ritmo! - 0.104) < 0.005, `${c.ritmo}`);
   assert.ok(Math.abs(c.kcal! - 2086) < 8, `${c.kcal}`);
@@ -1475,8 +1476,9 @@ const { etichettaDa } = await import('../nucleo/etichetta.ts');
 const { consumo, pesoLiscio } = await import('../nucleo/corpo.ts');
 test('il fabbisogno di partenza: formula nota, mai sotto il riposo, niente conti per i minorenni', () => {
   const u = { sesso: 'm' as const, anno_nascita: 1996, altezza_cm: 175, attivita: 1.55, ritmo_kg: 0 };
-  assert.equal(Math.round(consumoFormula(u, 70, ora)! / 1.55), Math.round(10 * 70 + 6.25 * 175 - 5 * 30 + 5));
-  assert.deepEqual(partenza(u, 70, ora), { energia_kcal: 2550, proteine_g: 75 });
+  // DRI 2023, uomo, livello «poco attivo».
+  assert.equal(Math.round(consumoFormula(u, 70, ora)!), Math.round(581.47 - 10.83 * 30 + 8.3 * 175 + 14.94 * 70));
+  assert.deepEqual(partenza(u, 70, ora), { energia_kcal: 2750, proteine_g: 75 });
   assert.equal(partenza({ ...u, anno_nascita: 2012 }, 50, ora), null);
   assert.equal(partenza({ ...u, altezza_cm: undefined }, 70, ora), null);
   const giu = partenza({ sesso: 'f', anno_nascita: 1960, altezza_cm: 150, attivita: 1.4, ritmo_kg: -1 }, 48, ora)!;
@@ -1900,7 +1902,15 @@ test('il piano di partenza non dice cose stupide, per nessun corpo', () => {
             for (const k of [-0.0075, -0.003, 0, 0.0035])
               for (const grasso_pct of [undefined, sesso === 'm' ? 12 : 22, 40]) {
                 const kg = Math.round(b * (altezza_cm / 100) ** 2);
-                const u = { sesso, anno_nascita, altezza_cm, attivita, grasso_pct, ritmo_kg: ritmoDa(kg, k) };
+                const u = {
+                  sesso,
+                  anno_nascita,
+                  altezza_cm,
+                  attivita,
+                  grasso_pct,
+                  grasso_misurato: !!grasso_pct,
+                  ritmo_kg: ritmoDa(kg, k),
+                };
                 const x = piano(u, kg, ora)!;
                 const chi = JSON.stringify({ ...u, kg, x });
                 assert.ok(x.energia >= x.riposo - 25, `sotto il riposo: ${chi}`);
@@ -1909,15 +1919,18 @@ test('il piano di partenza non dice cose stupide, per nessun corpo', () => {
                 if (b < 18.5) assert.ok(x.ritmo >= 0, `dimagrire da sottopeso: ${chi}`);
                 assert.ok(x.proteine >= kg * 0.55 && x.proteine <= 230, `proteine: ${chi}`);
                 assert.ok(x.carboidrati >= 80, `carboidrati: ${chi}`);
-                const somma = x.proteine * 4 + x.grassi * 9 + x.carboidrati * 4;
+                const somma = x.proteine * 4 + x.grassi * 9 + x.carboidrati * 4 + x.fibra * 2;
                 assert.ok(Math.abs(somma - x.energia) < 60, `i macro non fanno le calorie: ${chi}`);
               }
 });
 test('grasso, gravidanza, età e meta cambiano il piano come devono', () => {
   const u = { sesso: 'm' as const, anno_nascita: 1990, altezza_cm: 180, attivita: 1.55, ritmo_kg: 0 };
-  assert.ok(piano({ ...u, grasso_pct: 10 }, 85, ora)!.energia > piano({ ...u, grasso_pct: 30 }, 85, ora)!.energia);
-  assert.equal(piano({ ...u, grasso_pct: 10 }, 85, ora)!.da, 'magra');
-  assert.equal(piano({ ...u, grasso_pct: 1 }, 85, ora)!.da, 'corpo', 'un numero impossibile si ignora');
+  // Il grasso conta solo se l'ha misurato qualcuno: quello di una bilancia di casa non cambia niente.
+  const conGrasso = (g: number, m = true) => piano({ ...u, grasso_pct: g, grasso_misurato: m }, 85, ora)!;
+  assert.ok(conGrasso(10).riposo > conGrasso(30).riposo);
+  assert.equal(conGrasso(10).da, 'magra');
+  assert.deepEqual(conGrasso(10, false), piano(u, 85, ora));
+  assert.equal(conGrasso(1).da, 'corpo', 'un numero impossibile si ignora');
   assert.equal(piano({ ...u, sesso: 'f', gravidanza: true }, 65, ora), null);
   assert.equal(senzaPiano({ sesso: 'f', gravidanza: true }, ora), 'gravidanza');
   assert.equal(senzaPiano({ anno_nascita: 2012 }, ora), 'minore');
@@ -1930,6 +1943,37 @@ test('grasso, gravidanza, età e meta cambiano il piano come devono', () => {
     undefined,
     'meta dalla parte sbagliata',
   );
+});
+test('obiettivi approfonditi: la giornata pezzo per pezzo, senza contare due volte le stesse ore', async () => {
+  const { palDi, comeRiposo } = await import('../nucleo/persona.ts');
+  const p = { sesso: 'f' as const, anno_nascita: 1996, altezza_cm: 170, livello: 'preciso' as const };
+  const pal = (x: object) => Math.round(palDi({ ...p, ...x }) * 100) / 100;
+  // L'impiegato della tabella FAO cammina un'ora e sta a 1,53; qui, con meno casa, poco sotto.
+  assert.ok(pal({ lavoro: 'seduto' }) >= 1.45 && pal({ lavoro: 'seduto' }) <= 1.55);
+  // Più passi, più sport e un lavoro più duro alzano sempre il numero, e la giornata resta di 24 ore.
+  const su = [
+    pal({ lavoro: 'seduto', passi_solito: 2000 }),
+    pal({ lavoro: 'seduto', passi_solito: 10000 }),
+    pal({ lavoro: 'seduto', passi_solito: 10000, sport: 'forza', sport_ore: 4 }),
+    pal({ lavoro: 'seduto', passi_solito: 10000, sport: 'resistenza', sport_ore: 8 }),
+    pal({ lavoro: 'fisico', lavoro_ore: 50, passi_solito: 10000 }),
+  ];
+  assert.deepEqual(
+    su,
+    [...su].sort((a, b) => a - b),
+  );
+  assert.ok(pal({ lavoro: 'fisico', lavoro_ore: 84, passi_solito: 40000, sport: 'resistenza', sport_ore: 30 }) <= 2.5);
+  // Chi lavora in piedi quei passi li fa lavorando.
+  assert.ok(pal({ lavoro: 'piedi', passi_solito: 12000 }) < pal({ lavoro: 'seduto', passi_solito: 12000 }) + 0.2);
+  // In rapido le risposte approfondite, se ci sono, non contano.
+  assert.equal(palDi({ ...p, livello: 'rapido', lavoro: 'fisico', attivita: 1.4 }), 1.4);
+  assert.equal(comeRiposo({ ...p, sport: 'forza', sport_ore: 4 }, 60, ora), 'sport');
+  assert.equal(comeRiposo({ ...p, anno_nascita: 1970, sport: 'forza', sport_ore: 4 }, 60, ora), 'corpo');
+  assert.equal(piano({ ...p, lavoro: 'seduto', riposo_kcal: 1500 }, 60, ora)!.riposo, 1500);
+  // Chi fa resistenza ha più carboidrati, chi fa pesi più proteine.
+  const x = piano({ ...p, lavoro: 'seduto', sport: 'resistenza', sport_ore: 8 }, 60, ora)!;
+  assert.ok((x.grassi * 9) / x.energia < 0.27);
+  assert.ok(piano({ ...p, lavoro: 'seduto', sport: 'forza', sport_ore: 3 }, 60, ora)!.proteine >= 95);
 });
 test('dati improbabili, sottopeso e chi ha detto che contare gli fa male', async () => {
   const { daRicontrollare, energiaScelta, magrezza, ritmoSano } = await import('../nucleo/persona.ts');
@@ -1956,9 +2000,9 @@ test('dati improbabili, sottopeso e chi ha detto che contare gli fa male', async
   assert.equal(energiaScelta({ ...u, energia_kcal: 1500 }, 34, ora), undefined);
   assert.equal(energiaScelta({ ...u, energia_kcal: 1500, obiettivo_fisso: true }, 34, ora), 1500);
   // Carboidrati e grassi: ci sono sempre, seguono l'energia, e un numero scritto a mano resta.
-  assert.deepEqual(macro(2000, 100), { grassi: 65, carboidrati: 255, fibra: 28 });
-  assert.equal(macroDi({ proteine_g: 100, grassi_g: 80 }, 2000).carboidrati, 220);
-  assert.equal(macroDi({ proteine_g: 100, carboidrati_g: 200 }, 2000).grassi, 90);
+  assert.deepEqual(macro(2000, 100), { grassi: 65, carboidrati: 240, fibra: 28, saturi: 22 });
+  assert.equal(macroDi({ proteine_g: 100, grassi_g: 80 }, 2000).carboidrati, 205);
+  assert.equal(macroDi({ proteine_g: 100, carboidrati_g: 200 }, 2000).grassi, 85);
   assert.equal(macroDi({}, null).carboidrati, undefined);
   // Dopo due settimane di dati l'obiettivo non torna da solo a chi non deve averlo.
   const fa = (p: object, kg: (i: number) => number) => {

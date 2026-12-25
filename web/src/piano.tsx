@@ -222,7 +222,7 @@ export function Consiglio({
           </>
         ) : (
           <>
-            Quello giusto per te sta probabilmente fra <b>{n0(x.fra[0])}</b> e <b>{n0(x.fra[1])}</b>. Dopo un paio di
+            Due volte su tre quello giusto sta fra <b>{n0(x.fra[0])}</b> e <b>{n0(x.fra[1])}</b>. Dopo un paio di
             settimane, con qualche pesata, il numero lo correggono i tuoi dati.
           </>
         )}
@@ -245,7 +245,13 @@ export function Consiglio({
             <dt>
               Da fermo
               <small>
-                {x.da === 'magra' ? 'dalla massa magra, visto che sai il grasso' : 'da peso, altezza, età e sesso'}
+                {x.da === 'misurato'
+                  ? 'misurato, come mi hai detto'
+                  : x.da === 'magra'
+                    ? 'dalla massa magra misurata'
+                    : x.da === 'sport'
+                      ? 'con la formula per chi fa sport'
+                      : 'da peso, altezza, età e sesso'}
               </small>
             </dt>
             <dd>{n0(x.riposo)}</dd>
@@ -266,8 +272,8 @@ export function Consiglio({
           </div>
         </dl>
         <p>
-          I grassi sono circa tre decimi dell’energia, i carboidrati quello che resta: cambiando calorie o proteine si
-          spostano da soli.
+          Carboidrati e grassi si dividono quello che resta dopo le proteine: cambiando calorie o proteine si spostano
+          da soli. I grassi saturi meglio tenerli sotto {n0(x.saturi)} g.
           {peso && x.pesoSano[0] <= peso && peso <= x.pesoSano[1] && x.ritmo < 0
             ? ' Sei già in un peso che alla tua altezza di solito va bene.'
             : ''}
