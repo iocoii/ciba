@@ -584,6 +584,21 @@ export function Mappa({ D }: { D: Dati }) {
               {x.w > 62 && x.h > 34 && (
                 <span
                   style={{
+                    // Una parola lunga rimpicciolisce, non si spezza.
+                    fontSize: Math.max(
+                      10,
+                      Math.min(
+                        14,
+                        (x.w - 20) /
+                          (0.66 *
+                            Math.max(
+                              ...x.nome
+                                .split(',')[0]
+                                .split(' ')
+                                .map(q => q.length),
+                            )),
+                      ),
+                    ),
                     WebkitLineClamp: Math.max(1, Math.floor((x.h - 18 - (x.w > 48 && x.h > 56 ? 22 : 0)) / 17)),
                   }}>
                   {x.nome.split(',')[0]}

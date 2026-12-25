@@ -1,4 +1,4 @@
-// Tre settimane inventate, per far vedere l'app piena a chi la apre da un link. I valori dei cibi vengono dallo scaffale (CIQUAL).
+// Trenta giorni inventati, per far vedere l'app piena a chi la apre da un link. I valori dei cibi vengono dallo scaffale (CIQUAL).
 import scaffale from '../../nucleo/scaffale.json';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import { slug } from '../../nucleo/applica.ts';
@@ -124,11 +124,18 @@ export function righeEsempio(adesso = new Date()): Riga[] {
     ritmo_kg: 0,
   });
   for (const [k, nome] of Object.entries(NOMI)) metti('alimento', k, { nome, per100: S[k], fonte: 'catalogo' });
-  for (let i = 20; i >= 0; i--) {
+  for (let i = 29; i >= 0; i--) {
     const g = new Date(adesso);
     g.setDate(g.getDate() - i);
     const giorno = giornoDi(g);
-    const pasto = (momento: Momento, ora: string, [titolo, voci]: Piatto, n: number) => {
+    // Nessuno mangia sempre allo stesso minuto: ogni pasto si sposta un po'.
+    const verso = (ora: string, n: number, largo: number) => {
+      const [h, m] = ora.split(':').map(Number);
+      const t = h * 60 + m + Math.round(((caso(i * 17 + n * 53) - 0.5) * largo) / 5) * 5;
+      return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    };
+    const pasto = (momento: Momento, verso_: string, [titolo, voci]: Piatto, n: number) => {
+      const ora = i === 0 ? verso_ : verso(verso_, n, [0, 80, 100, 130, 110][n]);
       if (i === 0 && ora > adesso.toTimeString().slice(0, 5)) return;
       const v: Voce[] = voci.map(([k, grammi], j) => {
         const q = Math.round((grammi * (0.88 + 0.26 * caso(i * 31 + n * 7 + j))) / 5) * 5;

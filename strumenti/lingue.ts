@@ -20,7 +20,7 @@ const DATI = new Set(['Acqua', 'Espresso', 'Moka', 'Tè', 'Deca']);
 const DATI_IN: Record<string, string[]> = { 'nucleo/bere.ts': ['Caffeina'] };
 const ATTRIBUTI = new Set(['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext', 'aria-description']);
 const NON_TESTO = new Set(
-  'className id type key role htmlFor name style inputMode rel target href src accept capture autoComplete enterKeyHint viewBox d x y fill stroke tinta k c tipo textAnchor transform'.split(
+  'className id type cosa key role htmlFor name style inputMode rel target href src accept capture autoComplete enterKeyHint viewBox d x y fill stroke tinta k c tipo textAnchor transform'.split(
     ' ',
   ),
 );

@@ -2675,10 +2675,10 @@
 },
 "e le": {
 "it": "e le",
-"en": "and the",
+"en": "and",
 "es": "y las",
-"de": "und die",
-"fr": "et les"
+"de": "und",
+"fr": "et"
 },
 "È nel diario": {
 "it": "È nel diario",
@@ -12216,14 +12216,14 @@
 },
 "tante": {
 "it": "tante",
-"en": "many",
+"en": "lots",
 "es": "muchas",
 "de": "viele",
 "fr": "beaucoup"
 },
 "poco": {
 "it": "poco",
-"en": "few",
+"en": "little",
 "es": "poco",
 "de": "wenig",
 "fr": "peu"
@@ -12962,5 +12962,12 @@
 "es": "estimada",
 "de": "geschätzt",
 "fr": "estimée"
+},
+"pasti": {
+"it": "pasti",
+"en": "meals",
+"es": "comidas",
+"de": "Mahlzeiten",
+"fr": "repas"
 }
 }
