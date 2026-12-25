@@ -58,6 +58,7 @@ import { allenamentoStrano, righeBand } from '../../nucleo/band.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
 import { chiediAvvisi, daSistemare } from './sistemare.ts';
 import { DOMANDA, type Promemoria } from './promemoria.tsx';
+import { aggiungiALista, dalCarrello, giaComprate } from '../../nucleo/lista.ts';
 import { margineDopo } from '../../nucleo/margine.ts';
 import { regolaBere, type CosaBevi } from '../../nucleo/bere.ts';
 import { compra } from '../../nucleo/dispensa.ts';
@@ -951,6 +952,14 @@ export class App {
     const nuovi = e.righe.filter(r => r.t !== 'alimento' && r.t !== 'nota' && r.t !== 'avanzo' && r.t !== 'margine');
     if (!nuovi.length) return;
     const presi = nuovi.filter((r): r is Riga<'dispensa'> => r.t === 'dispensa' && !r.via);
+    // Letto dallo scontrino: quelle cose non sono più da comprare.
+    if (presi.length)
+      await this.scrivi(
+        giaComprate(
+          this.a,
+          presi.map(r => r.d.nome),
+        ),
+      );
     if (sempre && presi.length && nuovi.every(r => r.t === 'dispensa')) {
       this.arrivo = { id: 'spesa', giorno: giornoDi(new Date()), sempre };
       this.cambia();
@@ -1349,11 +1358,50 @@ export class App {
       ora = oraDi(new Date()),
       agg = Date.now();
     const righe = cose.map(c => ({ t: 'dispensa' as const, id: nuovoId(), agg, d: compra(c.nome, oggi, ora, c) }));
-    await this.scrivi(righe);
+    await this.scrivi([
+      ...righe,
+      ...giaComprate(
+        this.a,
+        cose.map(c => c.nome),
+      ),
+    ]);
     vibra(10);
     this.di(righe.length === 1 ? `In casa: ${righe[0].d.nome.toLowerCase()}` : `In casa altre ${righe.length} cose`, {
       nome: 'Annulla',
       fai: () => void this.scrivi(righe.map(r => ({ ...r, via: true, agg: Date.now() + 1 }))),
+    });
+  }
+  // ---- la lista della spesa ----
+  async inLista(cose: { nome: string; grammi?: number; perche?: string }[]) {
+    const righe = aggiungiALista(this.a, cose);
+    if (!righe.length) return this.di('È già nella lista');
+    vibra(10);
+    await this.scrivi(righe);
+  }
+  async spunta(id: string) {
+    const c = this.a.prendi('lista', id);
+    if (!c) return;
+    vibra(c.d.preso ? 5 : 12);
+    await this.metti('lista', id, { ...c.d, preso: !c.d.preso });
+  }
+  viaDallaLista(id: string) {
+    const c = this.a.prendi('lista', id);
+    return this.togli('lista', id, c?.d.nome ?? 'Voce');
+  }
+  async finitaLaSpesa() {
+    const adesso = new Date();
+    const l = dalCarrello(this.a, nuovoId, giornoDi(adesso), oraDi(adesso));
+    if (!l.length) return;
+    const prima = l.map(r => this.a.righe.get(`${r.t}/${r.id}`));
+    await this.scrivi(l);
+    vibra(16);
+    const n = l.length / 2;
+    this.di(n === 1 ? 'Una cosa in casa' : `${n} cose in casa`, {
+      nome: 'Annulla',
+      fai: () =>
+        void this.scrivi(
+          l.map((r, i) => ({ ...(prima[i] ?? { ...r, via: true }), agg: Math.max(Date.now(), r.agg + 1) }) as Riga),
+        ),
     });
   }
   /** Finito: esce da «in casa», ma prezzo e data restano. */

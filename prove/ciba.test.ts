@@ -12,7 +12,7 @@ import { Archivio, nonTorna, somma } from '../nucleo/calcoli.ts';
 import { bandDi, pocoPortata, quantoFa, righeBand, statoBand } from '../nucleo/band.ts';
 import { datiPerAnalisi } from '../nucleo/formato.ts';
 import type { Riga } from '../nucleo/tipi.ts';
-import { conEstremo, conGrammi, fasciaGiorno, fasciaPasto, margineDopo } from '../nucleo/margine.ts';
+import { conEstremo, conGrammi, fasciaGiorno, fasciaPasto, margineDopo, pastoConEstremo } from '../nucleo/margine.ts';
 import { CODEX } from '../nucleo/casa.ts';
 import { regolaBere, totaleBere } from '../nucleo/bere.ts';
 const ora = new Date(2026, 11, 23, 21, 0);
@@ -2080,4 +2080,108 @@ test('il margine a mano: segue la quantità, si regola agli estremi, e sulla lin
     'solo quello del pasto: in proporzione',
   );
   assert.equal(fasciaPasto({ voci: [v(300)], margine: { min: 300, max: 300 } }), null, 'il modello è certo');
+});
+
+test('il dito prende l’estremo, la linea, o quello che resta', async () => {
+  const { manoPer } = await import('../web/src/tre-mani.ts');
+  const p = { min: 100, val: 200, max: 300 };
+  const m = (x: number, q = p) => manoPer(x, q, 400, 400);
+  assert.deepEqual(
+    [90, 100, 130, 170, 200, 230, 270, 300, 320].map(x => m(x)),
+    ['min', 'min', 'min', 'val', 'val', 'val', 'max', 'max', 'max'],
+  );
+  assert.equal(m(20), 'val', 'lontano da tutto si muove la stima');
+  const stretto = { min: 194, val: 200, max: 206 };
+  assert.deepEqual(
+    [180, 200, 220].map(x => m(x, stretto)),
+    ['min', 'val', 'max'],
+    'anche un margine stretto si prende',
+  );
+  assert.equal(m(205, { min: 200, val: 200, max: 200 }), 'val');
+  assert.equal(m(215, { min: 100, val: 200, max: 200 }), 'max', 'un estremo finito sulla linea si può ritirare fuori');
+});
+test('margine del pasto tirato a mano: certo resta certo, finché non si rimette', () => {
+  const v = (grammi: number, min?: number, max?: number) => ({
+    nome: 'x',
+    alimento: 'x',
+    grammi,
+    ...(min != null ? { min, max } : {}),
+    come: 'stimata' as const,
+    per100: { energia_kcal: 100 },
+  });
+  const f = { min: 150, val: 200, max: 300 };
+  assert.deepEqual(pastoConEstremo(f, 'max', 260), { min: 150, max: 260 });
+  assert.deepEqual(pastoConEstremo(f, 'max', 90), { min: 150, max: 200 });
+  const certo = pastoConEstremo({ ...f, max: 200 }, 'min', 400);
+  assert.deepEqual(certo, { min: 200, max: 200 });
+  assert.equal(fasciaPasto({ voci: [v(200, 150, 300)], margine: certo }), null);
+  assert.deepEqual(margineDopo(certo, [v(200, 150, 300)], [v(100, 75, 150)]), { min: 100, max: 100 });
+  assert.equal(margineDopo(certo, [v(200, 150, 300)], [v(200, 100, 300)]), undefined);
+});
+
+test('la lista della spesa: reparti, niente doppioni, dal carrello a casa, e lo scontrino che la svuota', async () => {
+  const L = await import('../nucleo/lista.ts');
+  const a = new Archivio();
+  const metti = (l: Riga[]) => l.forEach(r => a.accogli(r));
+  metti(
+    L.aggiungiALista(
+      a,
+      [
+        { nome: 'Pane' },
+        { nome: 'Latte' },
+        { nome: 'Banane', grammi: 600 },
+        { nome: 'Ceci in scatola' },
+        { nome: 'Pollo' },
+      ],
+      1000,
+    ),
+  );
+  assert.deepEqual(
+    L.lista(a).reparti.map(r => [r.k, r.righe.length]),
+    [
+      ['orto', 1],
+      ['dispensa', 2],
+      ['carne', 1],
+      ['frigo', 1],
+    ],
+  );
+  assert.equal(L.aggiungiALista(a, [{ nome: 'latte' }], 2000).length, 0, 'il latte c’è già');
+  assert.match(L.listaDaCopiare(a), /Frutta e verdura\n- Banane, 600 g/);
+  for (const id of ['pane', 'latte'])
+    metti([{ ...a.prendi('lista', id)!, agg: 3000, d: { ...a.prendi('lista', id)!.d, preso: true } }]);
+  let k = 0;
+  metti(L.dalCarrello(a, () => `c${k++}`, '2026-12-23', '18:00', 4000));
+  assert.deepEqual(
+    a
+      .tutte('dispensa')
+      .map(r => r.d.nome)
+      .sort(),
+    ['Latte', 'Pane'],
+  );
+  assert.equal(L.lista(a).tutte.length, 3);
+  metti(L.giaComprate(a, ['petto di pollo', 'banane'], 5000));
+  assert.deepEqual(
+    L.lista(a).tutte.map(r => r.d.nome),
+    ['Ceci in scatola'],
+  );
+  metti(L.aggiungiALista(a, [{ nome: 'Pane' }], 10));
+  assert.ok(a.prendi('lista', 'pane'), 'una cosa comprata si può rimettere in lista');
+});
+test('forse è finito: solo quello che compra più volte e non risulta in casa', async () => {
+  const L = await import('../nucleo/lista.ts');
+  const a = new Archivio();
+  const c = (id: string, nome: string, giorno: string, dura = 5) =>
+    a.accogli({ t: 'dispensa', id, agg: 1, d: { nome, giorno, ora: '18:00', dura, grammi: 1000 } });
+  c('1', 'Latte', '2026-12-01');
+  c('2', 'Latte intero', '2026-12-10');
+  c('3', 'Riso', '2026-12-01', 60);
+  c('4', 'Riso', '2026-12-22', 60);
+  c('5', 'Salmone', '2026-12-05');
+  const q = new Date(2026, 11, 23, 12);
+  assert.deepEqual(
+    L.daRicomprare(a, q).map(x => x.nome),
+    ['Latte intero'],
+  );
+  L.aggiungiALista(a, [{ nome: 'Latte' }], 9).forEach(r => a.accogli(r));
+  assert.deepEqual(L.daRicomprare(a, q), []);
 });

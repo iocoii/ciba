@@ -16,7 +16,7 @@ The interface is in Italian for now.
 - **Only what you can use.** No API key, no buttons that need one. No watch, no empty sleep charts.
 - **A starting point, not a verdict.** Your target comes from known formulas (and your body fat, if you know it), shows how it was worked out, refuses unsafe goals, and is corrected by your own data after a couple of weeks.
 - **Reminders that know when to stop.** Breakfast, lunch, snack and dinner at your times, silent if you already logged the meal.
-- **Shopping that starts from you.** It looks at what you are missing and what you repeat, then suggests cheap, quick foods. Photograph a receipt and it knows what is at home and what your protein costs.
+- **A shopping list that starts from you.** Sorted by aisle, ticked off as you shop. It looks at what you are missing and what you repeat, then suggests cheap, quick foods. Photograph a receipt and it knows what is at home and what your protein costs.
 - **Your body changes the target.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or from a CSV file.
 - **Rules first, model second.** Most advice is plain arithmetic with a written threshold, in [`nucleo/segnali.ts`](nucleo/segnali.ts). When the numbers show something but cannot say why, Ciba says so.
 

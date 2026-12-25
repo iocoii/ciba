@@ -1,6 +1,8 @@
 // Tre settimane inventate, per far vedere l'app piena a chi la apre da un link. I valori dei cibi vengono dallo scaffale (CIQUAL).
 import scaffale from '../../nucleo/scaffale.json';
 import { giornoDi } from '../../nucleo/calcoli.ts';
+import { slug } from '../../nucleo/applica.ts';
+import { compra } from '../../nucleo/dispensa.ts';
 import type { Momento, Riga, Tipi, Tipo, Valori, Voce } from '../../nucleo/tipi.ts';
 
 const S = scaffale as Record<string, Valori>;
@@ -180,5 +182,26 @@ export function righeEsempio(adesso = new Date()): Riga[] {
     bevi('16:00', 'Acqua', 500);
     if (caso(i + 90) > 0.35) bevi('19:00', 'Acqua', 500);
   }
+  const fa = (n: number) => {
+    const g = new Date(adesso);
+    g.setDate(g.getDate() - n);
+    return giornoDi(g);
+  };
+  const preso = (id: string, nome: string, n: number, prezzo: number, dura?: number) =>
+    metti('dispensa', `esempio-${id}`, {
+      ...compra(nome, fa(n), '18:30', { prezzo, negozio: 'il mercato', dura }),
+    });
+  preso('latte1', 'Latte', 17, 1.35);
+  preso('latte2', 'Latte', 9, 1.35, 6);
+  preso('banane1', 'Banane', 15, 1.6);
+  preso('banane2', 'Banane', 8, 1.7, 6);
+  preso('noci', 'Noci', 3, 3.9);
+  preso('lenticchie', 'Lenticchie in scatola', 3, 0.85);
+  preso('spinaci', 'Spinaci', 3, 1.8, 5);
+  preso('uova', 'Uova', 3, 2.2);
+  preso('pasta', 'Pasta integrale', 3, 0.99);
+  ['Pane integrale', 'Pomodorini', 'Petto di pollo', 'Mele'].forEach((nome, i) =>
+    metti('lista', slug(nome), { nome, creato: adesso.getTime() - 9000 + i, ...(i === 3 ? { preso: true } : {}) }),
+  );
   return righe;
 }

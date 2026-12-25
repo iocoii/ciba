@@ -180,6 +180,14 @@ export interface Comprato {
   /** «giorno ora» stampati sullo scontrino: lo stesso scontrino letto due volte non raddoppia */ scontrino?: string;
   /** detta finita: non è più in casa, ma prezzo e data restano */ finito?: boolean;
 }
+/** Una cosa sulla lista della spesa. L'id viene dal nome, così non si ripete. */
+export interface DaComprare {
+  nome: string;
+  creato: number;
+  grammi?: number;
+  /** se viene da un consiglio, che cosa porta */ perche?: string;
+  /** è già nel carrello */ preso?: boolean;
+}
 /** Un cibo che non si vuole fra i consigli */
 export interface Scarto {
   nome: string;
@@ -236,6 +244,7 @@ export interface Tipi {
   foto: Foto;
   dispensa: Comprato;
   scarto: Scarto;
+  lista: DaComprare;
   ripete: Ripete;
   avanzo: Avanzo;
   visto: Visto;

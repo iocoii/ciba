@@ -12,6 +12,7 @@ const TIPI = new Set([
   'ricordo',
   'nota',
   'sorso',
+  'lista',
   'giorno',
   'band',
   'profilo',

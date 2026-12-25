@@ -97,7 +97,7 @@ export function Consiglio({
   const quando = x.settimane && x.settimane <= 156 ? spostaGiorno(giornoDi(new Date()), x.settimane * 7) : null;
   const mia = energia != null && Math.abs(energia - x.energia) >= 50;
   return (
-    <section className="consiglio" aria-label="Il consiglio per partire">
+    <section className="avvio-c" aria-label="Il consiglio per partire">
       <p className="tag">Un consiglio per partire</p>
       {conta('al giorno', 'kcal', e, 50, n => metti({ energia: n, proteine }))}
       {conta('di proteine', 'g', q, 5, n => metti({ energia, proteine: n }))}

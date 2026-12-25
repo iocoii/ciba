@@ -5061,7 +5061,7 @@ h2 + .sotto-t {
 }
 
 /* ---- il consiglio di partenza ---- */
-.consiglio {
+.avvio-c {
   display: grid;
   gap: 10px;
   margin: 16px 0 22px;
@@ -5070,7 +5070,7 @@ h2 + .sotto-t {
   background: color-mix(in srgb, var(--sole) 20%, var(--carta));
   line-height: 1.45;
 }
-.consiglio .tag {
+.avvio-c .tag {
   font: 660 15px var(--num);
 }
 .conta-c {
@@ -5099,44 +5099,44 @@ h2 + .sotto-t {
   display: block;
   color: var(--ink2);
 }
-.consiglio p,
-.consiglio summary {
+.avvio-c p,
+.avvio-c summary {
   font-size: 15px;
 }
-.consiglio .freno {
+.avvio-c .freno {
   padding: 11px 14px;
   border-radius: 16px;
   background: var(--carta);
 }
-.consiglio .link {
+.avvio-c .link {
   min-height: 0;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.consiglio summary {
+.avvio-c summary {
   min-height: 40px;
   display: flex;
   align-items: center;
   font-weight: 640;
   cursor: pointer;
 }
-.consiglio dl {
+.avvio-c dl {
   display: grid;
   gap: 8px;
   margin-bottom: 10px;
 }
-.consiglio dl div {
+.avvio-c dl div {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
-.consiglio dt small {
+.avvio-c dt small {
   display: block;
   color: var(--ink2);
 }
-.consiglio dd {
+.avvio-c dd {
   font: 660 17px var(--num);
 }
 .modulo.una {
@@ -5282,53 +5282,296 @@ h2 + .sotto-t {
 }
 
 /* ---- il margine a mano ---- */
-.tasto-m {
+.mano {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 6px;
+  height: 26px;
+  margin: -13px 0 0 -3px;
+  border-radius: 3px;
+  background: var(--blu);
+  box-shadow: 0 0 0 2px var(--carta);
+  transition: transform 0.16s var(--molla);
+}
+.mano.viva {
+  transform: scale(1.5, 1.3);
+}
+.corsa .linea-q {
+  z-index: 2;
+  background: var(--ink);
+  transition: transform 0.16s var(--molla);
+}
+.corsa .linea-q.viva {
+  transform: scaleX(1.7);
+}
+/* Mentre si tira un estremo i colori non devono inseguire il dito in ritardo. */
+.in-mano .pieno,
+.in-mano .forse {
+  transition: none !important;
+}
+.voce.in-mano {
+  box-shadow: 0 0 0 2px var(--blu);
+}
+.fascia-m .tocca {
+  margin: -14px 0 -10px;
+  padding: 14px 0;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.fascia-m .tocca > div {
+  position: relative;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--carta2);
+}
+.fascia-m i.mano {
+  top: 50%;
+  bottom: auto;
+  border-radius: 3px;
+}
+.fascia-m .stima {
+  z-index: 2;
+}
+.fascia-m .stima.viva {
+  transform: scaleX(1.6);
+}
+.fascia-m .viva b {
+  color: var(--blu);
+}
+
+/* ---- la spesa ---- */
+.spesa > section,
+.spesa > details {
+  margin-top: 26px;
+}
+.spesa > .lista {
+  margin-top: 4px;
+}
+.lista {
+  padding: 16px 16px 14px;
+  border-radius: 28px;
+  background: var(--carta2);
+}
+.lista header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+}
+.lista h2,
+.idee h2 {
+  font: 700 22px/1.2 var(--num);
+}
+.lista h2 small {
+  margin-left: 9px;
+  font:
+    400 14.5px 'Figtree Variable',
+    sans-serif;
+  color: var(--ink2);
+}
+.lista .tondo {
+  width: 44px;
+  height: 44px;
+}
+.lista form {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 5px;
+  border-radius: 28px;
+  background: var(--carta);
+}
+.lista form input {
+  background: none;
+  outline: none;
+  font-size: 17px;
+}
+.lista form:focus-within {
+  box-shadow: 0 0 0 2px var(--blu);
+}
+.lista h3 {
+  margin: 17px 2px 5px;
+  font: 640 14px var(--num);
+  color: var(--ink2);
+}
+.lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  background: var(--carta);
+}
+.lista li {
+  display: flex;
+  align-items: center;
+  animation: appare 0.2s;
+}
+.lista li + li {
+  border-top: 1px solid var(--riga);
+}
+.lista li > button:first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 56px;
+  padding: 7px 0 7px 13px;
+  text-align: left;
+}
+.lista li i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--carta3);
+  color: #fff;
+  transition: background 0.15s;
+}
+.lista .preso i {
+  border-color: var(--m3);
+  background: var(--m3);
+}
+.lista li span {
+  display: grid;
+}
+.lista li b {
+  font-weight: 620;
+  font-size: 17px;
+}
+.lista li small {
+  color: var(--ink2);
+}
+.lista .preso b {
+  color: var(--ink2);
+  text-decoration: line-through;
+}
+.lista .via {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 52px;
+  color: var(--ink2);
+}
+.carrello .principale {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 54px;
+}
+.lista-vuota {
+  display: grid;
+  gap: 11px;
+  justify-items: start;
+  padding: 14px 4px 4px;
+  color: var(--ink2);
+  line-height: 1.42;
+}
+.lista-vuota .secondario {
+  background: var(--carta);
+  color: var(--ink);
+}
+.idee > p {
+  margin: 4px 0 12px;
+  color: var(--ink2);
+  line-height: 1.45;
+}
+.idee > p b {
+  color: var(--ink);
+}
+.idee-g {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.idea {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--carta2);
+  overflow: hidden;
+}
+.idea .apri {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 14px 14px 4px;
+  text-align: left;
+}
+.idea .apri b {
+  font: 660 16.5px/1.2 var(--num);
+}
+.idea .apri em {
+  font-style: normal;
+  font-size: 13.5px;
+  font-weight: 620;
+  color: var(--blu);
+}
+.idea .apri small {
+  color: var(--ink2);
+  line-height: 1.35;
+}
+.idea .metti {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  font-weight: 640;
+  font-size: 15px;
+}
+.idea.scelta-i {
+  background: color-mix(in srgb, var(--m3) 13%, var(--carta));
+}
+.idea.scelta-i .metti {
+  color: var(--m3);
+}
+.idea-aperta {
+  grid-column: 1/-1;
+  padding: 13px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--blu) 7%, var(--carta));
+  line-height: 1.45;
+  font-size: 15px;
+  animation: appare 0.2s;
+}
+.riprendi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.riprendi button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
   padding: 0 15px;
   border-radius: 22px;
-  background: var(--carta);
-  font-weight: 640;
-  font-size: 15px;
+  border: 1.5px solid var(--riga);
+  font-weight: 600;
 }
-.tasto-m[aria-pressed='true'] {
-  background: var(--blu);
-  color: var(--carta);
+.spesa h2 + .riprendi {
+  margin-top: 10px;
 }
-.fine .nota-g {
-  width: 100%;
-  margin: 0;
+.in-casa.gruppo {
+  border: 0;
+  padding: 0;
 }
-.presa-m {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  margin-left: -2.5px;
-  background: var(--blu);
+.in-casa > .nota-g {
+  margin-top: 8px;
 }
-.presa-m::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  border-radius: 50%;
-  background: var(--blu);
-  border: 3px solid var(--carta);
-  transition: transform 0.16s var(--molla);
+.spesa-numeri > .griglia-g {
+  margin-top: 12px;
 }
-.presa-m.viva::after {
-  transform: scale(1.35);
-}
-.voce.a-margine {
-  box-shadow: 0 0 0 2px var(--blu);
-}
-.voce.a-margine .linea-q {
-  background: var(--ink);
+@media (min-width: 700px) {
+  .idee-g {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }

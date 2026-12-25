@@ -40,13 +40,26 @@ export function conEstremo(v: Voce, lato: 'min' | 'max', g: number): Voce {
   return max > min ? { ...v, min, max } : senza(v);
 }
 export const senzaMargine = senza;
+/** Un estremo del pasto intero spostato a mano. Con tutti e due sulla stima il pasto è certo, e si scrive così. */
+export function pastoConEstremo(f: Fascia, lato: 'min' | 'max', kcal: number): { min: number; max: number } {
+  const v = Math.round(f.val);
+  const min = lato === 'min' ? Math.max(0, Math.min(v, Math.round(kcal))) : Math.min(v, Math.round(f.min));
+  const max = lato === 'max' ? Math.max(v, Math.round(kcal)) : Math.max(v, Math.round(f.max));
+  return { min, max };
+}
 /** Il margine del pasto dopo un ritocco agli alimenti: si sposta di quanto si sono spostati i loro estremi. */
 export function margineDopo(m: Pasto['margine'], prima: Voce[], dopo: Voce[]): Pasto['margine'] {
   const a = estremi(prima),
     b = estremi(dopo);
   const v0 = kcalDi(prima),
     v1 = kcalDi(dopo);
-  if (!m || v0 <= 0 || v1 <= 0 || (a.uno && !b.uno)) return undefined;
+  if (!m || v0 <= 0 || v1 <= 0) return undefined;
+  // Detto certo a mano: resta certo se cambia la quantità, ma un margine rimesso su un alimento torna a contare.
+  if (m.max - m.min < 1)
+    return prima.length === dopo.length && prima.every((x, i) => x.grammi === dopo[i].grammi)
+      ? undefined
+      : { min: Math.round(v1), max: Math.round(v1) };
+  if (a.uno && !b.uno) return undefined;
   const lo = a.uno ? m.min + b.min - a.min : (m.min * v1) / v0,
     hi = a.uno ? m.max + b.max - a.max : (m.max * v1) / v0;
   const r = { min: Math.round(Math.max(0, Math.min(v1, lo))), max: Math.round(Math.max(v1, hi)) };
@@ -59,7 +72,7 @@ export function fasciaPasto(p: Pick<Pasto, 'voci' | 'margine'>): Fascia | null {
   if (val <= 0) return null;
   const m = p.margine;
   // Estremi uguali: chi ha stimato è sicuro, e non c'è niente da disegnare.
-  if (m && m.min <= val && m.max >= val) return m.max - m.min < 1 ? null : { min: m.min, val, max: m.max };
+  if (m && m.min <= val + 1 && m.max >= val - 1) return m.max - m.min < 1 ? null : { min: m.min, val, max: m.max };
   const e = estremi(p.voci);
   return e.uno ? { min: e.min, val, max: e.max } : null;
 }

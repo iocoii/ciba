@@ -7,7 +7,7 @@ import { daRaccontare, frasi, lunediDi, settimana } from '../../nucleo/settimana
 import { app, useApp } from './stato.ts';
 import { dataBreve, Foglio, kcal, n0, n1 } from './pezzi.tsx';
 import { Giorni, raccogli, Scheda, type Mira } from './grafici.tsx';
-import { RigaConsiglio, Strisce, Troppo, Varieta } from './spesa.tsx';
+import { Idee, Strisce, Troppo, Varieta } from './spesa.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
 import { vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
@@ -191,11 +191,7 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
           {s.consigli.length > 0 && (
             <section className="gruppo">
               <h2>Per la prossima</h2>
-              <div className="consigli">
-                {s.consigli.map((c, i) => (
-                  <RigaConsiglio key={c.p.id} c={c} n={i} corta />
-                ))}
-              </div>
+              <Idee l={s.consigli} />
             </section>
           )}
         </>

@@ -66,11 +66,7 @@ export async function chiediATutti<T>(
 ): Promise<T> {
   const errori: ErroreMotore[] = [];
   const fila = inOrdine(l, foto);
-  if (!fila.length)
-    throw new ErroreMotore(
-      'assente',
-      'Manca chi stima i pasti: imposta un provider API.',
-    );
+  if (!fila.length) throw new ErroreMotore('assente', 'Manca chi stima i pasti: imposta un provider API.');
   for (const c of fila) {
     const t = Date.now();
     try {

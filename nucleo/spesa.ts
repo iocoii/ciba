@@ -473,5 +473,3 @@ export function spesaParole(a: Archivio, adesso = new Date()): string {
     .filter(Boolean)
     .join('\n');
 }
-/** La lista da mandare a qualcuno o da tenere nelle note. */
-export const listaTesto = (l: Consiglio[]) => l.map(c => `- ${c.p.nome}`).join('\n');
