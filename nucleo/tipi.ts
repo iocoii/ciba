@@ -166,6 +166,8 @@ export interface Profilo {
   /** il peso a cui si vuole arrivare, se si vuole */ peso_meta?: number;
   /** percentuale di grasso, se la si sa: rende il conto più preciso */ grasso_pct?: number;
   /** incinta o in allattamento: le formule non valgono e non si danno obiettivi */ gravidanza?: boolean;
+  /** ha detto di avere, o aver avuto, un disturbo alimentare: niente obiettivi di calorie né proposte di dimagrire */
+  delicato?: boolean;
   /** ha già visto la schermata di benvenuto */ iniziato?: boolean;
 }
 /** Una cosa comprata, se si ha voglia di dirlo. È un indizio, non un inventario: scade da sola dopo `dura` giorni. */

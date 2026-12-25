@@ -5,16 +5,18 @@
 //          Con un peso già sotto IMC 18,5 (la soglia OMS del sottopeso) bastano 3 giorni.
 //   tanto  oltre 1,6 volte il consumo, anche contando il minimo: 4 giorni in 28 e in almeno 3 settimane diverse. Il DSM-5 parla di
 //          abbuffate una volta a settimana per tre mesi: qui ci si ferma prima, e il perdere il controllo si chiede, non si suppone.
+//   peso   sotto IMC 16 (magrezza grave per l'OMS), oppure sottopeso e intanto si scende: 5% in meno in tre mesi, o si vuole dimagrire.
+//          Un corpo magro da sempre e stabile non riceve avvisi.
 //   onde   3 giorni di «poco» e 3 di «tanto» in due settimane.
 import contatti from './contatti.json' with { type: 'json' };
 import type { Archivio } from './calcoli.ts';
-import { giornoDi, sommaPasti, spostaGiorno } from './calcoli.ts';
+import { giornoDi, sommaPasti, spostaGiorno, ultimoPeso } from './calcoli.ts';
 import { completo, movimento } from './corpo.ts';
 import { fasciaGiorno } from './margine.ts';
-import { consumoFormula, etaDi, riposoFormula } from './persona.ts';
+import { consumoFormula, etaDi, magrezza, riposoFormula } from './persona.ts';
 
 export interface Riguardo {
-  tipo: 'poco' | 'tanto' | 'onde';
+  tipo: 'poco' | 'tanto' | 'onde' | 'peso';
   giorni: string[];
   /** qualcuno di questi giorni è completo solo perché ci sono pranzo e cena, non perché l'ha detto lui */ supposti: boolean;
 }
@@ -24,11 +26,7 @@ const POCO_PER_TUTTI = 800;
 function soglie(a: Archivio, giorno: string) {
   const p = a.profilo(),
     adesso = new Date();
-  const kg = a
-    .tutte('peso')
-    .filter(x => x.d.giorno <= giorno)
-    .sort((x, y) => x.id.localeCompare(y.id))
-    .at(-1)?.d.kg;
+  const kg = ultimoPeso(a, giorno)?.kg;
   const m2 = p.altezza_cm ? (p.altezza_cm / 100) ** 2 : undefined;
   // Le formule tacciono per i minorenni e in gravidanza. Lì serve di più, non di meno: come minimo prudente vale quello di un adulto.
   const adulto = {
@@ -41,8 +39,22 @@ function soglie(a: Archivio, giorno: string) {
   return {
     poco: riposo ? riposo * 0.9 : POCO_PER_TUTTI,
     consumo: consumoFormula(adulto, kg, adesso),
-    magro: !!kg && !!m2 && !p.gravidanza && (etaDi(p, adesso) ?? 0) >= 18 && kg / m2 < 18.5,
+    magro: !!p.anno_nascita && !!magrezza(p, kg, adesso),
   };
+}
+
+/** Conta solo una pesata degli ultimi due mesi: di una vecchia non si sa se vale ancora. */
+function pesoBasso(a: Archivio, oggi: string, adesso: Date): boolean {
+  const p = a.profilo(),
+    u = ultimoPeso(a, oggi);
+  if (!u || u.giorno <= spostaGiorno(oggi, -60)) return false;
+  const m = magrezza(p, u.kg, adesso);
+  if (m !== 'sotto') return m === 'grave';
+  const prima = a
+    .tutte('peso')
+    .filter(x => x.d.giorno > spostaGiorno(oggi, -90) && x.d.giorno <= spostaGiorno(u.giorno, -14))
+    .map(x => x.d.kg);
+  return (p.ritmo_kg ?? 0) < 0 || (!!prima.length && u.kg <= Math.max(...prima) * 0.95);
 }
 
 export function riguardo(a: Archivio, adesso = new Date()): Riguardo | null {
@@ -76,6 +88,7 @@ export function riguardo(a: Archivio, adesso = new Date()): Riguardo | null {
     t14 = da(tanto, 14);
   if (p14.length >= 3 && t14.length >= 3) return di('onde', [...p14, ...t14]);
   if (p7.length >= (s.magro ? 3 : 4)) return di('poco', p7);
+  if (pesoBasso(a, oggi, adesso)) return di('peso', []);
   const settimane = new Set(tanto.map(g => [7, 14, 21, 28].find(n => g > spostaGiorno(oggi, -n))));
   if (tanto.length >= 4 && settimane.size >= 3) return di('tanto', tanto);
   return null;
@@ -90,7 +103,7 @@ export function daDire(a: Archivio, adesso = new Date()): Riguardo | null {
   };
   if (tace('riguardo-no', 60)) return null;
   const r = riguardo(a, adesso);
-  return r && !tace(`riguardo-${r.tipo}`, r.tipo === 'poco' ? 14 : 28) ? r : null;
+  return r && !tace(`riguardo-${r.tipo}`, r.tipo === 'poco' || r.tipo === 'peso' ? 14 : 28) ? r : null;
 }
 
 // ---- a chi chiedere ----

@@ -1,9 +1,9 @@
 // Come il corpo cambia il cibo: movimento, sonno e battito regolano obiettivo, acqua e caffeina.
 // Regola: si usa il dato di quel giorno se c'è, altrimenti le abitudini vere. Mai un numero inventato.
 import type { Archivio } from './calcoli.ts';
-import { bereDel, dataDi, dosi, giornoDi, sommaPasti, spostaGiorno, oraDi } from './calcoli.ts';
+import { bereDel, dataDi, dosi, giornoDi, sommaPasti, spostaGiorno, oraDi, ultimoPeso } from './calcoli.ts';
 import { bandDi, giorniBand, pocoPortata, quantoFa, statoBand } from './band.ts';
-import { consumoFormula, rifAcqua, riposoFormula } from './persona.ts';
+import { consumoFormula, energiaScelta, rifAcqua, riposoFormula, ritmoSano, senzaPiano } from './persona.ts';
 import { daSola } from './ripete.ts';
 
 const ore = (o: string) => Number(o.slice(0, 2)) + Number(o.slice(3, 5)) / 60;
@@ -227,25 +227,21 @@ export interface Obiettivo {
   consumo: Consumo;
   /** la base viene dai tuoi dati e non dal numero scritto a mano */ adattato: boolean;
 }
-const riposoDi = (a: Archivio, giorno: string) =>
-  riposoFormula(
-    a.profilo(),
-    a
-      .tutte('peso')
-      .filter(x => x.d.giorno <= giorno)
-      .sort((x, y) => x.id.localeCompare(y.id))
-      .at(-1)?.d.kg,
-  ) ?? 0;
 export function obiettivo(a: Archivio, giorno: string, adesso = new Date()): Obiettivo {
   const p = a.profilo();
   const m = movimento(a, giorno, adesso);
   const c = consumo(a, giorno);
-  const adattato = !p.obiettivo_fisso && c.kcal != null;
+  const kg = ultimoPeso(a, giorno)?.kg;
+  const adattato = !p.obiettivo_fisso && c.kcal != null && !senzaPiano(p, adesso, kg);
   const base = adattato
     ? // Anche con i suoi dati, un obiettivo non scende sotto quello che il corpo spende da fermo.
-      Math.round(Math.max(c.kcal! + ((p.ritmo_kg ?? 0) * KCAL_KG) / 7, Math.min(c.kcal!, riposoDi(a, giorno))) / 50) *
-      50
-    : (p.energia_kcal ?? null);
+      Math.round(
+        Math.max(
+          c.kcal! + (ritmoSano(p, kg, adesso) * KCAL_KG) / 7,
+          Math.min(c.kcal!, riposoFormula(p, kg, adesso) ?? 0),
+        ) / 50,
+      ) * 50
+    : (energiaScelta(p, kg, adesso) ?? null);
   return { energia: base == null ? null : base + m.extra, base, extra: m.extra, movimento: m, consumo: c, adattato };
 }
 

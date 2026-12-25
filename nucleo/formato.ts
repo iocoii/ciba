@@ -1,9 +1,9 @@
 // Il formato che Ciba accetta, scritto in un posto solo: da qui escono lo schema, l'esempio e la tabella dei campi.
 import type { Archivio } from './calcoli.ts';
-import { alimentiUsati, bereDel, giornoDi, sommaPasti, spostaGiorno } from './calcoli.ts';
+import { alimentiUsati, bereDel, giornoDi, sommaPasti, spostaGiorno, ultimoPeso } from './calcoli.ts';
 import { bandBreve, bandDi, giorniBand, quantoFa, statoBand } from './band.ts';
 import { completo, obiettivo } from './corpo.ts';
-import { rifDi } from './persona.ts';
+import { energiaScelta, nonScende, rifDi } from './persona.ts';
 import { MOMENTI, NUTRIENTI, type Voce } from './tipi.ts';
 
 export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
@@ -307,7 +307,9 @@ export function datiPerAnalisi(a: Archivio, giorni: number, oggi = giornoDi(new 
   const fine = fino ?? (vecchi ? ultimo : oggi);
   const da = spostaGiorno(fine, 1 - giorni);
   const date = tutte.filter(g => g >= da && g <= fine);
-  const p = a.profilo();
+  const p = a.profilo(),
+    kgOra = ultimoPeso(a)?.kg,
+    energia = energiaScelta(p, kgOra);
   const sb = statoBand(a, oggi);
   const righe = date.map(g => {
     const ps = a.pastiDel(g);
@@ -360,7 +362,7 @@ COME LEGGERLI
 - "totali_incompleti" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto.
 - "bevuto_ml" e "caffeina" ci sono solo nei giorni in cui li ho segnati.
 - "band" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche "ore_al_polso" passi e kcal sono più bassi del vero.${sb?.ferma ? ` Non la porto dal ${sb.ultimo} (${quantoFa(sb.ultimo, oggi)}): quei dati descrivono allora, non adesso.` : ''}
-- I miei obiettivi: ${[p.energia_kcal && `${p.energia_kcal} kcal`, p.proteine_g && `${p.proteine_g} g di proteine`].filter(Boolean).join(' e ')} al giorno.${p.direzione ? ` ${p.direzione}` : ''}
+- I miei obiettivi: ${[energia && `${energia} kcal`, p.proteine_g && `${p.proteine_g} g di proteine`].filter(Boolean).join(' e ')} al giorno.${nonScende(p, kgOra) ? ' Non propormi di dimagrire, tagliare calorie o saltare pasti.' : ''}${p.direzione ? ` ${p.direzione}` : ''}
 
 CHE COSA VOGLIO
 Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano.

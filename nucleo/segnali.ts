@@ -2,11 +2,21 @@
 // ma non spiegano. Il secondo non diventa mai una frase sicura: è una domanda pronta per il modello, se la persona vuole farla.
 // Ogni regola ha una soglia scritta qui, vuole abbastanza dati, e tace se non li ha.
 import type { Archivio } from './calcoli.ts';
-import { alimentiUsati, bereDel, dataDi, giornoDi, somma, sommaPasti, spostaGiorno, valoreVoce } from './calcoli.ts';
+import {
+  alimentiUsati,
+  bereDel,
+  dataDi,
+  giornoDi,
+  somma,
+  sommaPasti,
+  spostaGiorno,
+  ultimoPeso,
+  valoreVoce,
+} from './calcoli.ts';
 import { bandDi } from './band.ts';
 import { abitudini, acquaDi, caffe, completo, confronti, consumo, inOre, obiettivo, SOGLIA_LETTO } from './corpo.ts';
 import { inCasa, stessaCosa } from './dispensa.ts';
-import { allergieIn, consumoFormula } from './persona.ts';
+import { allergieIn, consumoFormula, nonScende, ritmoSano } from './persona.ts';
 import { dieta, nomeCorto } from './spesa.ts';
 import { gruppoDi, suScaffale, valoriDi } from './scaffale.ts';
 import { RIF_CAFFEINA } from './tipi.ts';
@@ -38,7 +48,8 @@ interface Giorno {
 export function segnali(a: Archivio, adesso = new Date()): Segnale[] {
   const oggi = giornoDi(adesso),
     h = adesso.getHours() + adesso.getMinutes() / 60,
-    p = a.profilo();
+    p = a.profilo(),
+    ritmo = ritmoSano(p, ultimoPeso(a, oggi)?.kg, adesso);
   const out: Segnale[] = [];
   const certo = (id: string, peso: number, pausa: number, titolo: string, testo: string, apri?: Segnale['apri']) => {
     out.push({ id, certo: true, titolo, testo, peso, pausa, ...(apri ? { apri } : {}) });
@@ -115,7 +126,7 @@ export function segnali(a: Archivio, adesso = new Date()): Segnale[] {
         `Mancano ${n(manca)} g di proteine`,
         idee.length ? `Per esempio ${e(idee)}.` : 'Un secondo di carne, pesce, uova o legumi ne porta 20 o 30.',
       );
-    } else if ((p.ritmo_kg ?? 0) > 0 && resta >= 600 && h >= 20 && ob)
+    } else if (ritmo > 0 && resta >= 600 && h >= 20 && ob)
       certo(
         'sera-kcal',
         50,
@@ -210,7 +221,7 @@ export function segnali(a: Archivio, adesso = new Date()): Segnale[] {
     // Tre giorni completi di fila lontani dall'obiettivo, dalla parte sbagliata rispetto a dove si vuole andare.
     const u = interi.slice(-3);
     const ob = u.map(x => obiettivo(a, x.g, adesso).energia ?? 0);
-    const r = p.ritmo_kg ?? 0;
+    const r = ritmo;
     if (u.length === 3 && u[0].g >= spostaGiorno(oggi, -5) && ob.every(Boolean)) {
       const d = u.map((x, i) => x.kcal / ob[i] - 1);
       if (r >= 0 && d.every(x => x < -0.2))
@@ -318,8 +329,9 @@ export function segnali(a: Archivio, adesso = new Date()): Segnale[] {
       (pesi.reduce((s, x) => s + (t(x.giorno) - mx) * (x.kg - my), 0) /
         pesi.reduce((s, x) => s + (t(x.giorno) - mx) ** 2, 0)) *
       7;
-    const v = p.ritmo_kg ?? 0;
-    if (Math.abs(pend - v) >= 0.25) {
+    const v = ritmo;
+    // A chi non deve scendere non si dice di mangiare meno.
+    if (Math.abs(pend - v) >= 0.25 && !(pend > v && nonScende(p, ultimoPeso(a, oggi)?.kg, adesso))) {
       const seg = (x: number) => `${x > 0.02 ? '+' : x < -0.02 ? '−' : ''}${N1.format(Math.abs(x))}`;
       certo(
         'peso-rotta',
@@ -330,7 +342,7 @@ export function segnali(a: Archivio, adesso = new Date()): Segnale[] {
         { tipo: 'corpo' },
       );
     }
-  } else if (interi.length >= 10 && (p.ritmo_kg ?? 0) !== 0 && !pesi.some(x => x.giorno > spostaGiorno(oggi, -14)))
+  } else if (interi.length >= 10 && ritmo !== 0 && !pesi.some(x => x.giorno > spostaGiorno(oggi, -14)))
     certo(
       'peso-manca',
       24,

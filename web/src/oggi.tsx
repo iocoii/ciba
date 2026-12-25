@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, Clock, Download, Dumbbell, RotateCcw, X } from 'lucide-react';
 import { dataDi, giornoDi, oraSolita, soliti, sommaPasti, spostaGiorno } from '../../nucleo/calcoli.ts';
-import type { Nutriente, Riga } from '../../nucleo/tipi.ts';
+import type { Nutriente, Profilo, Riga } from '../../nucleo/tipi.ts';
 import { app, useApp, type Invio } from './stato.ts';
 import { Curva } from './curva.tsx';
 import { Contatori } from './bere.tsx';
@@ -17,18 +17,20 @@ import { MiniMargine } from './fascia-margine.tsx';
 import { dataLunga, Foto, kcal, maiusc, n0, Rulli } from './pezzi.tsx';
 import { vibra } from './guscio.ts';
 import { incollaSubito } from './json.tsx';
+import { macroDi } from '../../nucleo/piano.ts';
 import { UnSegnale } from './segnali.tsx';
 import { composizione } from './componi.tsx';
 import { RigaSettimana } from './settimana.tsx';
 import type { Vai } from './main.tsx';
 
-const MISURE: { k: Nutriente; nome: string; u: string; rif: (p: Record<string, unknown>) => number | null }[] = [
-  { k: 'energia_kcal', nome: 'Energia', u: 'kcal', rif: p => (p.energia_kcal as number) ?? null },
-  { k: 'proteine_g', nome: 'Proteine', u: 'g', rif: p => (p.proteine_g as number) ?? null },
-  { k: 'carboidrati_g', nome: 'Carbo', u: 'g', rif: p => (p.carboidrati_g as number) ?? null },
-  { k: 'grassi_g', nome: 'Grassi', u: 'g', rif: p => (p.grassi_g as number) ?? null },
-  { k: 'fibra_g', nome: 'Fibra', u: 'g', rif: () => 25 },
-];
+const MISURE: { k: Nutriente; nome: string; u: string; rif: (p: Profilo, energia: number | null) => number | null }[] =
+  [
+    { k: 'energia_kcal', nome: 'Energia', u: 'kcal', rif: (_, e) => e },
+    { k: 'proteine_g', nome: 'Proteine', u: 'g', rif: p => p.proteine_g ?? null },
+    { k: 'carboidrati_g', nome: 'Carbo', u: 'g', rif: (p, e) => macroDi(p, e).carboidrati ?? null },
+    { k: 'grassi_g', nome: 'Grassi', u: 'g', rif: (p, e) => macroDi(p, e).grassi ?? null },
+    { k: 'fibra_g', nome: 'Fibra', u: 'g', rif: (p, e) => macroDi(p, e).fibra },
+  ];
 
 export function Testata({
   giorno,
@@ -44,10 +46,10 @@ export function Testata({
   const oggi = giornoDi(new Date());
   const pasti = a.a.pastiDel(giorno);
   const s = sommaPasti(pasti.map(p => p.d));
-  const p = a.a.profilo() as Record<string, unknown>;
+  const p = a.a.profilo();
   const m = MISURE.find(x => x.k === k)!;
   const ob = obiettivo(a.a, giorno);
-  const rif = k === 'energia_kcal' ? ob.energia : m.rif(p);
+  const rif = m.rif(p, ob.energia);
   const v = s.valori[k] ?? 0;
   const energia = k === 'energia_kcal';
   const ver = a.versione();

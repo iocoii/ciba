@@ -5139,6 +5139,59 @@ h2 + .sotto-t {
 .avvio-c dd {
   font: 660 17px var(--num);
 }
+/* Carboidrati, grassi, fibra e acqua sotto ai due numeri che si scelgono. */
+.avvio-c .resto-c {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.avvio-c .resto-c div {
+  display: grid;
+  gap: 2px;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 2px;
+  border-radius: 16px;
+  background: var(--carta);
+}
+.avvio-c .resto-c dt {
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.avvio-c .resto-c dd {
+  font-size: 18px;
+}
+/* Quando Ciba non fa quello che le si chiede, e dice perché. */
+.perche-no {
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--sole) 20%, var(--carta));
+  font-size: 16px;
+  line-height: 1.5;
+}
+.perche-no h3 {
+  margin-bottom: 6px;
+  font: 680 19px/1.25 var(--num);
+}
+.perche-no p + p {
+  margin-top: 10px;
+}
+.perche-no .riguardo {
+  margin-bottom: 0;
+  background: var(--carta);
+}
+.perche-no .riguardo + p {
+  margin-top: 14px;
+}
+.due-tasti {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.due-tasti button {
+  flex: 1;
+}
 .modulo.una {
   grid-template-columns: 1fr;
 }

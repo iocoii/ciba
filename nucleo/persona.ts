@@ -48,6 +48,51 @@ export function consumoFormula(p: Profilo, kg?: number, oggi = new Date()): numb
   return r && r * (p.attivita ?? 1.55);
 }
 
+// ---- quando un numero può fare male, o è scritto male ----
+export const bmi = (kg: number, cm: number) => kg / (cm / 100) ** 2;
+/** Solo adulti, fuori dalla gravidanza. OMS: sotto 18,5 è sottopeso, sotto 16 magrezza grave. */
+export function magrezza(p: Profilo, kg?: number, oggi = new Date()): 'grave' | 'sotto' | null {
+  if (!kg || !p.altezza_cm || p.gravidanza || (etaDi(p, oggi) ?? 30) < 18) return null;
+  const b = bmi(kg, p.altezza_cm);
+  return b < 16 ? 'grave' : b < 18.5 ? 'sotto' : null;
+}
+/**
+ * Quando non si danno numeri, e perché. Con una magrezza grave nemmeno per salire: ricominciare a mangiare va seguito da un medico,
+ * perché farlo in fretta è pericoloso (sindrome da rialimentazione).
+ */
+export function senzaPiano(
+  p: Profilo,
+  oggi = new Date(),
+  kg?: number,
+): 'minore' | 'gravidanza' | 'grave' | 'delicato' | null {
+  const eta = etaDi(p, oggi);
+  if (eta != null && eta < 18) return 'minore';
+  if (p.gravidanza) return 'gravidanza';
+  return magrezza(p, kg, oggi) === 'grave' ? 'grave' : p.delicato ? 'delicato' : null;
+}
+/** A chi non si propone di scendere di peso, qualunque cosa ci sia scritta nel profilo. */
+export const nonScende = (p: Profilo, kg?: number, oggi = new Date()) =>
+  !!senzaPiano(p, oggi, kg) || !!magrezza(p, kg, oggi);
+export const ritmoSano = (p: Profilo, kg?: number, oggi = new Date()) => {
+  const r = p.ritmo_kg ?? 0;
+  return r < 0 && nonScende(p, kg, oggi) ? 0 : r;
+};
+/** L'energia scritta nel profilo. A chi non si danno numeri resta solo quella messa a mano, per esempio dal medico. */
+export const energiaScelta = (p: Profilo, kg?: number, oggi = new Date()) =>
+  !p.obiettivo_fisso && ['grave', 'delicato'].includes(senzaPiano(p, oggi, kg) ?? '') ? undefined : p.energia_kcal;
+/**
+ * Un corpo possibile ma raro: di solito è un errore di battitura, a volte è una persona che sta male. Non si decide da soli: si chiede.
+ * Per i minorenni il BMI degli adulti non vale, e si chiede solo ai valori estremi a ogni età.
+ */
+export function daRicontrollare(p: Profilo, kg?: number, oggi = new Date()): 'altezza' | 'basso' | 'alto' | null {
+  const cm = p.altezza_cm,
+    adulto = (etaDi(p, oggi) ?? 30) >= 18;
+  if (cm && adulto && (cm < 135 || cm > 215)) return 'altezza';
+  if (!cm || !kg) return null;
+  const b = bmi(kg, cm);
+  return b < (adulto ? 16 : 13) ? 'basso' : b > (adulto ? 60 : 45) ? 'alto' : null;
+}
+
 // ---- allergie ----
 export const ALLERGENI: { k: string; nome: string; r: RegExp; off: string }[] = [
   {

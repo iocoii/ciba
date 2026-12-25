@@ -9512,13 +9512,6 @@
 "de": "Gegessene Menge, essbarer Anteil. Wenn nicht angegeben, muss sie geschätzt werden",
 "fr": "Quantité mangée, partie comestible. Si elle n’est pas dite elle doit être estimée"
 },
-"Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Analizzali.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6} CHE COSA VOGLIO Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano. ```json {7} ```": {
-"it": "Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Analizzali.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6} CHE COSA VOGLIO Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano. ```json {7} ```",
-"en": "These are my food and movement data from {0} to {1}, exported by my Ciba app on {2}. Analyse them.{3} HOW TO READ THEM - Missing days, or days with meals \"nessuno registrato\", have no data: they aren’t fasts and don’t enter the averages. - \"completo\": false means that day is missing some meal: it says what I ate, not how much. Averages are only over complete days. - \"obiettivo_kcal\" changes with that day’s movement. - Many amounts are estimates: where there is a range, the true value is in there. Don’t draw conclusions from differences smaller than the uncertainty. - \"totali_incompleti\" lists the values that are unknown for some food: the real total is higher. - \"bevuto_ml\" and \"caffeina\" are only on the days I logged them. - \"band\" comes from a smart band: steps, movement kcal, sleep in minutes and times, heart rate. With few \"ore_al_polso\" steps and kcal are lower than real.{4} - My goals: {5} a day.{6} WHAT I WANT What is really visible in the numbers, what is missing most often and which foods it depends on, whether food, movement and sleep move together, and two or three concrete, cheap and quick changes. No judgement, and tell me when the data isn’t enough. ```json {7} ```",
-"es": "Estos son mis datos alimentarios y de movimiento del {0} al {1}, exportados por mi app Ciba el {2}. Analízalos.{3} CÓMO LEERLOS - Los días que faltan, o con comidas \"ninguno registrado\", no tienen datos: no son ayunos y no entran en las medias. - \"completo\": false quiere decir que ese día falta alguna comida: dice qué he comido, no cuánto. Las medias se hacen solo con los días completos. - \"obiettivo_kcal\" cambia con el movimiento de ese día. - Muchas cantidades son estimaciones: donde hay un intervalo, el valor real está ahí dentro. No saques conclusiones de diferencias más pequeñas que la incertidumbre. - \"totali_incompleti\" enumera los valores que para algún alimento no se conocen: el total real es más alto. - \"bevuto_ml\" y \"caffeina\" solo están en los días en que los registré. - \"band\" viene de una smart band: pasos, kcal de movimiento, sueño en minutos y horarios, pulso. Con pocas \"ore_al_polso\" los pasos y las kcal son más bajos que el real.{4} - Mis objetivos: {5} al día.{6} QUÉ QUIERO Qué se ve de verdad en los números, qué falta más a menudo y de qué alimentos depende, si comida, movimiento y sueño se mueven juntos, y dos o tres cambios concretos, económicos y rápidos. Sin juicios, y dime cuándo los datos no bastan. ```json {7} ```",
-"de": "Das sind meine Ernährungs- und Bewegungsdaten vom {0} bis {1}, exportiert von meiner Ciba-App am {2}. Analysiere sie.{3} WIE MAN SIE LIEST - Fehlende Tage oder Tage mit Mahlzeiten \"keiner erfasst\" haben keine Daten: Sie sind keine Fastentage und gehen nicht in die Durchschnitte ein. - \"completo\": false bedeutet, dass an dem Tag eine Mahlzeit fehlt: Es sagt, was ich gegessen habe, nicht wie viel. Durchschnitte gibt es nur über komplette Tage. - \"obiettivo_kcal\" ändert sich mit der Bewegung jenes Tages. - Viele Mengen sind Schätzungen: Wo es einen Bereich gibt, liegt der wahre Wert darin. Ziehe keine Schlüsse aus Unterschieden, die kleiner als die Unsicherheit sind. - \"totali_incompleti\" listet die Werte, die für ein Lebensmittel nicht bekannt sind: Die wahre Summe ist höher. - \"bevuto_ml\" und \"caffeina\" gibt es nur an den Tagen, an denen ich sie erfasst habe. - \"band\" kommt von einem Smartband: Schritte, Bewegungskcal, Schlaf in Minuten und Uhrzeiten, Puls. Bei wenigen \"ore_al_polso\" sind Schritte und kcal niedriger als echt.{4} - Meine Ziele: {5} am Tag.{6} WAS ICH WILL Was in den Zahlen wirklich zu sehen ist, was am häufigsten fehlt und von welchen Lebensmitteln es abhängt, ob Essen, Bewegung und Schlaf sich zusammen bewegen, und zwei oder drei konkrete, günstige und schnelle Änderungen. Ohne Wertung, und sag mir, wann die Daten nicht reichen. ```json {7} ```",
-"fr": "Voici mes données alimentaires et de mouvement du {0} au {1}, exportées par mon app Ciba le {2}. Analyse-les.{3} COMMENT LES LIRE - Les jours manquants, ou avec des repas « aucun enregistré », sont sans données : ce ne sont pas des jeûnes et ils n’entrent pas dans les moyennes. - \"completo\": false veut dire que ce jour-là il manque un repas : ça dit ce que j’ai mangé, pas combien. Les moyennes se font seulement sur les jours complets. - \"obiettivo_kcal\" change avec le mouvement de ce jour-là. - Beaucoup de quantités sont des estimations : là où il y a un intervalle, la valeur vraie est dedans. Ne tire pas de conclusions de différences plus petites que l’incertitude. - \"totali_incompleti\" liste les valeurs qui ne sont pas connues pour un aliment : le total vrai est plus élevé. - \"bevuto_ml\" et \"caffeina\" ne sont que les jours où je les ai notés. - \"band\" vient d’un bracelet connecté : pas, kcal de mouvement, sommeil en minutes et horaires, pouls. Avec peu de \"ore_al_polso\" les pas et les kcal sont plus bas que le vrai.{4} - Mes objectifs : {5} par jour.{6} CE QUE JE VEUX Ce qu’on voit vraiment dans les chiffres, ce qui manque le plus souvent et de quels aliments ça dépend, si nourriture, mouvement et sommeil bougent ensemble, et deux ou trois changements concrets, économiques et rapides. Sans jugement, et dis-moi quand les données ne suffisent pas. ```json {7} ```"
-},
 "sempre un numero, stimato se non lo sai": {
 "it": "sempre un numero, stimato se non lo sai",
 "en": "always a number, estimated if you don’t know it",
@@ -13158,5 +13151,306 @@
 "es": "En {0} días de la última semana aparece menos de lo que el cuerpo gasta en reposo. También pasa con una enfermedad, mucho estrés o poco dinero. Sea cual sea el motivo, no tienes que llevarlo a solas.",
 "de": "An {0} Tagen der letzten Woche steht weniger, als der Körper in Ruhe verbraucht. Das kommt auch bei Krankheit, viel Stress oder knappem Geld vor. Was auch immer der Grund ist: Du musst das nicht allein tragen.",
 "fr": "Pendant {0} jours de la dernière semaine, le total est inférieur à ce que le corps dépense au repos. Cela arrive aussi avec une maladie, beaucoup de stress ou peu d’argent. Quelle que soit la raison, tu n’as pas à porter ça tout seul."
+},
+"{0} kg è molto lontano da quello che mi aspettavo. Hai scritto bene?": {
+"it": "{0} kg è molto lontano da quello che mi aspettavo. Hai scritto bene?",
+"en": "{0} kg is very far from what I expected. Did you type it right?",
+"es": "{0} kg está muy lejos de lo que esperaba. ¿Lo has escrito bien?",
+"de": "{0} kg liegt weit von dem entfernt, was ich erwartet habe. Richtig eingetippt?",
+"fr": "{0} kg, c’est très loin de ce que j’attendais. C’est bien écrit ?"
+},
+"Da qui non si scende: per il tuo peso, la tua età o quello che hai detto in «Su di te», dimagrire è una cosa da decidere con un medico.": {
+"it": "Da qui non si scende: per il tuo peso, la tua età o quello che hai detto in «Su di te», dimagrire è una cosa da decidere con un medico.",
+"en": "You can’t go down from here: given your weight, your age or what you said in “About you”, losing weight is something to decide with a doctor.",
+"es": "Desde aquí no se baja: por tu peso, tu edad o lo que has dicho en «Sobre ti», adelgazar es algo que se decide con un médico.",
+"de": "Von hier geht es nicht nach unten: Bei deinem Gewicht, deinem Alter oder dem, was du unter „Über dich“ angegeben hast, gehört Abnehmen in ärztliche Hände.",
+"fr": "D’ici, on ne descend pas : vu ton poids, ton âge ou ce que tu as dit dans « Sur toi », maigrir se décide avec un médecin."
+},
+"Contare può farmi male": {
+"it": "Contare può farmi male",
+"en": "Counting can be bad for me",
+"es": "Contar puede hacerme daño",
+"de": "Zählen kann mir schaden",
+"fr": "Compter peut me faire du mal"
+},
+"Per chi ha, o ha avuto, un disturbo alimentare: niente obiettivo di calorie e nessuna proposta di dimagrire.": {
+"it": "Per chi ha, o ha avuto, un disturbo alimentare: niente obiettivo di calorie e nessuna proposta di dimagrire.",
+"en": "For anyone who has, or has had, an eating disorder: no calorie target and no suggestion to lose weight.",
+"es": "Para quien tiene, o ha tenido, un trastorno alimentario: sin objetivo de calorías y sin propuestas de adelgazar.",
+"de": "Für alle, die eine Essstörung haben oder hatten: kein Kalorienziel und kein Vorschlag abzunehmen.",
+"fr": "Pour qui a, ou a eu, un trouble alimentaire : pas d’objectif de calories et aucune proposition de maigrir."
+},
+"Prima, una domanda delicata": {
+"it": "Prima, una domanda delicata",
+"en": "First, a sensitive question",
+"es": "Antes, una pregunta delicada",
+"de": "Zuerst eine heikle Frage",
+"fr": "D’abord, une question délicate"
+},
+"Contare quello che si mangia ad alcune persone fa male. Meglio saperlo adesso.": {
+"it": "Contare quello che si mangia ad alcune persone fa male. Meglio saperlo adesso.",
+"en": "Counting what you eat is harmful for some people. Better to know now.",
+"es": "Contar lo que se come hace daño a algunas personas. Mejor saberlo ahora.",
+"de": "Manchen Menschen schadet es, ihr Essen zu zählen. Besser, wir wissen es jetzt.",
+"fr": "Compter ce qu’on mange fait du mal à certaines personnes. Autant le savoir maintenant."
+},
+"Continua lo stesso": {
+"it": "Continua lo stesso",
+"en": "Continue anyway",
+"es": "Continuar igualmente",
+"de": "Trotzdem weiter",
+"fr": "Continuer quand même"
+},
+"Hai, o hai avuto, un disturbo alimentare?": {
+"it": "Hai, o hai avuto, un disturbo alimentare?",
+"en": "Do you have, or have you had, an eating disorder?",
+"es": "¿Tienes, o has tenido, un trastorno alimentario?",
+"de": "Hast du eine Essstörung, oder hattest du eine?",
+"fr": "As-tu, ou as-tu eu, un trouble alimentaire ?"
+},
+"Preferisco non dirlo": {
+"it": "Preferisco non dirlo",
+"en": "I’d rather not say",
+"es": "Prefiero no decirlo",
+"de": "Möchte ich nicht sagen",
+"fr": "Je préfère ne pas le dire"
+},
+"Allora pensaci bene, prima di usarla": {
+"it": "Allora pensaci bene, prima di usarla",
+"en": "Then think carefully before using it",
+"es": "Entonces piénsalo bien antes de usarla",
+"de": "Dann überleg es dir gut, bevor du sie nutzt",
+"fr": "Alors réfléchis bien avant de l’utiliser"
+},
+"Un diario come questo può riportare il pensiero fisso del cibo, il senso di colpa e la voglia di scendere ancora, anche quando stai meglio da tempo. Se qualcuno ti segue, parlane prima con lui o con lei. Se non ti segue nessuno, puoi cominciare da qui.": {
+"it": "Un diario come questo può riportare il pensiero fisso del cibo, il senso di colpa e la voglia di scendere ancora, anche quando stai meglio da tempo. Se qualcuno ti segue, parlane prima con lui o con lei. Se non ti segue nessuno, puoi cominciare da qui.",
+"en": "A diary like this can bring back constant thoughts about food, guilt and the urge to go lower, even when you have been better for a long time. If someone is treating you, talk to them first. If no one is, you can start here.",
+"es": "Un diario como este puede traer de vuelta el pensamiento fijo en la comida, la culpa y las ganas de bajar más, incluso cuando llevas tiempo mejor. Si alguien te trata, háblalo antes con esa persona. Si no te trata nadie, puedes empezar por aquí.",
+"de": "Ein Tagebuch wie dieses kann das ständige Denken ans Essen, Schuldgefühle und den Wunsch, noch weiter abzunehmen, zurückbringen, auch wenn es dir schon lange besser geht. Wenn du in Behandlung bist, sprich zuerst dort darüber. Wenn nicht, kannst du hier anfangen.",
+"fr": "Un journal comme celui-ci peut ramener l’obsession de la nourriture, la culpabilité et l’envie de descendre encore, même quand tu vas mieux depuis longtemps. Si quelqu’un te suit, parles-en d’abord avec cette personne. Si personne ne te suit, tu peux commencer ici."
+},
+"Se continui, Ciba non ti dà un obiettivo di calorie e non ti propone di dimagrire. Puoi cambiarlo in Impostazioni, Su di te.": {
+"it": "Se continui, Ciba non ti dà un obiettivo di calorie e non ti propone di dimagrire. Puoi cambiarlo in Impostazioni, Su di te.",
+"en": "If you continue, Ciba gives you no calorie target and won’t suggest losing weight. You can change this in Settings, About you.",
+"es": "Si continúas, Ciba no te da un objetivo de calorías ni te propone adelgazar. Puedes cambiarlo en Ajustes, Sobre ti.",
+"de": "Wenn du weitermachst, gibt dir Ciba kein Kalorienziel und schlägt dir nicht vor abzunehmen. Ändern kannst du das in den Einstellungen unter Über dich.",
+"fr": "Si tu continues, Ciba ne te donne pas d’objectif de calories et ne te propose pas de maigrir. Tu peux le changer dans Réglages, Sur toi."
+},
+"Va bene. In fondo alle Impostazioni trovi sempre con chi parlarne.": {
+"it": "Va bene. In fondo alle Impostazioni trovi sempre con chi parlarne.",
+"en": "That’s fine. At the bottom of Settings you can always find who to talk to.",
+"es": "Está bien. Al final de Ajustes siempre encuentras con quién hablar.",
+"de": "In Ordnung. Ganz unten in den Einstellungen findest du immer, mit wem du reden kannst.",
+"fr": "D’accord. En bas des Réglages, tu trouves toujours à qui en parler."
+},
+"La risposta resta sui tuoi dispositivi. A chi stima i pasti arriva al massimo la richiesta di non proporti diete.": {
+"it": "La risposta resta sui tuoi dispositivi. A chi stima i pasti arriva al massimo la richiesta di non proporti diete.",
+"en": "The answer stays on your devices. At most, whoever estimates your meals is asked not to suggest diets.",
+"es": "La respuesta se queda en tus dispositivos. A quien estima las comidas le llega, como mucho, la petición de no proponerte dietas.",
+"de": "Die Antwort bleibt auf deinen Geräten. Wer deine Mahlzeiten schätzt, bekommt höchstens die Bitte, dir keine Diäten vorzuschlagen.",
+"fr": "La réponse reste sur tes appareils. Qui estime tes repas reçoit tout au plus la demande de ne pas te proposer de régimes."
+},
+"Prima di cominciare": {
+"it": "Prima di cominciare",
+"en": "Before you start",
+"es": "Antes de empezar",
+"de": "Bevor es losgeht",
+"fr": "Avant de commencer"
+},
+"Un’altezza di {0} cm è rara. Hai scritto bene?": {
+"it": "Un’altezza di {0} cm è rara. Hai scritto bene?",
+"en": "A height of {0} cm is rare. Did you type it right?",
+"es": "Una altura de {0} cm es rara. ¿La has escrito bien?",
+"de": "Eine Größe von {0} cm ist selten. Richtig eingetippt?",
+"fr": "Une taille de {0} cm est rare. C’est bien écrit ?"
+},
+"Con {0} cm, {1} kg è un peso molto basso. Hai scritto bene?": {
+"it": "Con {0} cm, {1} kg è un peso molto basso. Hai scritto bene?",
+"en": "At {0} cm, {1} kg is a very low weight. Did you type it right?",
+"es": "Con {0} cm, {1} kg es un peso muy bajo. ¿Lo has escrito bien?",
+"de": "Bei {0} cm sind {1} kg ein sehr niedriges Gewicht. Richtig eingetippt?",
+"fr": "Pour {0} cm, {1} kg est un poids très bas. C’est bien écrit ?"
+},
+"Con {0} cm, {1} kg è un peso molto alto. Hai scritto bene?": {
+"it": "Con {0} cm, {1} kg è un peso molto alto. Hai scritto bene?",
+"en": "At {0} cm, {1} kg is a very high weight. Did you type it right?",
+"es": "Con {0} cm, {1} kg es un peso muy alto. ¿Lo has escrito bien?",
+"de": "Bei {0} cm sind {1} kg ein sehr hohes Gewicht. Richtig eingetippt?",
+"fr": "Pour {0} cm, {1} kg est un poids très élevé. C’est bien écrit ?"
+},
+"Lo correggo": {
+"it": "Lo correggo",
+"en": "I’ll fix it",
+"es": "Lo corrijo",
+"de": "Ich korrigiere es",
+"fr": "Je corrige"
+},
+"«Dimagrire» non c’è: alla tua altezza di solito vanno bene da {0} a {1} kg, e sei già sotto. Se senti di dover scendere ancora, parlane con qualcuno.": {
+"it": "«Dimagrire» non c’è: alla tua altezza di solito vanno bene da {0} a {1} kg, e sei già sotto. Se senti di dover scendere ancora, parlane con qualcuno.",
+"en": "“Lose weight” isn’t here: at your height {0} to {1} kg is usually fine, and you are already below that. If you feel you need to go lower, talk to someone about it.",
+"es": "«Adelgazar» no está: a tu altura suele ir bien de {0} a {1} kg, y ya estás por debajo. Si sientes que tienes que bajar más, háblalo con alguien.",
+"de": "„Abnehmen“ fehlt hier: Bei deiner Größe sind meist {0} bis {1} kg in Ordnung, und du liegst schon darunter. Wenn du das Gefühl hast, noch weiter abnehmen zu müssen, sprich mit jemandem darüber.",
+"fr": "« Maigrir » n’est pas là : à ta taille, de {0} à {1} kg vont bien d’habitude, et tu es déjà en dessous. Si tu sens que tu dois descendre encore, parles-en à quelqu’un."
+},
+"Con questo peso serve un medico, prima di un’app": {
+"it": "Con questo peso serve un medico, prima di un’app",
+"en": "At this weight you need a doctor before an app",
+"es": "Con este peso hace falta un médico antes que una app",
+"de": "Bei diesem Gewicht brauchst du ärztliche Hilfe, keine App",
+"fr": "À ce poids, il faut un médecin avant une appli"
+},
+"Per la tua altezza è un peso molto basso, e può essere pericoloso anche se ti senti bene. Per questo non ti propongo né di dimagrire né quanto mangiare: anche ricominciare a mangiare di più va fatto con un medico, perché farlo troppo in fretta può far male.": {
+"it": "Per la tua altezza è un peso molto basso, e può essere pericoloso anche se ti senti bene. Per questo non ti propongo né di dimagrire né quanto mangiare: anche ricominciare a mangiare di più va fatto con un medico, perché farlo troppo in fretta può far male.",
+"en": "For your height it is a very low weight, and it can be dangerous even if you feel fine. That’s why I don’t suggest losing weight or how much to eat: even starting to eat more has to be done with a doctor, because doing it too fast can be harmful.",
+"es": "Para tu altura es un peso muy bajo, y puede ser peligroso aunque te sientas bien. Por eso no te propongo ni adelgazar ni cuánto comer: también volver a comer más se hace con un médico, porque hacerlo demasiado rápido puede hacer daño.",
+"de": "Für deine Größe ist das ein sehr niedriges Gewicht, und es kann gefährlich sein, auch wenn du dich gut fühlst. Deshalb schlage ich dir weder Abnehmen vor noch, wie viel du essen sollst: Auch wieder mehr zu essen gehört in ärztliche Begleitung, weil es zu schnell schaden kann.",
+"fr": "Pour ta taille, c’est un poids très bas, et il peut être dangereux même si tu te sens bien. C’est pourquoi je ne te propose ni de maigrir ni combien manger : même recommencer à manger plus se fait avec un médecin, car aller trop vite peut faire du mal."
+},
+"Il diario funziona lo stesso, e puoi farlo vedere a chi ti segue.": {
+"it": "Il diario funziona lo stesso, e puoi farlo vedere a chi ti segue.",
+"en": "The diary still works, and you can show it to whoever is treating you.",
+"es": "El diario funciona igual, y puedes enseñárselo a quien te trata.",
+"de": "Das Tagebuch funktioniert trotzdem, und du kannst es deiner Ärztin oder deinem Arzt zeigen.",
+"fr": "Le journal fonctionne quand même, et tu peux le montrer à qui te suit."
+},
+"Come hai chiesto, Ciba tiene il diario senza darti un obiettivo di calorie e senza proporti di dimagrire. Si cambia in Impostazioni, Su di te.": {
+"it": "Come hai chiesto, Ciba tiene il diario senza darti un obiettivo di calorie e senza proporti di dimagrire. Si cambia in Impostazioni, Su di te.",
+"en": "As you asked, Ciba keeps the diary without giving you a calorie target or suggesting you lose weight. Change it in Settings, About you.",
+"es": "Como has pedido, Ciba lleva el diario sin darte un objetivo de calorías ni proponerte adelgazar. Se cambia en Ajustes, Sobre ti.",
+"de": "Wie gewünscht führt Ciba das Tagebuch ohne Kalorienziel und schlägt dir nicht vor abzunehmen. Ändern kannst du das in den Einstellungen unter Über dich.",
+"fr": "Comme tu l’as demandé, Ciba tient le journal sans te donner d’objectif de calories ni te proposer de maigrir. Ça se change dans Réglages, Sur toi."
+},
+"Per proporti calorie, proteine, carboidrati e grassi mi manca ancora": {
+"it": "Per proporti calorie, proteine, carboidrati e grassi mi manca ancora",
+"en": "To suggest calories, protein, carbs and fat I still need",
+"es": "Para proponerte calorías, proteínas, hidratos y grasas me falta",
+"de": "Um dir Kalorien, Eiweiß, Kohlenhydrate und Fett vorzuschlagen, fehlt mir noch",
+"fr": "Pour te proposer calories, protéines, glucides et lipides, il me manque encore"
+},
+"il sesso": {
+"it": "il sesso",
+"en": "your sex",
+"es": "el sexo",
+"de": "das Geschlecht",
+"fr": "le sexe"
+},
+"l’anno di nascita": {
+"it": "l’anno di nascita",
+"en": "your year of birth",
+"es": "el año de nacimiento",
+"de": "das Geburtsjahr",
+"fr": "l’année de naissance"
+},
+"il peso": {
+"it": "il peso",
+"en": "your weight",
+"es": "el peso",
+"de": "das Gewicht",
+"fr": "le poids"
+},
+". Senza, vedi quanto mangi e basta: va bene lo stesso.": {
+"it": ". Senza, vedi quanto mangi e basta: va bene lo stesso.",
+"en": ". Without it you just see how much you eat, and that’s fine too.",
+"es": ". Sin eso, ves cuánto comes y ya está: también vale.",
+"de": ". Ohne siehst du einfach, wie viel du isst, und das ist auch in Ordnung.",
+"fr": ". Sans ça, tu vois combien tu manges et c’est tout : ça va aussi."
+},
+"I grassi sono circa tre decimi dell’energia, i carboidrati quello che resta: cambiando calorie o proteine si spostano da soli.": {
+"it": "I grassi sono circa tre decimi dell’energia, i carboidrati quello che resta: cambiando calorie o proteine si spostano da soli.",
+"en": "Fat is about three tenths of the energy, carbs are what is left: change calories or protein and they move by themselves.",
+"es": "Las grasas son unas tres décimas de la energía y los hidratos, lo que queda: si cambias calorías o proteínas, se mueven solos.",
+"de": "Fett macht etwa drei Zehntel der Energie aus, Kohlenhydrate den Rest: Wenn du Kalorien oder Eiweiß änderst, passen sie sich von selbst an.",
+"fr": "Les lipides font environ trois dixièmes de l’énergie, les glucides le reste : si tu changes calories ou protéines, ils bougent tout seuls."
+},
+"Sono i riferimenti per un adulto del tuo sesso e della tua età. Contano sulla media di più giorni, non su uno solo.": {
+"it": "Sono i riferimenti per un adulto del tuo sesso e della tua età. Contano sulla media di più giorni, non su uno solo.",
+"en": "These are the reference values for an adult of your sex and age. They count as an average over several days, not on a single one.",
+"es": "Son las referencias para un adulto de tu sexo y tu edad. Cuentan en la media de varios días, no en uno solo.",
+"de": "Das sind die Referenzwerte für Erwachsene deines Geschlechts und Alters. Sie zählen im Schnitt mehrerer Tage, nicht an einem einzelnen.",
+"fr": "Ce sont les références pour un adulte de ton sexe et de ton âge. Elles comptent en moyenne sur plusieurs jours, pas sur un seul."
+},
+"Il tuo peso è molto basso": {
+"it": "Il tuo peso è molto basso",
+"en": "Your weight is very low",
+"es": "Tu peso es muy bajo",
+"de": "Dein Gewicht ist sehr niedrig",
+"fr": "Ton poids est très bas"
+},
+"Per la tua altezza è un peso molto basso, oppure sta scendendo quando è già basso. A volte è una malattia, a volte è il rapporto col cibo. In tutti e due i casi va visto da un medico, anche se ti senti bene.": {
+"it": "Per la tua altezza è un peso molto basso, oppure sta scendendo quando è già basso. A volte è una malattia, a volte è il rapporto col cibo. In tutti e due i casi va visto da un medico, anche se ti senti bene.",
+"en": "For your height it is a very low weight, or it is dropping when it is already low. Sometimes it is an illness, sometimes it is your relationship with food. Either way a doctor should look at it, even if you feel fine.",
+"es": "Para tu altura es un peso muy bajo, o está bajando cuando ya es bajo. A veces es una enfermedad, a veces es la relación con la comida. En los dos casos tiene que verlo un médico, aunque te sientas bien.",
+"de": "Für deine Größe ist das ein sehr niedriges Gewicht, oder es sinkt, obwohl es schon niedrig ist. Manchmal steckt eine Krankheit dahinter, manchmal das Verhältnis zum Essen. In beiden Fällen sollte es ärztlich abgeklärt werden, auch wenn du dich gut fühlst.",
+"fr": "Pour ta taille, c’est un poids très bas, ou il descend alors qu’il est déjà bas. Parfois c’est une maladie, parfois le rapport à la nourriture. Dans les deux cas, un médecin doit le voir, même si tu te sens bien."
+},
+"Se il peso segnato è sbagliato, correggilo e questo avviso sparisce.": {
+"it": "Se il peso segnato è sbagliato, correggilo e questo avviso sparisce.",
+"en": "If the logged weight is wrong, fix it and this notice goes away.",
+"es": "Si el peso apuntado está mal, corrígelo y este aviso desaparece.",
+"de": "Wenn das eingetragene Gewicht falsch ist, korrigiere es, dann verschwindet dieser Hinweis.",
+"fr": "Si le poids noté est faux, corrige-le et cet avis disparaît."
+},
+"Si perde muscolo, anche quello del cuore. Le ossa si indeboliscono, le difese calano, il ciclo può fermarsi, si ha sempre freddo e la testa gira attorno al cibo. Si può guarire, e prima si comincia meglio è. Non rimetterti a mangiare tanto tutto insieme: dopo un periodo di digiuno va fatto con un medico.": {
+"it": "Si perde muscolo, anche quello del cuore. Le ossa si indeboliscono, le difese calano, il ciclo può fermarsi, si ha sempre freddo e la testa gira attorno al cibo. Si può guarire, e prima si comincia meglio è. Non rimetterti a mangiare tanto tutto insieme: dopo un periodo di digiuno va fatto con un medico.",
+"en": "You lose muscle, including heart muscle. Bones weaken, defences drop, periods can stop, you are always cold and your mind circles around food. You can recover, and the sooner you start the better. Don’t go back to eating a lot all at once: after a period of not eating, that has to be done with a doctor.",
+"es": "Se pierde músculo, también el del corazón. Los huesos se debilitan, las defensas bajan, la regla puede desaparecer, siempre tienes frío y la cabeza gira en torno a la comida. Se puede curar, y cuanto antes se empiece, mejor. No vuelvas a comer mucho de golpe: después de un periodo de ayuno se hace con un médico.",
+"de": "Man verliert Muskeln, auch am Herzen. Die Knochen werden schwächer, die Abwehr lässt nach, die Periode kann ausbleiben, man friert ständig und der Kopf kreist ums Essen. Es ist heilbar, und je früher man anfängt, desto besser. Iss nicht plötzlich wieder sehr viel: Nach einer Hungerphase gehört das in ärztliche Begleitung.",
+"fr": "On perd du muscle, même celui du cœur. Les os s’affaiblissent, les défenses baissent, les règles peuvent s’arrêter, on a toujours froid et la tête tourne autour de la nourriture. On peut guérir, et plus tôt on commence, mieux c’est. Ne te remets pas à manger beaucoup d’un coup : après une période de jeûne, ça se fait avec un médecin."
+},
+"Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Analizzali.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6}{7} CHE COSA VOGLIO Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano. ```json {8} ```": {
+"it": "Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Analizzali.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6}{7} CHE COSA VOGLIO Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano. ```json {8} ```",
+"en": "These are my food and movement data from {0} to {1}, exported by my Ciba app on {2}. Analyse them.{3} HOW TO READ THEM - Missing days, or days with meals \"nessuno registrato\", have no data: they aren’t fasts and don’t enter the averages. - \"completo\": false means that day is missing some meal: it says what I ate, not how much. Averages are only over complete days. - \"obiettivo_kcal\" changes with that day’s movement. - Many amounts are estimates: where there is a range, the true value is in there. Don’t draw conclusions from differences smaller than the uncertainty. - \"totali_incompleti\" lists the values that are unknown for some food: the real total is higher. - \"bevuto_ml\" and \"caffeina\" are only on the days I logged them. - \"band\" comes from a smart band: steps, movement kcal, sleep in minutes and times, heart rate. With few \"ore_al_polso\" steps and kcal are lower than real.{4} - My goals: {5} a day.{6}{7} WHAT I WANT What is really visible in the numbers, what is missing most often and which foods it depends on, whether food, movement and sleep move together, and two or three concrete, cheap and quick changes. No judgement, and tell me when the data isn’t enough. ```json {8} ```",
+"es": "Estos son mis datos alimentarios y de movimiento del {0} al {1}, exportados por mi app Ciba el {2}. Analízalos.{3} CÓMO LEERLOS - Los días que faltan, o con comidas \"ninguno registrado\", no tienen datos: no son ayunos y no entran en las medias. - \"completo\": false quiere decir que ese día falta alguna comida: dice qué he comido, no cuánto. Las medias se hacen solo con los días completos. - \"obiettivo_kcal\" cambia con el movimiento de ese día. - Muchas cantidades son estimaciones: donde hay un intervalo, el valor real está ahí dentro. No saques conclusiones de diferencias más pequeñas que la incertidumbre. - \"totali_incompleti\" enumera los valores que para algún alimento no se conocen: el total real es más alto. - \"bevuto_ml\" y \"caffeina\" solo están en los días en que los registré. - \"band\" viene de una smart band: pasos, kcal de movimiento, sueño en minutos y horarios, pulso. Con pocas \"ore_al_polso\" los pasos y las kcal son más bajos que el real.{4} - Mis objetivos: {5} al día.{6}{7} QUÉ QUIERO Qué se ve de verdad en los números, qué falta más a menudo y de qué alimentos depende, si comida, movimiento y sueño se mueven juntos, y dos o tres cambios concretos, económicos y rápidos. Sin juicios, y dime cuándo los datos no bastan. ```json {8} ```",
+"de": "Das sind meine Ernährungs- und Bewegungsdaten vom {0} bis {1}, exportiert von meiner Ciba-App am {2}. Analysiere sie.{3} WIE MAN SIE LIEST - Fehlende Tage oder Tage mit Mahlzeiten \"keiner erfasst\" haben keine Daten: Sie sind keine Fastentage und gehen nicht in die Durchschnitte ein. - \"completo\": false bedeutet, dass an dem Tag eine Mahlzeit fehlt: Es sagt, was ich gegessen habe, nicht wie viel. Durchschnitte gibt es nur über komplette Tage. - \"obiettivo_kcal\" ändert sich mit der Bewegung jenes Tages. - Viele Mengen sind Schätzungen: Wo es einen Bereich gibt, liegt der wahre Wert darin. Ziehe keine Schlüsse aus Unterschieden, die kleiner als die Unsicherheit sind. - \"totali_incompleti\" listet die Werte, die für ein Lebensmittel nicht bekannt sind: Die wahre Summe ist höher. - \"bevuto_ml\" und \"caffeina\" gibt es nur an den Tagen, an denen ich sie erfasst habe. - \"band\" kommt von einem Smartband: Schritte, Bewegungskcal, Schlaf in Minuten und Uhrzeiten, Puls. Bei wenigen \"ore_al_polso\" sind Schritte und kcal niedriger als echt.{4} - Meine Ziele: {5} am Tag.{6}{7} WAS ICH WILL Was in den Zahlen wirklich zu sehen ist, was am häufigsten fehlt und von welchen Lebensmitteln es abhängt, ob Essen, Bewegung und Schlaf sich zusammen bewegen, und zwei oder drei konkrete, günstige und schnelle Änderungen. Ohne Wertung, und sag mir, wann die Daten nicht reichen. ```json {8} ```",
+"fr": "Voici mes données alimentaires et de mouvement du {0} au {1}, exportées par mon app Ciba le {2}. Analyse-les.{3} COMMENT LES LIRE - Les jours manquants, ou avec des repas « aucun enregistré », sont sans données : ce ne sont pas des jeûnes et ils n’entrent pas dans les moyennes. - \"completo\": false veut dire que ce jour-là il manque un repas : ça dit ce que j’ai mangé, pas combien. Les moyennes se font seulement sur les jours complets. - \"obiettivo_kcal\" change avec le mouvement de ce jour-là. - Beaucoup de quantités sont des estimations : là où il y a un intervalle, la valeur vraie est dedans. Ne tire pas de conclusions de différences plus petites que l’incertitude. - \"totali_incompleti\" liste les valeurs qui ne sont pas connues pour un aliment : le total vrai est plus élevé. - \"bevuto_ml\" et \"caffeina\" ne sont que les jours où je les ai notés. - \"band\" vient d’un bracelet connecté : pas, kcal de mouvement, sommeil en minutes et horaires, pouls. Avec peu de \"ore_al_polso\" les pas et les kcal sont plus bas que le vrai.{4} - Mes objectifs : {5} par jour.{6}{7} CE QUE JE VEUX Ce qu’on voit vraiment dans les chiffres, ce qui manque le plus souvent et de quels aliments ça dépend, si nourriture, mouvement et sommeil bougent ensemble, et deux ou trois changements concrets, économiques et rapides. Sans jugement, et dis-moi quand les données ne suffisent pas. ```json {8} ```"
+},
+"Non propormi di dimagrire, tagliare calorie o saltare pasti.": {
+"it": "Non propormi di dimagrire, tagliare calorie o saltare pasti.",
+"en": "Don’t suggest that I lose weight, cut calories or skip meals.",
+"es": "No me propongas adelgazar, recortar calorías ni saltarme comidas.",
+"de": "Schlag mir nicht vor, abzunehmen, Kalorien zu kürzen oder Mahlzeiten auszulassen.",
+"fr": "Ne me propose pas de maigrir, de réduire les calories ou de sauter des repas."
+},
+"non proporre mai di dimagrire, tagliare calorie o saltare pasti": {
+"it": "non proporre mai di dimagrire, tagliare calorie o saltare pasti",
+"en": "never suggest losing weight, cutting calories or skipping meals",
+"es": "no proponer nunca adelgazar, recortar calorías ni saltarse comidas",
+"de": "nie vorschlagen, abzunehmen, Kalorien zu kürzen oder Mahlzeiten auszulassen",
+"fr": "ne jamais proposer de maigrir, de réduire les calories ou de sauter des repas"
+},
+"No": {
+"it": "No",
+"en": "No",
+"es": "No",
+"de": "Nein",
+"fr": "Non"
+},
+"Sì, o forse": {
+"it": "Sì, o forse",
+"en": "Yes, or maybe",
+"es": "Sí, o quizás",
+"de": "Ja, oder vielleicht",
+"fr": "Oui, ou peut-être"
+},
+"Sì, è giusto": {
+"it": "Sì, è giusto",
+"en": "Yes, it’s right",
+"es": "Sí, está bien",
+"de": "Ja, stimmt",
+"fr": "Oui, c’est juste"
+},
+"l’altezza": {
+"it": "l’altezza",
+"en": "your height",
+"es": "la altura",
+"de": "die Größe",
+"fr": "la taille"
+},
+"Vitamine e minerali": {
+"it": "Vitamine e minerali",
+"en": "Vitamins and minerals",
+"es": "Vitaminas y minerales",
+"de": "Vitamine und Mineralstoffe",
+"fr": "Vitamines et minéraux"
 }
 }

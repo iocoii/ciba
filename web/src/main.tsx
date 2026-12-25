@@ -232,6 +232,7 @@ function Ciba() {
       <div className={`app v-oggi ${f ? 'con-foglio' : ''}`}>
         <Inizio apri={apri} fatto={() => setInizio(false)} />
         {f?.tipo === 'cervello' && <FoglioCervello key={f.id ?? 'nuovo'} id={f.id} chiudi={chiudi} />}
+        {f?.tipo === 'riguardo' && <FoglioRiguardo chiudi={chiudi} />}
         <Avviso />
       </div>
     );

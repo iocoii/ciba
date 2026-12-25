@@ -5,7 +5,7 @@ import type { Band, Valori } from './tipi.ts';
 import { NUTRIENTI } from './tipi.ts';
 import { bandDi, giorniBand, quantoFa } from './band.ts';
 import { completo, quadroParole, consumo } from './corpo.ts';
-import { ALLERGENI, etaDi, rifDi } from './persona.ts';
+import { ALLERGENI, energiaScelta, etaDi, nonScende, rifDi } from './persona.ts';
 import { LINGUA } from './lingua.ts';
 import { spesaParole } from './spesa.ts';
 
@@ -255,8 +255,9 @@ export function messaggio(a: Archivio, c: Contesto): string {
           .join(', ')}`,
       p.altezza_cm && `${p.altezza_cm} cm`,
       peso && `${peso.kg} kg (${peso.giorno})`,
-      p.energia_kcal && `riferimento ${p.energia_kcal} kcal`,
+      energiaScelta(p, peso?.kg, adesso) && `riferimento ${energiaScelta(p, peso?.kg, adesso)} kcal`,
       p.proteine_g && `proteine ${p.proteine_g} g al giorno`,
+      nonScende(p, peso?.kg, adesso) && 'non proporre mai di dimagrire, tagliare calorie o saltare pasti',
       p.direzione,
     ]
       .filter(Boolean)

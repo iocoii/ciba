@@ -1,9 +1,9 @@
-// La prima volta: quattro passi, tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
+// La prima volta: pochi passi, quasi tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
-import { ALLERGENI, ATTIVITA, etaDi, grassoBuono } from '../../nucleo/persona.ts';
-import { grassoAOcchio, piano, RITMI, ritmoDa, type Meta } from '../../nucleo/piano.ts';
-import { Consiglio, metaDi, Passo } from './piano.tsx';
+import { ALLERGENI, ATTIVITA, daRicontrollare, etaDi, grassoBuono, senzaPiano } from '../../nucleo/persona.ts';
+import { grassoAOcchio, piano, ritmoDa } from '../../nucleo/piano.ts';
+import { ConChi, Consiglio, metaDi, Mete } from './piano.tsx';
 import { ScegliLingua } from './lingue.tsx';
 import { haScelto, SceltaStima } from './scelta.tsx';
 import { accendi, accesi, ScegliPromemoria } from './promemoria.tsx';
@@ -19,11 +19,6 @@ export const serveInizio = () => {
   const p = app.a.profilo();
   return !p.iniziato && p.energia_kcal == null && !app.a.tutte('pasto').length;
 };
-const METE: { k: Meta; nome: string }[] = [
-  { k: 'giu', nome: 'Dimagrire' },
-  { k: 'fermo', nome: 'Restare così' },
-  { k: 'su', nome: 'Mettere muscolo' },
-];
 const num = (t: string) => {
   const v = Number(t.replace(',', '.'));
   return t.trim() && Number.isFinite(v) && v > 0 ? v : undefined;
@@ -66,6 +61,9 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     [kg, setKg] = useState('');
   const [link, setLink] = useState<string | null>(null);
   const [salute, setSalute] = useState<boolean | null>(null);
+  const [delicato, setDelicato] = useState<'no' | 'si' | 'boh' | undefined>(undefined);
+  const [salta, setSalta] = useState(false);
+  /** il corpo che ha confermato: cambiando un numero si richiede */ const [giusto, setGiusto] = useState('');
   const [conSpesa, setConSpesa] = useState<boolean | undefined>(undefined);
   const [grasso, setGrasso] = useState(''),
     [meta, setMeta] = useState('');
@@ -81,8 +79,15 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     if (!serveInizio()) fatto();
   }, [a.versione()]);
   const intero = useMemo<Profilo>(
-    () => ({ ...p, anno_nascita: num(anno), altezza_cm: num(alt), grasso_pct: num(grasso), peso_meta: num(meta) }),
-    [p, anno, alt, grasso, meta],
+    () => ({
+      ...p,
+      anno_nascita: num(anno),
+      altezza_cm: num(alt),
+      grasso_pct: num(grasso),
+      peso_meta: num(meta),
+      delicato: delicato === 'si' || undefined,
+    }),
+    [p, anno, alt, grasso, meta, delicato],
   );
   const eta = etaDi(intero);
   const peso = num(kg);
@@ -96,6 +101,8 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     }
   }, [peso]);
   const conto = piano(intero, peso);
+  const dubbio = daRicontrollare(intero, peso);
+  const corpo = `${anno}/${alt}/${kg}`;
   const occhio = grassoAOcchio(intero, peso);
   const grassoStrano = num(grasso) != null && !!peso && !!num(alt) && grassoBuono(intero, peso) == null;
   const chiudi = async () => {
@@ -174,6 +181,48 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      t: 'Prima, una domanda delicata',
+      s: 'Contare quello che si mangia ad alcune persone fa male. Meglio saperlo adesso.',
+      avanti: delicato === 'si' ? 'Continua lo stesso' : 'Avanti',
+      c: (
+        <>
+          <h2>Hai, o hai avuto, un disturbo alimentare?</h2>
+          <Scelte
+            nome="Hai, o hai avuto, un disturbo alimentare?"
+            l={[
+              { k: 'no' as const, nome: 'No' },
+              { k: 'si' as const, nome: 'Sì, o forse' },
+              { k: 'boh' as const, nome: 'Preferisco non dirlo' },
+            ]}
+            v={delicato}
+            metti={setDelicato}
+          />
+          {delicato === 'si' && (
+            <div className="perche-no">
+              <h3>Allora pensaci bene, prima di usarla</h3>
+              <p>
+                Un diario come questo può riportare il pensiero fisso del cibo, il senso di colpa e la voglia di
+                scendere ancora, anche quando stai meglio da tempo. Se qualcuno ti segue, parlane prima con lui o con
+                lei. Se non ti segue nessuno, puoi cominciare da qui.
+              </p>
+              <ConChi apri={apri} />
+              <p>
+                Se continui, Ciba non ti dà un obiettivo di calorie e non ti propone di dimagrire. Puoi cambiarlo in
+                Impostazioni, Su di te.
+              </p>
+            </div>
+          )}
+          {delicato === 'boh' && (
+            <p className="nota-g">Va bene. In fondo alle Impostazioni trovi sempre con chi parlarne.</p>
+          )}
+          <p className="nota-g">
+            La risposta resta sui tuoi dispositivi. A chi stima i pasti arriva al massimo la richiesta di non proporti
+            diete.
+          </p>
+        </>
+      ),
+    },
+    {
       t: 'Per partire da un numero sensato',
       s: 'Serve a proporti quanto mangiare. È tutto facoltativo, e resta qui.',
       avanti: 'Avanti',
@@ -199,7 +248,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           <p className="nota-g">
             {grassoStrano
               ? 'Con questo peso e questa altezza quella percentuale non torna: la ignoro.'
-              : occhio
+              : occhio && !dubbio
                 ? `Facoltativa: rende il conto più preciso. A occhio la tua è fra ${occhio[0]} e ${occhio[1]}%, ma se hai molti muscoli può essere più bassa.`
                 : 'Facoltativa: rende il conto più preciso.'}
           </p>
@@ -224,38 +273,26 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
-      t: 'Che cosa vuoi che succeda',
-      s: 'Puoi cambiarlo quando vuoi.',
+      t: senzaPiano(intero, undefined, peso) ? 'Prima di cominciare' : 'Che cosa vuoi che succeda',
+      s: senzaPiano(intero, undefined, peso) ? '' : 'Puoi cambiarlo quando vuoi.',
       avanti: 'Avanti',
       c: (
         <>
-          <Scelte
-            nome="Che cosa vuoi"
-            l={METE}
-            v={metaDi(p)}
-            metti={m => {
+          <Mete
+            p={intero}
+            peso={peso}
+            apri={apri}
+            metti={r => {
               setMio({});
-              const l = RITMI[m];
-              // Senza il peso si parte da una persona di 70 kg: appena c'è, si rifà il conto.
-              setP({ ...p, ritmo_kg: ritmoDa(peso ?? 70, l[m === 'giu' ? 1 : 0].k) });
+              setP({ ...p, ritmo_kg: r });
             }}
           />
-          {conto && (
-            <Passo
-              p={p}
-              peso={peso}
-              metti={r => {
-                setMio({});
-                setP({ ...p, ritmo_kg: r });
-              }}
-            />
-          )}
-          {conto && metaDi(p) !== 'fermo' && (
+          {conto && !!conto.ritmo && metaDi(p) !== 'fermo' && (
             <div className="modulo una">
               {campo('meta', 'Un peso a cui vorresti arrivare, se ce l’hai', 'kg', meta, setMeta, '–')}
             </div>
           )}
-          <Consiglio x={conto} p={intero} peso={peso} {...mio} metti={setMio} />
+          <Consiglio x={conto} p={intero} peso={peso} {...mio} metti={setMio} apri={apri} />
           <h2>
             Allergie o intolleranze <small>se ne hai</small>
           </h2>
@@ -355,12 +392,13 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   ];
   const x = passi[passo];
   const ultimo = passo === passi.length - 1;
-  const scelta = passo === 3;
+  const scelta = passo === 4;
   const strano =
-    passo === 1 &&
+    passo === 2 &&
     ((num(anno) != null && (eta! < 5 || eta! > 110)) ||
       (num(alt) != null && (num(alt)! < 80 || num(alt)! > 250)) ||
       (num(kg) != null && (num(kg)! < 20 || num(kg)! > 300)));
+  const chiede = passo === 2 && !strano && !!dubbio && giusto !== corpo;
   return (
     <div className="inizio" key={passo}>
       <header>
@@ -409,25 +447,63 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
             Imposta un provider o scegli la chat per cominciare. Si cambia quando vuoi dalle Impostazioni.
           </p>
         )}
+        {chiede && (
+          <div className="perche-no" role="alert">
+            <p>
+              <b>
+                {dubbio === 'altezza'
+                  ? `Un’altezza di ${alt} cm è rara. Hai scritto bene?`
+                  : dubbio === 'basso'
+                    ? `Con ${alt} cm, ${kg} kg è un peso molto basso. Hai scritto bene?`
+                    : `Con ${alt} cm, ${kg} kg è un peso molto alto. Hai scritto bene?`}
+              </b>
+            </p>
+            <div className="due-tasti">
+              <button
+                type="button"
+                className="secondario"
+                onClick={() => document.getElementById(dubbio === 'altezza' ? 'in-alt' : 'in-kg')?.focus()}>
+                Lo correggo
+              </button>
+              <button type="button" className="secondario" onClick={() => setGiusto(corpo)}>
+                Sì, è giusto
+              </button>
+            </div>
+          </div>
+        )}
         {strano && <p className="esito male">Uno di questi numeri non torna: ricontrollalo.</p>}
       </main>
       <footer>
         {passo > 0 ? (
-          <button className="tondo" aria-label="Indietro" onClick={() => setPasso(passo - 1)}>
+          <button
+            className="tondo"
+            aria-label="Indietro"
+            onClick={() => setPasso(salta && passo === 4 ? 1 : passo - 1)}>
             <ArrowLeft size={21} />
           </button>
         ) : (
-          <button className="link" onClick={() => setPasso(3)}>
+          <button
+            className="link"
+            onClick={() => {
+              setSalta(true);
+              setPasso(1);
+            }}>
             Salta le domande
           </button>
         )}
         <button
           className="principale"
-          disabled={strano || (scelta && !haScelto()) || (passo === 4 && conSpesa == null)}
+          disabled={
+            strano || (passo === 1 && !delicato) || (scelta && !haScelto()) || (passo === 5 && conSpesa == null)
+          }
           onClick={() => {
             vibra(8);
-            if (ultimo) void chiudi();
-            else setPasso(passo + 1);
+            if (chiede) document.querySelector('.perche-no')?.scrollIntoView({ block: 'center' });
+            else if (ultimo) void chiudi();
+            else if (!passo) {
+              setSalta(false);
+              setPasso(1);
+            } else setPasso(salta && passo === 1 ? 4 : passo + 1);
           }}>
           {x.avanti}
         </button>

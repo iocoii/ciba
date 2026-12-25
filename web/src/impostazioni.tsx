@@ -26,9 +26,9 @@ import { Cervelli } from './cervelli.tsx';
 import { chiama, type StatoPc } from './pc.ts';
 import { soloWeb } from './vetrina.ts';
 import type { Vai } from './main.tsx';
-import { giornoDi, nuovoId, dataDi, oraDi } from '../../nucleo/calcoli.ts';
+import { giornoDi, nuovoId, dataDi, oraDi, ultimoPeso } from '../../nucleo/calcoli.ts';
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
-import { ALLERGENI, ATTIVITA, grassoBuono } from '../../nucleo/persona.ts';
+import { ALLERGENI, ATTIVITA, energiaScelta, grassoBuono } from '../../nucleo/persona.ts';
 import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
 import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
 import { promptScontrino } from '../../nucleo/prompt.ts';
@@ -37,8 +37,8 @@ import { app, useApp, type Preferenze } from './stato.ts';
 import { copia, nativo, salvaFile, telefono } from './guscio.ts';
 import { dataMedia, Foglio, n0 } from './pezzi.tsx';
 import { nomeCervello } from '../../nucleo/cervelli.ts';
-import { piano, RITMI, ritmoDa } from '../../nucleo/piano.ts';
-import { Consiglio, metaDi, Passo } from './piano.tsx';
+import { macroDi, piano } from '../../nucleo/piano.ts';
+import { Consiglio, Mete } from './piano.tsx';
 import { accesi, ScegliPromemoria } from './promemoria.tsx';
 import { LINGUA, LINGUE } from '../../nucleo/lingua.ts';
 import { Aiuto, REPO } from './aiuto.tsx';
@@ -185,6 +185,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
     void a.ricaricaPc();
   }, []);
   const p = a.a.profilo();
+  const energia = energiaScelta(p, ultimoPeso(a.a)?.kg);
   const sb = statoBand(a.a, giornoDi(new Date()));
   const pronti = a.pronti();
   const quanti = accesi().length;
@@ -199,9 +200,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
     ],
     [
       'persona',
-      p.energia_kcal
-        ? `${n0(p.energia_kcal)} kcal${p.proteine_g ? `, ${n0(p.proteine_g)} g di proteine` : ''}`
-        : 'Senza obiettivo',
+      energia ? `${n0(energia)} kcal${p.proteine_g ? `, ${n0(p.proteine_g)} g di proteine` : ''}` : 'Senza obiettivo',
     ],
     ...(telefono || soloWeb
       ? ([
@@ -360,7 +359,7 @@ export function FoglioImpostazioni({ k, chiudi, apri }: { k: Blocco; chiudi: () 
         ) : k === 'corpo' ? (
           <Corpo />
         ) : k === 'persona' ? (
-          <Persona />
+          <Persona apri={apri} />
         ) : k === 'consigli' ? (
           <>
             <InPiu />
@@ -641,15 +640,14 @@ function Formato() {
   );
 }
 
-function Persona() {
+function Persona({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
   const p = a.a.profilo();
   const [t, setT] = useState('');
-  const peso = a.a
-    .tutte('peso')
-    .sort((x, y) => x.id.localeCompare(y.id))
-    .at(-1)?.d.kg;
+  const peso = ultimoPeso(a.a)?.kg;
   const conto = piano(p, peso);
+  const resto = macroDi(p, p.energia_kcal);
+  const auto = { carboidrati_g: resto.carboidrati, grassi_g: resto.grassi } as Partial<Record<keyof Profilo, number>>;
   const metti = (x: Partial<Profilo>) => {
     const n = { ...p, ...x };
     void a.metti('profilo', 'io', n);
@@ -663,11 +661,13 @@ function Persona() {
           key={String(p[k])}
           inputMode="numeric"
           defaultValue={p[k] == null ? '' : String(p[k])}
-          placeholder="–"
+          placeholder={auto[k] != null ? n0(auto[k]!) : '–'}
           onBlur={e => {
             const v = Number(e.target.value.replace(',', '.'));
             const n = e.target.value.trim() && v > 0 ? v : undefined;
-            if (n !== p[k]) void a.metti('profilo', 'io', { ...p, [k]: n });
+            if (n !== p[k])
+              // Un'energia scritta qui è una scelta, per esempio del medico: resta quella.
+              metti({ [k]: n, ...(k === 'energia_kcal' ? { obiettivo_fisso: n ? true : undefined } : {}) });
           }}
         />
         <small>{u}</small>
@@ -683,25 +683,7 @@ function Persona() {
           : undefined
       }>
       <div className="obiettivo-c">
-        <div className="scelte" role="radiogroup" aria-label="Che cosa vuoi">
-          {(
-            [
-              ['giu', 'Dimagrire'],
-              ['fermo', 'Restare così'],
-              ['su', 'Mettere muscolo'],
-            ] as const
-          ).map(([k, nome]) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={metaDi(p) === k}
-              onClick={() => metti({ ritmo_kg: ritmoDa(peso ?? 70, RITMI[k][k === 'giu' ? 1 : 0].k) })}>
-              <b>{nome}</b>
-            </button>
-          ))}
-        </div>
-        <Passo p={p} peso={peso} metti={ritmo_kg => metti({ ritmo_kg })} />
+        <Mete p={p} peso={peso} metti={ritmo_kg => metti({ ritmo_kg })} apri={apri} />
         {p.grasso_pct != null && peso && p.altezza_cm && grassoBuono(p, peso) == null && (
           <p className="nota-g">La percentuale di grasso non torna con peso e altezza: la ignoro.</p>
         )}
@@ -711,6 +693,7 @@ function Persona() {
           peso={peso}
           energia={p.energia_kcal}
           proteine={p.proteine_g}
+          apri={apri}
           metti={v =>
             metti({
               energia_kcal: v.energia ?? conto?.energia,
@@ -753,6 +736,34 @@ function Persona() {
             />
           </label>
         )}
+        <label className="interruttore tutto">
+          <span>
+            <b>Contare può farmi male</b>
+            <small>
+              Per chi ha, o ha avuto, un disturbo alimentare: niente obiettivo di calorie e nessuna proposta di
+              dimagrire.
+            </small>
+          </span>
+          <input
+            id="p-delicato"
+            type="checkbox"
+            role="switch"
+            checked={!!p.delicato}
+            onChange={e =>
+              metti(
+                e.target.checked
+                  ? {
+                      delicato: true,
+                      ritmo_kg: 0,
+                      energia_kcal: undefined,
+                      obiettivo_fisso: undefined,
+                      peso_meta: undefined,
+                    }
+                  : { delicato: undefined },
+              )
+            }
+          />
+        </label>
         <label className="tutto">
           Quanto ti muovi
           <select

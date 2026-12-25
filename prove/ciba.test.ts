@@ -1461,8 +1461,8 @@ test('i tetti si dicono solo se superati davvero e con abbastanza dati; un chilo
 });
 
 // ---- chi sei, dispositivi, segnali ----
-const { ALTROVE, allergieIn, consumoFormula, rifDi } = await import('../nucleo/persona.ts');
-const { grassoAOcchio, piano, ritmoDa, senzaPiano } = await import('../nucleo/piano.ts');
+const { ALTROVE, allergieIn, consumoFormula, rifDi, senzaPiano } = await import('../nucleo/persona.ts');
+const { grassoAOcchio, piano, ritmoDa } = await import('../nucleo/piano.ts');
 const partenza = (p: Parameters<typeof piano>[0], kg: number, o: Date) => {
   const x = piano(p, kg, o);
   return x && { energia_kcal: x.energia, proteine_g: x.proteine };
@@ -1929,6 +1929,109 @@ test('grasso, gravidanza, età e meta cambiano il piano come devono', () => {
     piano({ ...u, ritmo_kg: -0.4, peso_meta: 95 }, 88, ora)!.settimane,
     undefined,
     'meta dalla parte sbagliata',
+  );
+});
+test('dati improbabili, sottopeso e chi ha detto che contare gli fa male', async () => {
+  const { daRicontrollare, energiaScelta, magrezza, ritmoSano } = await import('../nucleo/persona.ts');
+  const { macro, macroDi } = await import('../nucleo/piano.ts');
+  const { obiettivo } = await import('../nucleo/corpo.ts');
+  const { giornoDi } = await import('../nucleo/calcoli.ts');
+  const u = { sesso: 'f' as const, anno_nascita: 1998, altezza_cm: 170, attivita: 1.55, ritmo_kg: -0.3 };
+  // 34 kg per 170 cm: si chiede se è giusto, e se lo è non si danno numeri, né per scendere né per salire.
+  assert.equal(daRicontrollare(u, 34, ora), 'basso');
+  assert.equal(daRicontrollare(u, 65, ora), null);
+  assert.equal(daRicontrollare({ ...u, altezza_cm: 17 }, 65, ora), 'altezza');
+  assert.equal(daRicontrollare(u, 200, ora), 'alto');
+  assert.equal(daRicontrollare({ anno_nascita: 2014, altezza_cm: 145 }, 34, ora), null, 'a dodici anni è normale');
+  assert.equal(magrezza(u, 34, ora), 'grave');
+  assert.equal(piano(u, 34, ora), null);
+  assert.equal(senzaPiano(u, ora, 34), 'grave');
+  // Sottopeso non grave: un piano c'è, ma non per scendere. Il ritmo vecchio nel profilo non conta più.
+  assert.equal(piano(u, 50, ora)!.ritmo, 0);
+  assert.equal(ritmoSano(u, 50, ora), 0);
+  assert.equal(ritmoSano(u, 65, ora), -0.3);
+  assert.equal(ritmoSano({ ...u, delicato: true }, 65, ora), 0);
+  assert.equal(piano({ ...u, delicato: true }, 65, ora), null);
+  // Resta il numero messo a mano, per esempio dal medico.
+  assert.equal(energiaScelta({ ...u, energia_kcal: 1500 }, 34, ora), undefined);
+  assert.equal(energiaScelta({ ...u, energia_kcal: 1500, obiettivo_fisso: true }, 34, ora), 1500);
+  // Carboidrati e grassi: ci sono sempre, seguono l'energia, e un numero scritto a mano resta.
+  assert.deepEqual(macro(2000, 100), { grassi: 65, carboidrati: 255, fibra: 28 });
+  assert.equal(macroDi({ proteine_g: 100, grassi_g: 80 }, 2000).carboidrati, 220);
+  assert.equal(macroDi({ proteine_g: 100, carboidrati_g: 200 }, 2000).grassi, 90);
+  assert.equal(macroDi({}, null).carboidrati, undefined);
+  // Dopo due settimane di dati l'obiettivo non torna da solo a chi non deve averlo.
+  const fa = (p: object, kg: (i: number) => number) => {
+    const a = new Archivio();
+    const metti = (t: string, id: string, d: object) => a.accogli({ t, id, agg: 1, d } as unknown as Riga);
+    metti('profilo', 'io', { ...u, energia_kcal: 1700, proteine_g: 90, ...p });
+    for (let i = 0; i < 20; i++) {
+      const giorno = spostaGiorno(giornoDi(ora), -i);
+      metti('giorno', giorno, { completo: true });
+      metti('pasto', giorno, {
+        giorno,
+        ora: '13:00',
+        momento: 'pranzo',
+        titolo: 'x',
+        voci: [{ nome: 'x', alimento: 'x', grammi: 100, come: 'stimata', per100: { energia_kcal: 1900 } }],
+        fonte: { tipo: 'json' },
+        creato: 1,
+      });
+      if (i % 4 === 0) metti('peso', giorno, { giorno, kg: kg(i) });
+    }
+    return a;
+  };
+  const g = giornoDi(ora);
+  assert.ok(
+    obiettivo(
+      fa({}, () => 65),
+      g,
+      ora,
+    ).adattato,
+  );
+  assert.equal(
+    obiettivo(
+      fa({ delicato: true }, () => 65),
+      g,
+      ora,
+    ).energia,
+    null,
+  );
+  assert.equal(
+    obiettivo(
+      fa({}, () => 44),
+      g,
+      ora,
+    ).energia,
+    null,
+  );
+  const magra = obiettivo(
+    fa({}, () => 50),
+    g,
+    ora,
+  );
+  assert.ok(magra.base! >= Math.round(magra.consumo.kcal! / 50) * 50, 'da sottopeso nessun taglio');
+  // L'avviso sul peso: grave sempre, sottopeso solo se scende o vuole scendere, mai a chi è magro e stabile.
+  const t = (p: object, kg: (i: number) => number) => riguardo(fa(p, kg), ora)?.tipo ?? null;
+  assert.equal(
+    t({ ritmo_kg: 0 }, () => 44),
+    'peso',
+  );
+  assert.equal(
+    t({ ritmo_kg: 0 }, () => 52),
+    null,
+  );
+  assert.equal(
+    t({}, () => 52),
+    'peso',
+  );
+  assert.equal(
+    t({ ritmo_kg: 0 }, i => 51 + i * 0.2),
+    'peso',
+  );
+  assert.equal(
+    t({}, () => 65),
+    null,
   );
 });
 test('doppioni: si riconoscono, cotto e crudo restano due, e unire non cambia i pasti', () => {

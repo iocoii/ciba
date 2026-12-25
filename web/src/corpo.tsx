@@ -1,7 +1,8 @@
 // Il corpo che cambia il cibo: da dove viene l'obiettivo di oggi, la notte, la caffeina, il peso.
 import { useState } from 'react';
 import { Activity, Check, ChevronRight, Footprints, Minus, Moon, Plus, Scale, Watch } from 'lucide-react';
-import { dataDi, giornoDi } from '../../nucleo/calcoli.ts';
+import { dataDi, giornoDi, spostaGiorno, ultimoPeso } from '../../nucleo/calcoli.ts';
+import { daRicontrollare, nonScende, ritmoSano } from '../../nucleo/persona.ts';
 import { bandDi, leggiFasi, quantoFa } from '../../nucleo/band.ts';
 import { daDire } from '../../nucleo/riguardo.ts';
 import { hm, inOre, quadro, SOGLIA_LETTO, type Quadro, saltoPeso } from '../../nucleo/corpo.ts';
@@ -84,6 +85,12 @@ export function Pesata({ fatto }: { fatto?: () => void }) {
   const [t, setT] = useState(u ? virgola(u.kg) : '');
   const v = Number(t.replace(',', '.'));
   const ok = v > 20 && v < 300;
+  const [sicuro, setSicuro] = useState<number | null>(null);
+  const raro = (kg?: number) => {
+    const x = daRicontrollare(a.a.profilo(), kg);
+    return x === 'altezza' ? null : x;
+  };
+  const chiede = ok && sicuro === v;
   const sposta = (d: number) => {
     vibra(4);
     setT(virgola((ok ? v : 60) + d));
@@ -94,6 +101,12 @@ export function Pesata({ fatto }: { fatto?: () => void }) {
       onSubmit={e => {
         e.preventDefault();
         if (!ok) return;
+        // Un numero improbabile di solito è un tasto sbagliato: si chiede una volta sola.
+        const prima = u && u.giorno !== oggi && u.giorno > spostaGiorno(oggi, -30) ? u.kg : null;
+        if (sicuro !== v && ((raro(v) && raro(v) !== raro(u?.kg)) || (prima && Math.abs(v - prima) > prima * 0.1))) {
+          vibra(20);
+          return setSicuro(v);
+        }
         vibra(12);
         void a.metti('peso', oggi, { giorno: oggi, kg: Math.round(v * 10) / 10 }).then(() => {
           a.di(saltoPeso(a.a, oggi, v) ?? `Peso ${virgola(v)} kg`);
@@ -121,8 +134,11 @@ export function Pesata({ fatto }: { fatto?: () => void }) {
         </button>
       </div>
       <button className="principale" disabled={!ok}>
-        {u?.giorno === oggi ? 'Correggi' : 'Segna'}
+        {chiede ? 'Sì, è giusto' : u?.giorno === oggi ? 'Correggi' : 'Segna'}
       </button>
+      {chiede && (
+        <p className="nota-g">{`${virgola(v)} kg è molto lontano da quello che mi aspettavo. Hai scritto bene?`}</p>
+      )}
       {u && u.giorno !== oggi && (
         <small>
           L’ultima volta {virgola(u.kg)} kg, {quantoFa(u.giorno)}
@@ -218,7 +234,9 @@ export function FoglioCorpo({ giorno, chiudi }: { giorno: string; chiudi: () => 
   const p = a.a.profilo();
   const b = bandDi(a.a, giorno);
   const metti = (x: Partial<typeof p>) => void a.metti('profilo', 'io', { ...p, ...x });
-  const ritmo = p.ritmo_kg ?? 0;
+  const kgOra = ultimoPeso(a.a, giorno)?.kg;
+  const ritmo = ritmoSano(p, kgOra),
+    fermo = nonScende(p, kgOra);
   return (
     <Foglio titolo={oggi ? 'Corpo e cibo, oggi' : `Corpo e cibo, ${dataMedia(dataDi(giorno))}`} chiudi={chiudi} alto>
       <div className="capo">
@@ -345,7 +363,10 @@ export function FoglioCorpo({ giorno, chiudi }: { giorno: string; chiudi: () => 
         <div className="ritmo">
           <span>Quanto vuoi cambiare</span>
           <div className="passo">
-            <button aria-label="Meno" onClick={() => metti({ ritmo_kg: Math.round((ritmo - 0.05) * 100) / 100 })}>
+            <button
+              aria-label="Meno"
+              disabled={fermo && ritmo <= 0}
+              onClick={() => metti({ ritmo_kg: Math.round((ritmo - 0.05) * 100) / 100 })}>
               <Minus size={18} />
             </button>
             <b>
@@ -357,6 +378,12 @@ export function FoglioCorpo({ giorno, chiudi }: { giorno: string; chiudi: () => 
             </button>
           </div>
         </div>
+        {fermo && (
+          <p className="nota-g">
+            Da qui non si scende: per il tuo peso, la tua età o quello che hai detto in «Su di te», dimagrire è una cosa
+            da decidere con un medico.
+          </p>
+        )}
         <label className="interruttore">
           <span>
             <b>Obiettivo che si adatta</b>

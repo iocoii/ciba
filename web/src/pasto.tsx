@@ -7,6 +7,7 @@ import { obiettivo } from '../../nucleo/corpo.ts';
 import { ISTRUZIONI } from '../../nucleo/prompt.ts';
 import { esporta } from '../../nucleo/formato.ts';
 import { rifDi } from '../../nucleo/persona.ts';
+import { macroDi } from '../../nucleo/piano.ts';
 import { daTabella } from '../../nucleo/tabella.ts';
 import type { Vai } from './main.tsx';
 import { app, useApp } from './stato.ts';
@@ -246,12 +247,20 @@ export function Nutrienti({
   energia?: number | null;
 }) {
   const s = somma(voci);
-  const p = app.a.profilo() as Record<string, number | undefined>;
+  const chi = app.a.profilo();
+  const m = macroDi(chi, energia);
+  const suo: Valori = {
+    energia_kcal: energia ?? undefined,
+    proteine_g: chi.proteine_g,
+    carboidrati_g: m.carboidrati,
+    grassi_g: m.grassi,
+    fibra_g: m.fibra,
+  };
   return (
     <div className="nutrienti">
       {NUTRIENTI.map(n => {
         const v = s.valori[n.k];
-        const r = rif ? (n.k === 'energia_kcal' && energia) || (rifDi(n.k, app.a.profilo()) ?? p[n.k] ?? null) : null;
+        const r = rif ? (suo[n.k] ?? rifDi(n.k, chi)) : null;
         if ((n.k === 'alcol_g' || n.k === 'caffeina_mg') && !v) return null;
         return (
           <div key={n.k}>

@@ -18,6 +18,7 @@ const TITOLO: Record<Riguardo['tipo'], string> = {
   poco: 'Stai mangiando molto poco',
   tanto: 'Qualche giorno mangi molto più del solito',
   onde: 'Giorni quasi vuoti e giorni pienissimi',
+  peso: 'Il tuo peso è molto basso',
 };
 
 export function CartaRiguardo({ r, apri }: { r: Riguardo; apri: Vai['apri'] }) {
@@ -134,6 +135,21 @@ export function FoglioRiguardo({ chiudi }: { chiudi: () => void }) {
               Il giro si stringe da solo, e consuma energie, umore e sonno. Se per rimediare vomiti, usi lassativi o ti
               alleni fino a star male, il rischio per il cuore è serio. Mangiare a orari regolari è di solito il primo
               passo, e farlo con qualcuno che se ne intende è molto più facile.
+            </p>
+          </>
+        )}
+        {t === 'peso' && (
+          <>
+            <p>
+              Per la tua altezza è un peso molto basso, oppure sta scendendo quando è già basso. A volte è una malattia,
+              a volte è il rapporto col cibo. In tutti e due i casi va visto da un medico, anche se ti senti bene.
+            </p>
+            <p>Se il peso segnato è sbagliato, correggilo e questo avviso sparisce.</p>
+            <h3>Se continua</h3>
+            <p>
+              Si perde muscolo, anche quello del cuore. Le ossa si indeboliscono, le difese calano, il ciclo può
+              fermarsi, si ha sempre freddo e la testa gira attorno al cibo. Si può guarire, e prima si comincia meglio
+              è. Non rimetterti a mangiare tanto tutto insieme: dopo un periodo di digiuno va fatto con un medico.
             </p>
           </>
         )}

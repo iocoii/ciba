@@ -114,6 +114,14 @@ export class Archivio {
   }
 }
 
+/** L'ultima pesata, o l'ultima fino a quel giorno. */
+export const ultimoPeso = (a: Archivio, fino = '9'): Tipi['peso'] | undefined =>
+  a
+    .tutte('peso')
+    .filter(x => x.d.giorno <= fino)
+    .sort((x, y) => x.d.giorno.localeCompare(y.d.giorno))
+    .at(-1)?.d;
+
 export interface Bevuta {
   id?: string;
   ora: string;
