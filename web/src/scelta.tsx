@@ -15,7 +15,10 @@ export function SpiegaChat() {
     <>
       <ol className="tre-passi">
         <li>Copia le istruzioni qui sotto e incollale nella tua chat. Si fa una volta sola.</li>
-        <li>Da lì in poi racconta i pasti a quella chat, con parole o foto.</li>
+        <li>
+          Da lì in poi racconta i pasti a quella chat, con parole o foto. In una foto metti una forchetta accanto al
+          piatto: aiuta a capire le quantità.
+        </li>
         <li>Copia la sua risposta e torna qui: tocca «Incolla». Va bene anche tutta la giornata in una volta.</li>
       </ol>
       <p>

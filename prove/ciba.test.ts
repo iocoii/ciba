@@ -2148,6 +2148,58 @@ test('difetti trovati dalla revisione del 25 dicembre', async () => {
 });
 const giornoOggi = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+test('per stimare un pasto parte solo quello che serve, per una domanda tutto', async () => {
+  const { messaggio } = await import('../nucleo/prompt.ts');
+  const a = new Archivio();
+  const metti = (t: string, id: string, d: object) => a.accogli({ t, id, agg: 1, d } as unknown as Riga);
+  metti('profilo', 'io', {
+    sesso: 'f',
+    anno_nascita: 1998,
+    altezza_cm: 168,
+    energia_kcal: 1900,
+    proteine_g: 90,
+    allergie: ['latte'],
+  });
+  metti('peso', '2026-12-20', { giorno: '2026-12-20', kg: 61.3 });
+  metti('ricordo', '1', { testo: 'Beve il caffè amaro' });
+  metti('ricordo', '2', { testo: 'La sua ciotola tiene 300 ml' });
+  metti('band', '2026-12-23', { passi: 9123 });
+  for (let i = 0; i < 60; i++)
+    metti('alimento', `cibo${i}`, { nome: `campione ${i}`, per100: { energia_kcal: 100 }, fonte: 'stima' });
+  metti('alimento', 'uova', { nome: 'eggs, boiled', per100: { energia_kcal: 150 }, fonte: 'stima' });
+  metti('alimento', 'mela', { nome: 'mele rosse', per100: { energia_kcal: 52 }, fonte: 'stima' });
+  const m = (testo: string, foto = false) =>
+    messaggio(a, { testo, giornoMostrato: giornoOggi(ora), oraFoto: foto ? [null] : [], adesso: ora });
+  const pasto = m('una mela e un caffè');
+  assert.match(pasto, /mele rosse/);
+  assert.match(pasto, /caffè amaro/);
+  for (const no of [/campione/, /61\.3/, /9123/, /1900/, /ciotola/, /PERSONA/, /TOTALE/])
+    assert.doesNotMatch(pasto, no);
+  for (const domanda of [
+    'che mi conviene mangiare stasera',
+    'quanto mi manca',
+    'what should I eat',
+    'was soll ich essen',
+    'qué me falta',
+    'conseil pour ce soir',
+    'e se mangiassi una pizza?',
+  ])
+    assert.match(m(domanda), /61\.3 kg/, domanda);
+  assert.match(m('one egg'), /eggs, boiled/);
+  // Un pasto non passa per una domanda.
+  for (const x of [
+    'pasta al tonno e una mela',
+    'two eggs and toast',
+    'huevos con pan',
+    'Brot mit Käse',
+    'pain et fromage',
+    'riso con pollo, senza olio',
+  ])
+    assert.doesNotMatch(m(x), /PERSONA/, x);
+  // Una foto può essere un menù.
+  assert.match(m('', true), /ALLERGIE[^\n]*latte/);
+  assert.doesNotMatch(m('', true), /61\.3/);
+});
 test('la tabella non scambia salato e senza sale', async () => {
   const { apriTabella, verifica } = await import('../nucleo/tabella.ts');
   const { readFileSync } = await import('node:fs');

@@ -300,6 +300,12 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           ))}
         </div>
       )}
+      {foto.length > 0 && a.a.tutte('pasto').filter(p => p.d.foto?.length).length < 5 && (
+        <p className="consiglio-foto">
+          Per la prossima foto: metti una forchetta accanto al piatto e scatta un po’ dall’alto. Aiuta a capire quanto è
+          grande.
+        </p>
+      )}
       <form
         className="casella"
         onSubmit={e => {

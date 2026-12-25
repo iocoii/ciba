@@ -5192,6 +5192,12 @@ h2 + .sotto-t {
 .due-tasti button {
   flex: 1;
 }
+.consiglio-foto {
+  padding: 2px 18px 8px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
 .modulo.una {
   grid-template-columns: 1fr;
 }

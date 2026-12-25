@@ -235,8 +235,33 @@ export interface Contesto {
   adesso?: Date;
 }
 
-/** Tutto ciò che serve a capire il messaggio: chi è, cosa mangia di solito, cosa ha già registrato. */
+/** Una domanda o la richiesta di un consiglio, nelle cinque lingue. Nel dubbio è una domanda: si manda qualcosa in più, non una risposta povera. */
+const CHIEDE =
+  /[?？]|(?:^|[^\p{L}])(?:consigli\p{L}*|convien\p{L}*|propon\p{L}*|suggeri\p{L}*|quant[oaie]|perch[ée]|cosa (?:posso|devo|mangio|mi|manca)|che (?:posso|mangio|mi|manca)|come (?:va|sto|sono|posso)|posso|dovrei|dimmi|analizza|suggest\p{L}*|recommend\p{L}*|advice|what|how|why|should|can i|could i|tell me|cu[áa]nt[oa]s?|qu[ée] (?:puedo|como|me|ceno|falta)|por qu[ée]|puedo|deber[íi]a|recomi\p{L}*|sugi\p{L}*|dime|was (?:soll|kann|fehlt|esse)|wie|warum|soll|kann ich|empf\p{L}*|vorschl\p{L}*|combien|pourquoi|que (?:puis|manger|me)|puis-je|devrais|conseil\p{L}*|propos\p{L}*|dis-moi)(?![\p{L}])/iu;
+/** Parla di altri giorni o delle sue abitudini: allora servono anche quelli. */
+const PRIMA =
+  /(?:^|[^\p{L}])(?:ieri|altro ieri|scors[oaie]|solit[oaie]|stess[oaie]|di nuovo|ancora|(?:luned|marted|mercoled|gioved|venerd)[ìi]|sabato|domenica|yesterday|last|usual|same|again|(?:mon|tues|wednes|thurs|fri|satur|sun)day|ayer|pasad[oa]|siempre|mism[oa]|otra vez|lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado|domingo|gestern|letzte[nrs]?|[üu]blich\p{L}*|gleiche[nrs]?|wieder|\p{L}+tag|samstag|hier|derni[èe]re?|habitu\p{L}*|m[êe]me|encore|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?![\p{L}])/iu;
+const pezzi = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^\p{L}]+/u)
+    .filter(
+      w =>
+        w.length > 2 &&
+        !/^(?:con|una|uno|per|del|dei|the|and|mit|und|ein|los|las|les|des|une|avec|with|senza)$/.test(w),
+    )
+    // «mela» e «mele», «egg» e «eggs»: basta l'inizio.
+    .map(w => w.slice(0, Math.max(3, w.length - (w.length > 5 ? 2 : 1))));
+
+/**
+ * Ciò che serve a capire il messaggio, e non di più. Per stimare un pasto bastano i cibi che nomina e i pasti che potrebbe correggere:
+ * peso, obiettivi, band, spesa e giorni passati partono solo con una domanda.
+ */
 export function messaggio(a: Archivio, c: Contesto): string {
+  const chiede = !!c.periodo || CHIEDE.test(c.testo);
+  const foto = !!c.oraFoto?.length;
   const adesso = c.adesso ?? new Date();
   const oggi = giornoDi(adesso);
   const p = a.profilo();
@@ -245,40 +270,42 @@ export function messaggio(a: Archivio, c: Contesto): string {
   if (c.giornoMostrato !== oggi)
     righe.push(`GIORNO APERTO NELL'APP: ${c.giornoMostrato} (se non dice altro, parla di questo giorno)`);
   const peso = a.tutte('peso').sort((x, y) => y.d.giorno.localeCompare(x.d.giorno))[0]?.d;
-  righe.push(
-    `PERSONA: ${[
-      p.sesso && (p.sesso === 'm' ? 'uomo' : 'donna'),
-      etaDi(p, adesso) && `${etaDi(p, adesso)} anni`,
-      p.allergie?.length &&
-        `ALLERGIE, da non proporre mai: ${ALLERGENI.filter(x => p.allergie!.includes(x.k))
-          .map(x => x.nome.toLowerCase())
-          .join(', ')}`,
-      p.altezza_cm && `${p.altezza_cm} cm`,
-      peso && `${peso.kg} kg (${peso.giorno})`,
-      energiaScelta(p, peso?.kg, adesso) && `riferimento ${energiaScelta(p, peso?.kg, adesso)} kcal`,
-      p.proteine_g && `proteine ${p.proteine_g} g al giorno`,
-      nonScende(p, peso?.kg, adesso) && 'non proporre mai di dimagrire, tagliare calorie o saltare pasti',
-      p.direzione,
-    ]
-      .filter(Boolean)
-      .join('; ')}`,
-  );
-  const ricordi = a.tutte('ricordo');
+  const allergie =
+    !!p.allergie?.length &&
+    `ALLERGIE, da non proporre mai: ${ALLERGENI.filter(x => p.allergie!.includes(x.k))
+      .map(x => x.nome.toLowerCase())
+      .join(', ')}`;
+  // Una foto può essere un menù: lì le allergie contano anche senza una domanda.
+  if (!chiede && foto && allergie) righe.push(allergie);
+  if (chiede)
+    righe.push(
+      `PERSONA: ${[
+        p.sesso && (p.sesso === 'm' ? 'uomo' : 'donna'),
+        etaDi(p, adesso) && `${etaDi(p, adesso)} anni`,
+        allergie,
+        p.altezza_cm && `${p.altezza_cm} cm`,
+        peso && `${peso.kg} kg (${peso.giorno})`,
+        energiaScelta(p, peso?.kg, adesso) && `riferimento ${energiaScelta(p, peso?.kg, adesso)} kcal`,
+        p.proteine_g && `proteine ${p.proteine_g} g al giorno`,
+        nonScende(p, peso?.kg, adesso) && 'non proporre mai di dimagrire, tagliare calorie o saltare pasti',
+        p.direzione,
+      ]
+        .filter(Boolean)
+        .join('; ')}`,
+    );
+  const cerco = pezzi(c.testo);
+  const nomina = (s: string) => pezzi(s).some(w => cerco.some(x => w.startsWith(x) || x.startsWith(w)));
+  // Un ricordo sul caffè serve quando parla di caffè. Con una foto e basta non si sa che cosa c'è: si mandano tutti.
+  const ricordi = a.tutte('ricordo').filter(x => chiede || !cerco.length || nomina(x.d.testo));
   if (ricordi.length) righe.push(`COSE CHE SAI DI LUI/LEI:\n${ricordi.map(x => `- ${x.d.testo}`).join('\n')}`);
-  const parole = new Set(
-    c.testo
-      .toLowerCase()
-      .split(/[^a-zà-ú]+/)
-      .filter(w => w.length > 3),
-  );
-  const noti = alimentiUsati(a).map(x => ({
-    x,
-    tocca: x.d.nome
-      .toLowerCase()
-      .split(/[^a-zà-ú]+/)
-      .some(w => parole.has(w)),
-  }));
-  const scelti = [...noti.filter(n => n.tocca), ...noti.filter(n => !n.tocca)].slice(0, 90);
+  const noti = alimentiUsati(a).map(x => ({ x, tocca: nomina(x.d.nome) }));
+  const toccati = noti.filter(n => n.tocca),
+    altri = noti.filter(n => !n.tocca);
+  const scelti = chiede
+    ? [...toccati, ...altri].slice(0, 90)
+    : foto
+      ? [...toccati, ...altri.slice(0, 30)]
+      : toccati.slice(0, 40);
   if (scelti.length)
     righe.push(
       `ALIMENTI NOTI (id | nome | kcal per 100 g | porzione solita):\n${scelti.map(({ x }) => `${x.id} | ${x.d.nome} | ${r(x.d.per100.energia_kcal)} | ${x.porzione ? `${x.porzione} g, ${x.volte} volte` : '-'}`).join('\n')}`,
@@ -291,22 +318,23 @@ export function messaggio(a: Archivio, c: Contesto): string {
     righe.push(
       `PASTI REGISTRATI:\n${pasti.map(x => `[${x.id}] ${x.d.giorno} ${x.d.ora} ${x.d.momento}: ${x.d.titolo} = ${x.d.voci.map(v => `${v.nome} (id ${v.alimento}) ${Math.round(v.grammi)} g`).join('; ')}${x.d.domanda ? ` — domanda aperta: «${x.d.domanda.testo}»` : ''}`).join('\n')}`,
     );
-  righe.push(`TOTALE DI OGGI: ${riga(sommaPasti(a.pastiDel(oggi).map(x => x.d)).valori)}`);
-  const corpo = quadroParole(a, oggi, adesso);
+  if (chiede) righe.push(`TOTALE DI OGGI: ${riga(sommaPasti(a.pastiDel(oggi).map(x => x.d)).valori)}`);
+  const corpo = chiede && quadroParole(a, oggi, adesso);
   if (corpo) righe.push(`IL SUO CORPO OGGI:\n${corpo}`);
-  const sp = spesaParole(a, adesso);
+  const sp = chiede && spesaParole(a, adesso);
   if (sp) righe.push(`CHE COSA MANGIA E CHE COSA MANCA:\n${sp}`);
   const bev = bereDel(a, oggi);
-  if (bev.voci.length)
+  if (chiede && bev.voci.length)
     righe.push(
       `BEVUTO OGGI: ${Math.round(bev.ml)} ml in tutto, caffeina ${Math.round(bev.caffeina)} mg (${bev.voci.map(v => `${v.ora} ${v.nome}${v.ml ? ` ${Math.round(v.ml)} ml` : ''}`).join(', ')})`,
     );
   if (c.periodo) righe.push(periodo(a, c.periodo.da, c.periodo.a, oggi));
-  const scorsi = c.periodo
-    ? []
-    : Array.from({ length: 7 }, (_, i) => spostaGiorno(oggi, -1 - i))
-        .map(g => ({ g, ps: a.pastiDel(g) }))
-        .filter(x => x.ps.length);
+  const scorsi =
+    c.periodo || !(chiede || PRIMA.test(c.testo))
+      ? []
+      : Array.from({ length: 7 }, (_, i) => spostaGiorno(oggi, -1 - i))
+          .map(g => ({ g, ps: a.pastiDel(g) }))
+          .filter(x => x.ps.length);
   if (scorsi.length)
     righe.push(
       `GIORNI PRIMA (solo quelli con pasti registrati):\n${scorsi.map(({ g, ps }) => `${GIORNI[dataDi(g).getDay()]} ${g}: ${riga(sommaPasti(ps.map(x => x.d)).valori)} — ${ps.map(x => x.d.titolo).join(', ')}`).join('\n')}`,
@@ -314,7 +342,7 @@ export function messaggio(a: Archivio, c: Contesto): string {
   const band = giorniBand(a)
     .slice(-7)
     .filter(g => (dataDi(oggi).getTime() - dataDi(g).getTime()) / 864e5 < 10);
-  if (band.length && !c.periodo)
+  if (chiede && band.length && !c.periodo)
     righe.push(`BAND NEGLI ULTIMI GIORNI:\n${band.map(g => `${g} ${bandParole(bandDi(a, g))}`).join('\n')}`);
   if (c.bilancia && (c.oraFoto?.length ?? 0) > 1) righe.push(REGOLA_BILANCIA);
   if (c.pastoId) righe.push(`IL MESSAGGIO RIGUARDA IL PASTO [${c.pastoId}]: usa "correggi" con questo id.`);
