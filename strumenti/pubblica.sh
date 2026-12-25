@@ -6,4 +6,4 @@ set -euo pipefail; cd "$(dirname "$0")/.."; dove="${1:?dove mettere la versione 
 trova() { grep -rnIE "/home/[a-z]|$(id -un)|$(hostname)|sk-[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+${PERSONALI:+|$PERSONALI}" "$1" --exclude-dir=.git --exclude=package-lock.json; }
 nuovo="$(mktemp -d)"; trap 'rm -rf "$nuovo"' EXIT; git archive HEAD . | tar -x -C "$nuovo"
 if trova "$nuovo" | cut -c1-200; then echo "Fermo: qui sopra c'è qualcosa di personale."; exit 1; fi
-rsync -a --delete --exclude=.git "$nuovo/" "$dove/"; git -C "$dove" add -A; git -C "$dove" status --short | wc -l | xargs echo "File cambiati nella versione pubblica:"
+rsync -a --delete --exclude=.git --exclude=node_modules --exclude=dist "$nuovo/" "$dove/"; git -C "$dove" add -A; git -C "$dove" status --short | wc -l | xargs echo "File cambiati nella versione pubblica:"
