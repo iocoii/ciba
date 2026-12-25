@@ -83,7 +83,7 @@ Quello che ha bisogno di una persona: provider che rifiuta la chiave, ha finito 
 - `versionePubblica()`: solo nei rilasci pubblici, una domanda al giorno a GitHub.
 
 ## Il consiglio di partenza (`nucleo/piano.ts`, `web/src/piano.tsx`)
-Da fermo con Mifflin-St Jeor, o Katch-McArdle se si sa la percentuale di grasso e torna con peso e altezza; per l'attività; più il passo, che è una percentuale del proprio peso. Freni: mai sotto il consumo da fermo, mai più di un quarto in meno, mai più del 15% in più, niente dimagrimento sotto il peso sano, niente numeri a minorenni, in gravidanza e in allattamento. Il grasso a occhio (Deurenberg) si mostra soltanto. È un consiglio: si cambia, e dopo due settimane contano i dati. Le prove lo passano su migliaia di corpi.
+Il consumo viene dalle equazioni DRI 2023 (National Academies), che danno il totale per sesso, età, altezza, peso e livello di attività. Tre modi: veloce, approfondito (il livello di attività si ricava da lavoro, passi e sport con i costi FAO/WHO/UNU 2004), a mano. Il riposo serve da freno: misurato, da massa magra misurata, ten Haaf per chi fa sport, altrimenti Mifflin-St Jeor; più il passo, che è una percentuale del proprio peso. Freni: mai sotto il consumo da fermo, mai più di un quarto in meno, mai più del 15% in più, niente dimagrimento sotto il peso sano, niente numeri a minorenni, in gravidanza, in allattamento, sotto IMC 16 e a chi dice di avere un disturbo alimentare. Il grasso a occhio (Deurenberg) si mostra soltanto. È un consiglio: si cambia, e dopo due settimane contano i dati. Le prove lo passano su migliaia di corpi.
 
 ## Senza modello, ma attenta (`nucleo/abitudini.ts`)
 - `ciSta()`: a pranzo e a cena, quanto resta e quali dei suoi piatti ci stanno. Tace se la giornata è incompleta o se resta poco: non deve mai sembrare un invito a mangiare meno.
@@ -107,7 +107,7 @@ Lo stima il modello, caso per caso e senza percentuali fisse; la persona può ri
 - **Valori che l'etichetta non dice**: il modello li stima nella stessa risposta con cui legge l'etichetta, e dopo un codice a barre con una domanda a parte (`stimati`), così vitamine e minerali non sembrano mancare. Quelli scritti non si toccano.
 
 ## Chi sei (`nucleo/persona.ts`)
-Benvenuto in quattro passi (`web/src/inizio.tsx`), solo se non c'è ancora niente. Fabbisogno con Mifflin-St Jeor, mai sotto il riposo e mai per i minorenni; riferimenti LARN per sesso ed età; allergie cercate nei nomi e nelle etichette.
+Benvenuto in sette passi (`web/src/inizio.tsx`), solo se non c'è ancora niente. Fabbisogno con le equazioni DRI 2023, mai sotto il riposo e mai per i minorenni; riferimenti LARN per sesso ed età; allergie cercate nei nomi e nelle etichette.
 
 ## Valori controllati
 `nucleo/tabella.json` è la tabella CIQUAL 2020 (Anses, Licence Ouverte; si rigenera con `strumenti/tabella.ts`). Un alimento stimato si confronta per nome e per calorie: se torna si usano i valori ufficiali, se il nome torna ma i numeri no lo si segnala nella sua scheda. Etichette e correzioni non si toccano. Il codice a barre (`nucleo/ean.ts`, `web/src/barre.tsx`) prende i valori da Open Food Facts: esce solo il numero del prodotto. Se non c'è, si fotografa l'etichetta e il codice la ricorda.
