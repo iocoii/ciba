@@ -1,0 +1,906 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import qrcode from 'qrcode-generator';
+import { Check, Copy, Download, Laptop, Plus, Smartphone, Upload, Watch, X } from 'lucide-react';
+import { Cervelli } from './cervelli.tsx';
+import { chiama, type StatoPc } from './pc.ts';
+import type { Vai } from './main.tsx';
+import { giornoDi, nuovoId, dataDi, oraDi } from '../../nucleo/calcoli.ts';
+import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
+import { ALLERGENI, ATTIVITA, partenza } from '../../nucleo/persona.ts';
+import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
+import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato } from '../../nucleo/formato.ts';
+import { promptScontrino } from '../../nucleo/prompt.ts';
+import type { Profilo, Riga } from '../../nucleo/tipi.ts';
+import { app, useApp, type Preferenze } from './stato.ts';
+import { copia, nativo, salvaFile, telefono } from './guscio.ts';
+import { dataMedia } from './pezzi.tsx';
+import { esporta } from './pasto.tsx';
+import { giorniDetti } from './ripete.tsx';
+
+const Gruppo = ({ t, children, nota }: { t: string; children: ReactNode; nota?: ReactNode }) => (
+  <section className="gruppo">
+    <h2>{t}</h2>
+    {children}
+    {nota && <p className="nota-g">{nota}</p>}
+  </section>
+);
+const errore = (e: unknown) => app.di((e as Error).message, undefined, 'errore');
+
+/** Quanto Ciba parla da sola. */
+function Segnali() {
+  const a = useApp();
+  return (
+    <Gruppo t="Consigli">
+      <label className="interruttore">
+        <span>
+          <b>Una cosa alla volta in Oggi</b>
+          <small>
+            Regole fatte di conti: parlano solo con abbastanza dati, e dopo averle lette tacciono per un po’.
+          </small>
+        </span>
+        <input
+          id="segnali"
+          type="checkbox"
+          role="switch"
+          checked={a.pref.segnali !== false}
+          onChange={e => void a.preferenze({ segnali: e.target.checked })}
+        />
+      </label>
+      <label className="interruttore">
+        <span>
+          <b>I dubbi li chiede al modello</b>
+          <small>
+            Quando i numeri mostrano qualcosa ma non dicono perché. Al massimo una domanda ogni tre giorni; spento, c’è
+            il pulsante.
+          </small>
+        </span>
+        <input
+          id="interpreta-i"
+          type="checkbox"
+          role="switch"
+          checked={a.pref.interpreta === true}
+          onChange={e => void a.preferenze({ interpreta: e.target.checked })}
+        />
+      </label>
+    </Gruppo>
+  );
+}
+
+export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
+  const a = useApp();
+  const pc = a.pc;
+  const ricarica = () => void a.ricaricaPc();
+  useEffect(() => {
+    void a.ricaricaPc();
+  }, []);
+  return (
+    <div className="vista impostazioni">
+      <header className="cima">
+        <h1>Impostazioni</h1>
+      </header>
+      <Gruppo t="Chi capisce i pasti">
+        <Cervelli apri={apri} locale={!!pc?.locale} />
+      </Gruppo>
+      {telefono && <Corpo />}
+      {telefono && <Chiusa />}
+      <Nodi pc={pc} ricarica={ricarica} />
+      <Formato />
+      <Persona />
+      <Segnali />
+      <SiRipete />
+      <Gruppo t="Aspetto">
+        <div className="segmenti larghi" role="tablist">
+          {(['sistema', 'chiaro', 'scuro'] as Preferenze['tema'][]).map(t => (
+            <button key={t} role="tab" aria-selected={a.pref.tema === t} onClick={() => void a.preferenze({ tema: t })}>
+              {t === 'sistema' ? 'Come il telefono' : t === 'chiaro' ? 'Chiaro' : 'Scuro'}
+            </button>
+          ))}
+        </div>
+      </Gruppo>
+      <Dati pc={pc} ricarica={ricarica} />
+    </div>
+  );
+}
+
+const fa = (t?: number) => {
+  if (!t) return 'mai visto';
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 2 ? 'allineato adesso' : m < 90 ? `allineato ${m} minuti fa` : `allineato il ${dataMedia(new Date(t))}`;
+};
+function Nodi({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
+  const a = useApp();
+  const [q, setQ] = useState<{
+    chiave: string;
+    indirizzi: string[];
+    nome: string;
+    reteDiCasa: boolean;
+    apk: boolean;
+  } | null>(null);
+  const [t, setT] = useState('');
+  const [agg, setAgg] = useState(false);
+  const carica = () => {
+    if (!telefono)
+      void chiama<NonNullable<typeof q>>('/api/collega')
+        .then(setQ)
+        .catch(() => {});
+  };
+  useEffect(carica, []);
+  const link = q
+    ? `${q.indirizzi[0]}/collega#u=${encodeURIComponent(q.indirizzi.join(','))}&k=${q.chiave}&n=${encodeURIComponent(q.nome)}`
+    : '';
+  const r = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!q?.indirizzi.length || !r.current) return;
+    const c = qrcode(0, 'M');
+    c.addData(link);
+    c.make();
+    r.current.innerHTML = c.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }, [link]);
+  return (
+    <Gruppo
+      t="I tuoi dispositivi"
+      nota="Ognuno ha una copia completa e funziona da solo. Quando si vedono, si scambiano quello che manca.">
+      {telefono ? (
+        <div className="righe-imp">
+          {a.nodi.map(n => (
+            <div key={n.id}>
+              <Laptop size={19} />
+              <span>
+                <b>{n.nome}</b>
+                <small>{n.vivo ? 'collegato' : fa(n.visto)}</small>
+              </span>
+              <i className={n.vivo ? 'vivo' : ''} />
+              <button className="tondo" aria-label={`Scollega ${n.nome}`} onClick={() => void a.scollega(n.id)}>
+                <X size={17} />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="righe-imp">
+            {pc?.nodi?.map(n => (
+              <div key={n.url}>
+                <Laptop size={19} />
+                <span>
+                  <b>{n.nome}</b>
+                  <small>{n.vivo ? 'collegato' : fa(n.visto)}</small>
+                </span>
+                <i className={n.vivo ? 'vivo' : ''} />
+                <button
+                  className="tondo"
+                  aria-label={`Scollega ${n.nome}`}
+                  onClick={() => void chiama('/api/nodi', { togli: n.url }).then(ricarica).catch(errore)}>
+                  <X size={17} />
+                </button>
+              </div>
+            ))}
+          </div>
+          {q &&
+            (q.indirizzi.length ? (
+              <div className="collega">
+                <div className="qr" ref={r} aria-label="Codice per collegare il telefono" />
+                <div>
+                  <Smartphone size={20} />
+                  <b>Collega il telefono</b>
+                  <p>
+                    Inquadralo con la fotocamera.{' '}
+                    {q.apk ? 'Da lì installi l’app e la colleghi.' : 'L’app si collega da sola.'}
+                  </p>
+                  <button className="link" onClick={() => void copia(link).then(() => a.di('Link copiato'))}>
+                    Copia il link
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="nota-g">
+                Per collegare il telefono accendi Tailscale su questo computer, oppure la rete di casa qui sotto.
+              </p>
+            ))}
+          {q && (
+            <label className="interruttore">
+              <span>
+                <b>Rete di casa</b>
+                <small>
+                  Raggiungibile anche senza Tailscale, solo da chi ha il codice e solo sulla rete dove lo accendi.
+                </small>
+              </span>
+              <input
+                id="lan"
+                type="checkbox"
+                role="switch"
+                checked={q.reteDiCasa}
+                onChange={e =>
+                  void chiama('/api/config', { reteDiCasa: e.target.checked })
+                    .then(() => setTimeout(carica, 300))
+                    .catch(errore)
+                }
+              />
+            </label>
+          )}
+        </>
+      )}
+      {agg ? (
+        <form
+          className="correggi"
+          onSubmit={e => {
+            e.preventDefault();
+            if (telefono)
+              void a.collega(t).then(ok => {
+                if (ok) {
+                  setT('');
+                  setAgg(false);
+                }
+              });
+            else
+              void chiama('/api/nodi', { link: t })
+                .then(() => {
+                  setT('');
+                  setAgg(false);
+                  ricarica();
+                })
+                .catch(errore);
+          }}>
+          <input
+            id="nodo-link"
+            autoFocus
+            value={t}
+            onChange={e => setT(e.target.value)}
+            placeholder="Incolla il link dell’altro computer"
+          />
+          <button className="tondo invia" aria-label="Collega">
+            <Check size={20} />
+          </button>
+        </form>
+      ) : (
+        <button className="link" onClick={() => setAgg(true)}>
+          {telefono ? 'Collega un computer' : 'Collega un altro computer o server'}
+        </button>
+      )}
+    </Gruppo>
+  );
+}
+
+/** Tutto quello che serve per far lavorare un'altra chat o un agente con lo stesso formato di Ciba. */
+function Formato() {
+  const a = useApp();
+  const [g, setG] = useState(30);
+  const [copiato, setCopiato] = useState('');
+  const prendi = (id: string, t: () => string) =>
+    void copia(t())
+      .then(() => {
+        setCopiato(id);
+        setTimeout(() => setCopiato(c => (c === id ? '' : c)), 2200);
+      })
+      .catch(errore);
+  const noti = a.a.tutte('alimento').length;
+  const Riga = ({ id, nome, dice, testo }: { id: string; nome: string; dice: string; testo: () => string }) => (
+    <button className="copia-riga" onClick={() => prendi(id, testo)}>
+      <span>
+        <b>{nome}</b>
+        <small>{dice}</small>
+      </span>
+      <i className={copiato === id ? 'fatto' : ''}>{copiato === id ? <Check size={18} /> : <Copy size={18} />}</i>
+      <em role="status">{copiato === id ? 'Copiato' : ''}</em>
+    </button>
+  );
+  return (
+    <Gruppo t="Formato per chat e agenti">
+      <div className="copie">
+        <Riga
+          id="prompt"
+          nome="Prompt completo"
+          dice="Per ChatGPT, Gemini, Claude: da incollare una volta, poi mandi foto o testo"
+          testo={() => a.prompt()}
+        />
+        <Riga
+          id="scontrino"
+          nome="Solo per gli scontrini"
+          dice="Mandi la foto dello scontrino e torna il JSON della spesa"
+          testo={promptScontrino}
+        />
+        <Riga
+          id="schema"
+          nome="Solo i campi"
+          dice="Lo schema JSON da rispettare, per un agente che ha già le sue istruzioni"
+          testo={() => JSON.stringify(schemaFormato(), null, 2)}
+        />
+        <Riga
+          id="esempio"
+          nome="Un esempio compilato"
+          dice="Un pasto già scritto nel formato giusto"
+          testo={esempioFormato}
+        />
+        <Riga
+          id="dati"
+          nome="I miei dati da analizzare"
+          dice={`Pasti, totali, movimento e regole per leggerli, ultimi ${g} giorni`}
+          testo={() => datiPerAnalisi(a.a, g)}
+        />
+      </div>
+      <div className="segmenti piccoli giorni-dati" role="tablist" aria-label="Quanti giorni di dati">
+        {[7, 30, 90].map(x => (
+          <button key={x} role="tab" aria-selected={g === x} onClick={() => setG(x)}>
+            {x} giorni
+          </button>
+        ))}
+      </div>
+      <label className="interruttore">
+        <span>
+          <b>Metti i miei alimenti nel prompt</b>
+          <small>
+            {noti
+              ? 'L’altra chat usa gli stessi nomi e le tue porzioni, e risponde più corto.'
+              : 'Appena registri qualche pasto, l’altra chat userà i tuoi nomi e le tue porzioni.'}
+          </small>
+        </span>
+        <input
+          id="prompt-alimenti"
+          type="checkbox"
+          role="switch"
+          checked={a.pref.promptAlimenti}
+          onChange={e => void a.preferenze({ promptAlimenti: e.target.checked })}
+        />
+      </label>
+      <details className="altro">
+        <summary>Vedi i campi</summary>
+        <dl className="campi">
+          {CAMPI.map(c => (
+            <div key={c.campo}>
+              <dt>
+                {c.campo}
+                {c.serve && <span>serve</span>}
+              </dt>
+              <dd>{c.cosa}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </Gruppo>
+  );
+}
+
+function Persona() {
+  const a = useApp();
+  const p = a.a.profilo();
+  const [t, setT] = useState('');
+  const stima = partenza(
+    p,
+    a.a
+      .tutte('peso')
+      .sort((x, y) => x.id.localeCompare(y.id))
+      .at(-1)?.d.kg,
+  );
+  const campo = (k: keyof Profilo, nome: string, u: string) => (
+    <label key={k}>
+      {nome}
+      <span className="campo">
+        <input
+          id={`p-${k}`}
+          key={String(p[k])}
+          inputMode="numeric"
+          defaultValue={p[k] == null ? '' : String(p[k])}
+          placeholder="–"
+          onBlur={e => {
+            const v = Number(e.target.value.replace(',', '.'));
+            const n = e.target.value.trim() && v > 0 ? v : undefined;
+            if (n !== p[k]) void a.metti('profilo', 'io', { ...p, [k]: n });
+          }}
+        />
+        <small>{u}</small>
+      </span>
+    </label>
+  );
+  return (
+    <Gruppo
+      t="Su di te"
+      nota="Puoi anche dirlo nella casella: «oggi peso 70,5», «voglio 110 g di proteine», «il caffè lo prendo amaro».">
+      <div className="modulo griglia">
+        {campo('energia_kcal', 'Energia', 'kcal')}
+        {campo('proteine_g', 'Proteine', 'g')}
+        {campo('carboidrati_g', 'Carboidrati', 'g')}
+        {campo('grassi_g', 'Grassi', 'g')}
+        {campo('altezza_cm', 'Altezza', 'cm')}
+        {campo('anno_nascita', 'Nato nel', '')}
+        <label>
+          Sesso
+          <select
+            id="p-sesso"
+            value={p.sesso ?? ''}
+            onChange={e =>
+              void a.metti('profilo', 'io', { ...p, sesso: (e.target.value || undefined) as Profilo['sesso'] })
+            }>
+            <option value="">–</option>
+            <option value="f">Donna</option>
+            <option value="m">Uomo</option>
+          </select>
+        </label>
+        <label className="tutto">
+          Quanto ti muovi
+          <select
+            id="p-att"
+            value={p.attivita ?? ''}
+            onChange={e => void a.metti('profilo', 'io', { ...p, attivita: Number(e.target.value) || undefined })}>
+            <option value="">–</option>
+            {ATTIVITA.map(x => (
+              <option key={x.k} value={x.k}>
+                {x.nome}, {x.dice}
+              </option>
+            ))}
+          </select>
+        </label>
+        {stima && stima.energia_kcal !== p.energia_kcal && (
+          <p className="nota-g">
+            Con questi dati la formula dà {stima.energia_kcal} kcal e {stima.proteine_g} g di proteine.{' '}
+            <button type="button" className="link" onClick={() => void a.metti('profilo', 'io', { ...p, ...stima })}>
+              Usa questi
+            </button>
+          </p>
+        )}
+        <div className="tutto allergie">
+          <span>Allergie o intolleranze</span>
+          <div className="pastiglie">
+            {ALLERGENI.map(x => {
+              const si = !!p.allergie?.includes(x.k);
+              return (
+                <button
+                  type="button"
+                  key={x.k}
+                  aria-pressed={si}
+                  onClick={() =>
+                    void a.metti('profilo', 'io', {
+                      ...p,
+                      allergie: si ? p.allergie!.filter(y => y !== x.k) : [...(p.allergie ?? []), x.k],
+                    })
+                  }>
+                  {x.nome}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <label className="tutto">
+          Direzione
+          <textarea
+            id="p-dir"
+            key={p.direzione}
+            rows={2}
+            defaultValue={p.direzione}
+            onBlur={e => {
+              if (e.target.value !== (p.direzione ?? ''))
+                void a.metti('profilo', 'io', { ...p, direzione: e.target.value });
+            }}
+          />
+        </label>
+      </div>
+      <div className="ricordi">
+        {a.a.tutte('ricordo').map(r => (
+          <span key={r.id}>
+            {r.d.testo}
+            <button aria-label="Dimentica" onClick={() => void a.togli('ricordo', r.id, 'Ricordo')}>
+              <X size={14} />
+            </button>
+          </span>
+        ))}
+      </div>
+      <form
+        className="correggi"
+        onSubmit={e => {
+          e.preventDefault();
+          if (t.trim()) {
+            void a.metti('ricordo', nuovoId(), { testo: t.trim() });
+            setT('');
+          }
+        }}>
+        <input id="ricordo" value={t} onChange={e => setT(e.target.value)} placeholder="Una cosa da sapere sempre" />
+        <button className="tondo invia" aria-label="Aggiungi" disabled={!t.trim()}>
+          <Plus size={20} />
+        </button>
+      </form>
+    </Gruppo>
+  );
+}
+
+function SiRipete() {
+  const a = useApp();
+  const l = a.a.tutte('ripete');
+  return l.length ? (
+    <Gruppo t="Si segna da solo" nota="Vale per oggi e ieri: se non apri Ciba per giorni, non inventa quelli in mezzo.">
+      <div className="ricordi">
+        {l.map(r => (
+          <span key={r.id}>
+            {r.d.titolo}, {giorniDetti(r.d.giorni)} alle {r.d.ora}
+            <button
+              aria-label={`Non segnare più ${r.d.titolo}`}
+              onClick={() => void a.togli('ripete', r.id, r.d.titolo)}>
+              <X size={14} />
+            </button>
+          </span>
+        ))}
+      </div>
+    </Gruppo>
+  ) : null;
+}
+
+/** Tre passi, ognuno col suo pulsante: Ciba legge, la band scrive, e qui si vede se arriva qualcosa. */
+function Corpo() {
+  const a = useApp();
+  const [s, setS] = useState<{ c_e: boolean; dati: number; tutti: number; sfondo: boolean } | null>(null);
+  const [ci, setCi] = useState<{ app: string; nome: string; scrive: boolean }[]>([]);
+  const [aperta, setAperta] = useState<string | null>(null);
+  const [cerca, setCerca] = useState(false);
+  const oggi = giornoDi(new Date());
+  const guarda = () =>
+    nativo<NonNullable<typeof s>>('salute', { azione: 'stato' })
+      .then(setS)
+      .catch(() => setS({ c_e: false, dati: 0, tutti: 0, sfondo: false }));
+  const leggi = async (giorni: number) => {
+    setCerca(true);
+    await a.corpo(giorni);
+    setCerca(false);
+    void a.sincronizza();
+  };
+  useEffect(() => {
+    void guarda();
+    void a.appCorpo().then(l => {
+      setCi(l);
+      setAperta(l.find(x => x.app === a.pref.fonti?.[0]?.app)?.app ?? l[0]?.app ?? null);
+    });
+    const v = () => {
+      if (!document.hidden) void guarda();
+    };
+    document.addEventListener('visibilitychange', v);
+    return () => document.removeEventListener('visibilitychange', v);
+  }, []);
+  const collega = async () => {
+    try {
+      const r = await nativo<{ dati: number }>('salute', { azione: 'chiedi' });
+      await guarda();
+      if (!r.dati) return a.di('Nessun permesso dato: senza, l’app funziona lo stesso');
+      await a.preferenze({ salute: true });
+      await leggi(400);
+    } catch (e) {
+      errore(e);
+    }
+  };
+  const apri = (cosa: string) => void nativo('apri', { cosa }).catch(errore);
+  const righe = a.a
+    .tutte('band')
+    .filter(r => r.id.endsWith(DA_SALUTE))
+    .sort((x, y) => x.id.localeCompare(y.id));
+  const u = (k: 'passi' | 'sonno_min' | 'battito_ore' | 'kcal') => {
+    const r = righe.filter(x => x.d[k] != null).at(-1);
+    return r ? quantoFa(r.id.slice(0, 10), oggi) : null;
+  };
+  const legge = !!a.pref.salute && !!s?.dati;
+  const arriva = [
+    ['Passi', u('passi')],
+    ['Sonno', u('sonno_min')],
+    ['Battito', u('battito_ore')],
+    ['Calorie di movimento', u('kcal')],
+  ] as const;
+  if (s && !s.c_e)
+    return (
+      <Gruppo t="Band e corpo">
+        <p className="detto-da">Health Connect non c’è su questo telefono: i dati arrivano dal computer.</p>
+      </Gruppo>
+    );
+  return (
+    <Gruppo
+      t="Band e corpo"
+      nota="Health Connect è la parte di Android dove le app si scambiano i dati della salute. Restano sul telefono.">
+      <ol className="passi-c">
+        <li className={legge ? 'fatto' : ''}>
+          <b>Ciba può leggere</b>
+          <p>
+            {legge
+              ? `Permessi ${s!.dati} su ${s!.tutti}${s!.sfondo ? ', anche ad app chiusa' : ''}.`
+              : 'Android ti mostra l’elenco: scegli «Consenti tutto».'}
+          </p>
+          <div className="fila">
+            {!legge || s!.dati < s!.tutti ? (
+              <button className={legge ? 'secondario' : 'principale'} onClick={() => void collega()}>
+                {legge ? 'Permetti il resto' : 'Dai il permesso'}
+              </button>
+            ) : null}
+            {legge && (
+              <button className="secondario" onClick={() => void a.preferenze({ salute: false })}>
+                Smetti di leggere
+              </button>
+            )}
+          </div>
+        </li>
+        <li className={righe.some(r => r.d.sonno_min || r.d.battito_ore) ? 'fatto' : ''}>
+          <b>L’app dell’orologio scrive</b>
+          {ci.length > 1 && (
+            <div className="pastiglie">
+              {ci.map(x => (
+                <button key={x.app} aria-pressed={aperta === x.app} onClick={() => setAperta(x.app)}>
+                  {nomeFonte(x)}
+                </button>
+              ))}
+            </div>
+          )}
+          {ci
+            .filter(x => x.app === aperta)
+            .map(x => {
+              const n = APP_CORPO.find(y => y.app === x.app);
+              return (
+                <div key={x.app}>
+                  <p>
+                    {n
+                      ? n.come
+                      : x.scrive
+                        ? 'Parla con Health Connect: nelle sue impostazioni accendi passi, sonno e battito.'
+                        : 'Non dichiara Health Connect su questo telefono. Guarda nelle sue impostazioni; se non c’è, app come Health Sync fanno da ponte.'}
+                  </p>
+                  <button className="secondario" onClick={() => apri(x.app)}>
+                    Apri {nomeFonte(x)}
+                  </button>
+                </div>
+              );
+            })}
+          {!ci.length && (
+            <p>Installa l’app della tua band o del tuo orologio: quasi tutte scrivono in Health Connect.</p>
+          )}
+          <details className="altro">
+            <summary>Quali dispositivi vanno</summary>
+            <dl className="campi">
+              {APP_CORPO.map(x => (
+                <div key={x.app}>
+                  <dt>{x.nome}</dt>
+                  <dd>{x.per}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="nota-g">
+              Vale anche per un’app che non è in elenco, se scrive in Health Connect. Per tutto il resto c’è un file:
+              Impostazioni → Dati → Apri un file, con una colonna della data e passi, calorie attive, sonno, battito a
+              riposo o peso.
+            </p>
+          </details>
+        </li>
+        <li className={righe.length ? 'fatto' : ''}>
+          <b>Controlla che arrivi</b>
+          {a.pref.fonti && a.pref.fonti.length > 0 && (
+            <ul className="fonti">
+              {a.pref.fonti.map(f => (
+                <li key={f.app + (f.modello ?? '')}>
+                  <Watch size={18} />
+                  <span>
+                    <b>{nomeDispositivo(f) ?? nomeFonte(f)}</b>
+                    <small>
+                      {nomeDispositivo(f) ? `con ${nomeFonte(f)}: ` : ''}
+                      {f.cosa.join(', ')}. Ultimi dati {quantoFa(f.ultimo, oggi)}
+                    </small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {righe.length ? (
+            <dl className="scheda-c">
+              {arriva.map(([n, t]) => (
+                <div key={n}>
+                  <dt>{n}</dt>
+                  <dd>{t ? `ultimi dati ${t === 'oggi' || t === 'ieri' ? `di ${t}` : t}` : 'ancora niente'}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p>
+              {legge
+                ? 'Per ora in Health Connect non c’è niente da leggere: fai il passo 2 e sincronizza la band.'
+                : 'Dopo i primi due passi qui vedi che cosa arriva.'}
+            </p>
+          )}
+          {legge && a.erroriCorpo.length > 0 && (
+            <p className="esito male">Non riesco a leggere tutto. {a.erroriCorpo.join('. ')}</p>
+          )}
+          <div className="fila">
+            {legge && (
+              <button className="secondario" disabled={cerca} onClick={() => void leggi(400)}>
+                {cerca ? 'Leggo…' : 'Leggi adesso'}
+              </button>
+            )}
+            <button className="secondario" onClick={() => apri('salute')}>
+              Apri Health Connect
+            </button>
+          </div>
+        </li>
+      </ol>
+    </Gruppo>
+  );
+}
+
+/** Capire i pasti con l'app chiusa: su Honor e Huawei il sistema ferma le app, e va detto dove si cambia. */
+function Chiusa() {
+  const a = useApp();
+  const [s, setS] = useState<{ ultimo: number; marca: string; avvisi: boolean } | null>(null);
+  const guarda = () =>
+    void nativo<NonNullable<typeof s>>('comeSfondo')
+      .then(setS)
+      .catch(() => {});
+  useEffect(() => {
+    guarda();
+    const v = () => {
+      if (!document.hidden) guarda();
+    };
+    document.addEventListener('visibilitychange', v);
+    return () => document.removeEventListener('visibilitychange', v);
+  }, []);
+  if (!s) return null;
+  const ferma = /honor|huawei/i.test(s.marca);
+  const q = s.ultimo ? new Date(s.ultimo) : null;
+  const g = q ? quantoFa(giornoDi(q)) : '';
+  const avvio = () =>
+    void nativo<{ generica?: boolean }>('apri', { cosa: 'avvio' })
+      .then(x => {
+        if (x?.generica) a.di('Cerca «Batteria» o «Avvio» in questa pagina');
+      })
+      .catch(errore);
+  return (
+    <Gruppo t="Ad app chiusa">
+      <p className="detto-da">
+        {q
+          ? `L’ultima volta ha lavorato da sola ${g === 'oggi' || g === 'ieri' ? `${g} alle ${oraDi(q)}` : g}.`
+          : 'Finora non è mai riuscita a lavorare da sola.'}
+        {ferma
+          ? ' Il tuo telefono ferma le app chiuse per risparmiare batteria: per ricevere le stime come notifica va detto che Ciba può restare attiva.'
+          : ''}
+      </p>
+      {ferma && (
+        <>
+          <ol className="passi-c">
+            <li>
+              <b>Apri «Avvio app»</b>
+              <p>È la pagina di MagicOS che decide chi può lavorare in sottofondo.</p>
+              <button className="secondario" onClick={avvio}>
+                Apri Avvio app
+              </button>
+            </li>
+            <li>
+              <b>Cerca Ciba e spegni l’interruttore</b>
+              <p>
+                Si apre «Gestisci manualmente»: lascia accese tutte e tre le voci, soprattutto l’esecuzione in
+                background.
+              </p>
+            </li>
+            <li>
+              <b>Fai una prova</b>
+              <p>Tocca qui, poi esci dall’app: in pochi secondi arriva una notifica.</p>
+              <Prova avvisi={s.avvisi} />
+            </li>
+          </ol>
+        </>
+      )}
+      {!ferma && <Prova avvisi={s.avvisi} />}
+    </Gruppo>
+  );
+}
+const Prova = ({ avvisi }: { avvisi: boolean }) => (
+  <button
+    className="secondario"
+    onClick={() =>
+      void (async () => {
+        if (!avvisi) await nativo('permessoAvvisi');
+        await nativo('provaSfondo');
+        app.di('Ora esci dall’app e aspetta la notifica');
+      })().catch(errore)
+    }>
+    Prova
+  </button>
+);
+
+function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
+  const a = useApp();
+  const f = useRef<HTMLInputElement>(null);
+  const oggi = giornoDi(new Date());
+  const sb = statoBand(a.a, oggi);
+  const apri = async (x: File) => {
+    try {
+      const t = await x.text();
+      const tab = /^\s*[{[]/.test(t) ? null : leggiCsv(t);
+      if (tab) {
+        const r = [...righeBand({ days: tab.days, fonte: 'file' }), ...pesiDaFile(a.a, tab.pesi)];
+        await a.scrivi(r);
+        a.di(`Dal file: ${tab.days.length || tab.pesi.length} giorni`);
+        return;
+      }
+      const d = JSON.parse(t);
+      if (d?.ciba_copia && Array.isArray(d.righe)) {
+        await a.scrivi(d.righe as Riga[]);
+        a.di('Copia ripresa');
+      } else if (Array.isArray(d?.days)) {
+        const r = righeBand(d);
+        await a.scrivi(r);
+        a.di(`Band: ${r.length} giorni`);
+      } else await a.importa(t);
+    } catch (e) {
+      errore(e instanceof SyntaxError ? new Error('Questo file non è leggibile') : e);
+    }
+  };
+  return (
+    <Gruppo
+      t="Dati"
+      nota={
+        sb
+          ? `Band: ${sb.giorni} giorni di dati, gli ultimi del ${dataMedia(dataDi(sb.ultimo))} (${quantoFa(sb.ultimo, oggi)}).`
+          : 'I grafici della band restano vuoti finché non arrivano i suoi dati.'
+      }>
+      <p className="detto-da">
+        {telefono
+          ? 'Ogni giorno una copia va da sola in Documenti/Ciba, e resta anche se togli l’app.'
+          : 'Ogni giorno una copia va da sola accanto ai dati, più una al mese.'}
+      </p>
+      <div className="fila">
+        <button
+          className="secondario"
+          onClick={() =>
+            void salvaFile(`ciba-${oggi}.json`, JSON.stringify({ ciba_copia: 1, righe: [...a.a.righe.values()] }))
+              .then(() => a.di(telefono ? 'Salvato in Download' : 'Copia scaricata'))
+              .catch(errore)
+          }>
+          <Download size={18} />
+          Copia di tutto
+        </button>
+        <button
+          className="secondario"
+          onClick={() =>
+            void salvaFile(
+              `ciba-pasti-${oggi}.json`,
+              JSON.stringify(
+                {
+                  ciba: 2,
+                  pasti: a.a
+                    .tutte('pasto')
+                    .sort((x, y) => x.d.giorno.localeCompare(y.d.giorno))
+                    .map(p => esporta(p.d, p.d.voci)),
+                },
+                null,
+                1,
+              ),
+            )
+              .then(() => a.di('Pasti esportati'))
+              .catch(errore)
+          }>
+          <Download size={18} />
+          Solo i pasti
+        </button>
+        <button className="secondario" onClick={() => f.current?.click()}>
+          <Upload size={18} />
+          Apri un file
+        </button>
+      </div>
+      {!telefono && pc?.locale && (
+        <label className="interruttore">
+          <span>
+            <b>Dati della band</b>
+            <small>
+              Passi, sonno e battito dal file indicato in configurazione, ognuno nel suo giorno. Quando la rimetti si
+              aggiornano da soli. Spegnendolo si tolgono dall’app, il file resta.
+            </small>
+          </span>
+          <input
+            id="band"
+            type="checkbox"
+            role="switch"
+            checked={!!pc.band}
+            onChange={e => void chiama('/api/config', { band: e.target.checked }).then(ricarica).catch(errore)}
+          />
+        </label>
+      )}
+      <input
+        ref={f}
+        hidden
+        type="file"
+        accept="application/json,.json,text/plain,text/csv,.csv"
+        onChange={e => {
+          const x = e.target.files?.[0];
+          if (x) void apri(x);
+          e.target.value = '';
+        }}
+      />
+    </Gruppo>
+  );
+}

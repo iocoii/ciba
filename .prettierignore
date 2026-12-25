@@ -1,0 +1,7 @@
+dist/
+android/
+node_modules/
+temporaneo/
+nucleo/*.json
+package-lock.json
+*.md

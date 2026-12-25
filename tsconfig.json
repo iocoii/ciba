@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "strict": true, "jsx": "react-jsx", "noEmit": true, "resolveJsonModule": true, "skipLibCheck": true, "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "types": ["node", "vite/client"]
+  },
+  "include": ["nucleo", "web/src", "server", "prove"]
+}

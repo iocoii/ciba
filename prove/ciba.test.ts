@@ -1,0 +1,1688 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { leggi, sembraJson, trovaJson } from '../nucleo/json.ts';
+import { annulla, applica } from '../nucleo/applica.ts';
+import type { Cervello } from '../nucleo/cervelli.ts';
+import { Archivio, nonTorna, somma } from '../nucleo/calcoli.ts';
+import { bandDi, pocoPortata, quantoFa, righeBand, statoBand } from '../nucleo/band.ts';
+import { datiPerAnalisi } from '../nucleo/formato.ts';
+import type { Riga } from '../nucleo/tipi.ts';
+const ora = new Date(2026, 11, 23, 21, 0);
+const primo = (t: string) => {
+  const z = leggi(trovaJson(t), ora).azioni[0];
+  assert.equal(z.tipo, 'pasto');
+  return (z as Extract<typeof z, { tipo: 'pasto' }>).pasto;
+};
+
+test('JSON di una chat: testo attorno, virgole finali, commenti, risposta tagliata', () => {
+  const p = primo(
+    'Ecco il tuo pasto!\n```json\n{"ciba":2,"pasti":[{"titolo":"Pasta","ora":"13:15",/* ciao */"alimenti":[{"nome":"pasta, cotta","grammi":"200 g","per_100g":{"energia_kcal":158,"proteine_g":5.8,"carboidrati_g":31,"grassi_g":0.9,},},],}]}\n```\nBuon appetito',
+  );
+  assert.equal(p.voci[0].grammi, 200);
+  assert.equal(p.voci[0].per100.energia_kcal, 158);
+  assert.equal(p.momento, 'pranzo');
+  assert.equal(
+    primo('{"pasti":[{"titolo":"Mela","alimenti":[{"nome":"mela","grammi":150,"per_100g":{"energia_kcal":52').voci[0]
+      .nome,
+    'mela',
+  );
+  assert.throws(() => trovaJson('niente qui'));
+  assert.ok(sembraJson('{"alimenti":[]}'));
+  assert.ok(!sembraJson('ho mangiato {boh}'));
+});
+test('JSON in inglese e formato vecchio: i valori per porzione diventano per 100 g', () => {
+  const p = primo(
+    '{"meals":[{"name":"Rice","meal_type":"lunch","foods":[{"name":"rice","quantity":"200g","calories":260,"protein":5.4,"salt":0.5}]}]}',
+  );
+  assert.equal(p.voci[0].per100.energia_kcal, 130);
+  assert.ok(Math.abs(p.voci[0].per100.sodio_mg! - 98.35) < 0.1);
+  assert.equal(p.momento, 'pranzo');
+  const v = primo(
+    '{"versione":1,"data":"2026-12-21","slot":"PRANZO","descrizione":"riso","alimenti":[{"nome":"riso","grammi":50,"energia_kcal":65,"ferro_mg":null}]}',
+  );
+  assert.equal(v.giorno, '2026-12-21');
+  assert.equal(v.voci[0].per100.energia_kcal, 130);
+  assert.equal(v.voci[0].per100.ferro_mg, undefined);
+});
+test('popola gli alimenti, riusa quelli noti, corregge e torna indietro', () => {
+  const a = new Archivio();
+  const metti = (rs: Riga[]) => rs.forEach(r => a.accogli(r));
+  const e = applica(
+    a,
+    leggi(
+      {
+        pasti: [
+          {
+            titolo: 'Yogurt',
+            alimenti: [{ nome: 'Yogurt greco 0%', grammi: 170, per_100g: { energia_kcal: 57, proteine_g: 10.3 } }],
+          },
+        ],
+      },
+      ora,
+    ),
+    { fonte: { tipo: 'luna' } },
+  );
+  metti(e.righe);
+  const id = e.pasti[0];
+  assert.equal(a.tutte('alimento').length, 1);
+  const c = applica(
+    a,
+    leggi(
+      {
+        azioni: [
+          { tipo: 'correggi', id, alimenti: [{ id: 'yogurt-greco-0', nome: 'yogurt', grammi: 85, come: 'detta' }] },
+          { tipo: 'peso', kg: '58,4' },
+          { tipo: 'ricorda', testo: 'Caffè amaro' },
+        ],
+      },
+      ora,
+    ),
+    { fonte: { tipo: 'luna' } },
+  );
+  metti(c.righe);
+  assert.equal(Math.round(somma(a.prendi('pasto', id)!.d.voci).valori.energia_kcal!), 48);
+  assert.equal(a.tutte('peso')[0].d.kg, 58.4);
+  metti(annulla(c));
+  assert.equal(a.prendi('pasto', id)!.d.voci[0].grammi, 170);
+  assert.equal(a.tutte('peso').length, 0);
+  assert.equal(a.tutte('ricordo').length, 0);
+  assert.ok(nonTorna({ energia_kcal: 50, proteine_g: 20, carboidrati_g: 50, grassi_g: 10 }));
+});
+
+test(
+  'due nodi indipendenti: fornitore API, sincronizzazione, foto e porta chiusa a chi non ha la chiave',
+  { timeout: 20_000 },
+  async t => {
+    const visti: { auth?: string; corpo: { messages: { content: unknown }[]; response_format?: unknown } }[] = [];
+    const finto = createServer(async (q, r) => {
+      let b = '';
+      for await (const x of q) b += x;
+      const corpo = JSON.parse(b);
+      visti.push({ auth: q.headers.authorization, corpo });
+      if (corpo.response_format) {
+        r.writeHead(400);
+        return r.end('{"error":{"message":"response_format non supportato"}}');
+      }
+      r.end(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  'Fatto: {"azioni":[{"tipo":"pasto","titolo":"Toast","alimenti":[{"nome":"toast","grammi":120,"per_100g":{"energia_kcal":250}}]}]}',
+              },
+            },
+          ],
+        }),
+      );
+    }).listen(0, '127.0.0.1');
+    await new Promise(s => finto.once('listening', s));
+    const porta = (finto.address() as { port: number }).port;
+    const base = mkdtempSync(join(tmpdir(), 'ciba-prova-'));
+    const nodi = [
+      ['a', 18601],
+      ['b', 18602],
+    ].map(([n, p]) => {
+      const d = join(base, String(n));
+      mkdirSync(d);
+      writeFileSync(
+        join(d, 'c.json'),
+        JSON.stringify({
+          chiave: `chiave-${n}-abcdefghijkl`,
+          codex: { attivo: false },
+          api: { fornitore: 'altro', base: `http://127.0.0.1:${porta}/v1`, modello: 'finto', chiave: 'segreta' },
+        }),
+      );
+      return {
+        u: `http://127.0.0.1:${p}`,
+        k: `chiave-${n}-abcdefghijkl`,
+        proc: spawn(process.execPath, ['server/server.ts'], {
+          env: {
+            ...process.env,
+            CIBA_DATI: d,
+            CIBA_CONFIG: join(d, 'c.json'),
+            CIBA_PORTA: String(p),
+            CIBA_SOLO_LOCALE: '1',
+            CIBA_BAND: '',
+          },
+          stdio: 'ignore',
+        }),
+      };
+    });
+    t.after(() => {
+      nodi.forEach(n => n.proc.kill());
+      finto.close();
+    });
+    const [A, B] = nodi;
+    for (const n of nodi)
+      for (let i = 0; i < 60; i++) {
+        try {
+          await fetch(`${n.u}/api/stato`);
+          break;
+        } catch {
+          await new Promise(s => setTimeout(s, 80));
+        }
+      }
+    const manda = (u: string, c: unknown, h = {}) =>
+      fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(c) });
+    assert.equal((await manda(`${A.u}/api/agente/messaggio`, { testo: 'un toast' })).status, 200);
+    assert.equal(visti.at(-1)!.auth, 'Bearer segreta');
+    assert.equal(visti.length, 2);
+    const { http } = await import('node:http').then(m => ({ http: m }));
+    const daFuori = (chiave?: string) =>
+      new Promise<number>(s =>
+        http.get(
+          `${A.u}/api/agente/giorno`,
+          { headers: { host: 'altrove:1', ...(chiave ? { 'x-ciba-chiave': chiave } : {}) } },
+          r => {
+            r.resume();
+            s(r.statusCode!);
+          },
+        ),
+      );
+    assert.equal(await daFuori(), 401);
+    assert.equal(await daFuori(A.k), 200);
+    assert.equal((await manda(`${A.u}/api/config`, {}, { origin: 'http://cattivo.it' })).status, 403);
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+    await fetch(`${A.u}/api/foto/foto-di-prova`, { method: 'PUT', body: jpg });
+    await manda(`${A.u}/api/sync`, {
+      righe: [{ t: 'foto', id: 'foto-di-prova', agg: 5, d: { mime: 'image/jpeg', larghezza: 1, altezza: 1 } }],
+    });
+    const l = await manda(`${B.u}/api/nodi`, { link: `x/collega#u=${encodeURIComponent(A.u)}&k=${A.k}&n=A` });
+    assert.equal((await l.json()).nodi[0].vivo, true);
+    const pasti = async (u: string) =>
+      ((await (await fetch(`${u}/api/agente/giorno`)).json()) as { pasti: { titolo: string }[] }).pasti
+        .map(p => p.titolo)
+        .sort();
+    assert.deepEqual(await pasti(B.u), ['Toast']);
+    assert.equal((await fetch(`${B.u}/api/foto/foto-di-prova`)).status, 200);
+    await manda(`${B.u}/api/agente/json`, {
+      json: '{"pasti":[{"titolo":"Mela","alimenti":[{"nome":"mela","grammi":150,"energia_kcal":78}]}]}',
+    });
+    for (let i = 0; i < 30 && (await pasti(A.u)).length < 2; i++) await new Promise(s => setTimeout(s, 100));
+    assert.deepEqual(await pasti(A.u), ['Mela', 'Toast']);
+  },
+);
+
+test('formato da copiare: esempio e schema dicono la stessa cosa, e un alimento noto può arrivare senza valori', async () => {
+  const { esempioFormato, schemaFormato, datiPerAnalisi } = await import('../nucleo/formato.ts');
+  const { senzaValori } = await import('../nucleo/applica.ts');
+  const { promptEsterno } = await import('../nucleo/prompt.ts');
+  const es = JSON.parse(esempioFormato());
+  const al = schemaFormato().properties.pasti.items.properties.alimenti.items.properties;
+  assert.deepEqual(Object.keys(es.pasti[0].alimenti[0].per_100g), Object.keys(al.per_100g.properties));
+  for (const k of Object.keys(es.pasti[0].alimenti[0])) assert.ok(k in al, k);
+  const a = new Archivio();
+  applica(a, leggi(es, ora), { fonte: { tipo: 'json' } }).righe.forEach(r => a.accogli(r));
+  assert.match(promptEsterno(a), /pasta di semola, cotta \(di solito 230 g\)/);
+  const noto = leggi(
+    { pasti: [{ titolo: 'Pasta', alimenti: [{ nome: 'Pasta di semola, cotta', grammi: 200 }] }] },
+    ora,
+  );
+  assert.equal(senzaValori(noto, a), false);
+  const e = applica(a, noto, { fonte: { tipo: 'json' } });
+  assert.equal(somma((e.righe.find(r => r.t === 'pasto') as Riga<'pasto'>).d.voci).valori.energia_kcal, 316);
+  assert.equal(senzaValori(leggi({ pasti: [{ titolo: 'X', alimenti: [{ nome: 'mai visto' }] }] }, ora), a), true);
+  const d = datiPerAnalisi(a, 7, '2026-12-23');
+  assert.equal(JSON.parse(d.split('```json')[1].split('```')[0]).giorni[0].totale.energia_kcal, 363.4);
+});
+
+test('da bere: acqua e caffè senza farne un pasto, bevande nei pasti, caffeina che si dimezza', async () => {
+  const { bereDel, residuo, dosi } = await import('../nucleo/calcoli.ts');
+  const a = new Archivio();
+  const g = '2026-12-23';
+  applica(
+    a,
+    leggi(
+      {
+        azioni: [
+          { tipo: 'bere', nome: 'Acqua', ml: 500, ora: '10:00' },
+          { tipo: 'bere', nome: 'Espresso', ml: 30, caffeina_mg: 63, ora: '14:00' },
+          {
+            tipo: 'pasto',
+            titolo: 'Colazione',
+            ora: '08:00',
+            alimenti: [
+              { nome: 'cappuccino', grammi: 180, bevanda: true, per_100g: { energia_kcal: 55, caffeina_mg: 35 } },
+              { nome: 'cornetto', grammi: 60, per_100g: { energia_kcal: 400 } },
+            ],
+          },
+          {
+            tipo: 'pasto',
+            titolo: 'Birra',
+            ora: '20:00',
+            alimenti: [{ nome: 'birra', grammi: 400, bevanda: true, per_100g: { energia_kcal: 43, alcol_g: 3.9 } }],
+          },
+        ],
+      },
+      ora,
+    ),
+    { fonte: { tipo: 'luna' } },
+  ).righe.forEach(r => a.accogli(r));
+  const b = bereDel(a, g);
+  assert.equal(b.ml, 710);
+  assert.equal(b.caffeina, 126);
+  assert.equal(a.tutte('pasto').length, 2);
+  assert.equal(dosi(a, g).length, 2);
+  const x = residuo(100, 3),
+    y = residuo(100, 8);
+  assert.ok(Math.abs(y / x - 0.5) < 0.01);
+  assert.equal(residuo(100, 0), 0);
+  assert.equal(somma(a.tutte('pasto').flatMap(p => p.d.voci)).parziali.has('caffeina_mg'), false);
+});
+
+test('un JSON solo con tutto dentro, e dati parziali: si salva quello che c’è e si segna quello che manca', async () => {
+  const { bereDel, bevandeRapide } = await import('../nucleo/calcoli.ts');
+  const { senzaValori } = await import('../nucleo/applica.ts');
+  const { promptEsterno } = await import('../nucleo/prompt.ts');
+  const g = '2026-12-23';
+  const a = new Archivio();
+  const metti = (x: unknown) => {
+    const l = leggi(x, ora);
+    const e = applica(a, l, { fonte: { tipo: 'json' } });
+    e.righe.forEach(r => a.accogli(r));
+    return { l, e };
+  };
+  const tutto = metti({
+    ciba: 2,
+    pasti: [
+      {
+        titolo: 'Colazione',
+        momento: 'colazione',
+        alimenti: [
+          { nome: 'cappuccino', ml: 180, per_100g: { energia_kcal: 55, caffeina_mg: 35 } },
+          { nome: 'acqua', grammi: 200 },
+        ],
+        bere: [{ nome: 'espresso', ml: 30, caffeina_mg: 63 }],
+      },
+    ],
+    bere: [
+      { nome: 'Acqua', ml: '50 cl' },
+      { nome: 'tè', ml: 200, caffeina_mg: 40, volte: 2 },
+    ],
+    peso_kg: 58.2,
+    attivita: [{ nome: 'Trazioni', minuti: 30 }],
+  });
+  assert.equal(tutto.e.mancanti.length, 0);
+  assert.equal(a.tutte('pasto').length, 1);
+  assert.equal(a.tutte('pasto')[0].d.voci.length, 1);
+  assert.equal(a.tutte('peso')[0].d.kg, 58.2);
+  assert.equal(a.tutte('attivita').length, 1);
+  const b = bereDel(a, g);
+  assert.equal(b.ml, 180 + 200 + 30 + 500 + 400);
+  assert.equal(b.caffeina, 63 + 63 + 80);
+  for (const x of [
+    { acqua_ml: 750 },
+    { acqua: '0,5 l' },
+    { bere: 500 },
+    { bere: ['un caffè'] },
+    { bere: { nome: 'Caffè' } },
+  ])
+    assert.equal(leggi(x, ora).azioni[0].tipo, 'bere', JSON.stringify(x));
+  assert.deepEqual(
+    leggi({ acqua: '0,5 l' }, ora).azioni.map(z => z.tipo === 'bere' && z.ml),
+    [500],
+  );
+  // Un caffè senza numeri si salva lo stesso; la caffeina resta da stimare, non diventa zero.
+  const c = metti({ bere: [{ nome: 'Ginseng' }] });
+  assert.equal(c.e.mancanti[0].dice, 'quanti ml e la caffeina');
+  const id = c.e.mancanti[0].id;
+  assert.equal(a.prendi('sorso', id)!.d.caffeina_mg, undefined);
+  metti({ azioni: [{ tipo: 'correggi_bere', id, ml: 50, caffeina_mg: 40 }] });
+  assert.equal(a.prendi('sorso', id)!.d.caffeina_mg, 40);
+  const d = metti({ bere: [{ nome: 'ginseng' }] });
+  assert.equal(d.e.mancanti.length, 0);
+  assert.ok(bevandeRapide(a).some(x => x.nome === 'Ginseng' && x.caffeina_mg === 40));
+  const p = metti({ pasti: [{ titolo: 'Kebab', alimenti: [{ nome: 'kebab', grammi: 350 }] }] });
+  assert.deepEqual([p.e.pasti.length, p.e.mancanti[0].t], [1, 'pasto']);
+  const q = metti({ pasti: [{ titolo: 'Panino', alimenti: [{ nome: 'panino del bar', calorie: 480 }] }] });
+  assert.equal(q.e.mancanti.length, 0);
+  assert.equal(somma(a.prendi('pasto', q.e.pasti[0])!.d.voci).valori.energia_kcal, 480);
+  assert.equal(
+    senzaValori(leggi({ pasti: [{ titolo: 'Mela', alimenti: [{ nome: 'mela' }] }] }, ora), new Archivio()),
+    true,
+  );
+  assert.throws(() => leggi({ ciba: 2 }, ora));
+  const es = trovaJson(promptEsterno());
+  assert.equal(leggi(es, ora).azioni.length, 3);
+});
+
+test('una cena incollata dopo mezzanotte è quella di ieri', () => {
+  const notte = new Date(2026, 11, 24, 0, 32);
+  const p = (o: object) => {
+    const z = leggi({ pasti: [{ titolo: 'X', alimenti: [{ nome: 'x', grammi: 1, energia_kcal: 1 }], ...o }] }, notte)
+      .azioni[0];
+    return z.tipo === 'pasto' ? `${z.pasto.giorno} ${z.pasto.ora}` : '';
+  };
+  assert.equal(p({ momento: 'cena' }), '2026-12-23 20:15');
+  assert.equal(p({}), '2026-12-24 00:32');
+  assert.equal(p({ momento: 'cena', giorno: '2026-12-20' }), '2026-12-20 20:15');
+});
+
+test('band: notti, battito per ora e giorni portati poco; dopo settimane si dice che è ferma', () => {
+  const t = (g: number, h: number, m = 0) => new Date(2026, 9, g, h, m).toISOString();
+  const x = {
+    days: [
+      { date: '1999-05-21', steps: 98 },
+      {
+        date: '2026-10-05',
+        steps: 9000,
+        calories_kcal: 800,
+        resting_hr_bpm: 56,
+        hr_avg_bpm: 70,
+        provenance: { steps: 'daily_summary' },
+        coverage: { hr_avg_bpm: { observed_hours: 24 } },
+        hr: [
+          { time: t(5, 3), value: 50 },
+          { time: t(5, 3, 20), value: 54 },
+          { time: t(5, 9), value: 90 },
+        ],
+        sleep: {
+          total_minutes: 90,
+          deep_minutes: 40,
+          light_minutes: 50,
+          rem_minutes: null,
+          start: t(4, 23, 30),
+          end: t(5, 1, 10),
+          stages: [
+            { stage: 'light', start: t(4, 23, 30), end: t(5, 0) },
+            { stage: 'light', start: t(5, 0), end: t(5, 0, 20) },
+            { stage: 'deep', start: t(5, 0, 30), end: t(5, 1, 10) },
+          ],
+        },
+      },
+      {
+        date: '2026-10-06',
+        steps: 300,
+        hr_avg_bpm: 80,
+        provenance: { steps: 'activity_samples_partial' },
+        coverage: { hr_avg_bpm: { observed_hours: 5 } },
+      },
+    ],
+  };
+  const r = righeBand(x, 1);
+  assert.equal(r.length, 2);
+  const [a, b] = r.map(z => z.d);
+  assert.equal(a.battito_ore![3], 52);
+  assert.equal(a.battito_ore![9], null);
+  assert.deepEqual([a.sonno_da, a.sonno_a, a.fasi], ['23:30', '01:10', 'l50s10p40']);
+  assert.equal(a.sonno_rem_min, undefined);
+  assert.equal(b.passi, 300);
+  assert.equal(pocoPortata(b), true);
+  assert.equal(pocoPortata(a), false);
+  const ar = new Archivio();
+  for (const z of r) ar.accogli(z);
+  const s = statoBand(ar, '2026-12-24')!;
+  assert.equal(s.ferma, true);
+  assert.equal(quantoFa(s.ultimo, '2026-12-24'), '3 mesi fa');
+  const testo = datiPerAnalisi(ar, 30, '2026-12-24');
+  assert.match(testo, /dal 2026-09-07 al 2026-10-06/);
+  assert.match(testo, /Non la porto dal 2026-10-06/);
+  assert.match(testo, /"sonno":"23:30-01:10"/);
+  assert.doesNotMatch(testo, /battito_ore/);
+});
+
+test('la lettura di un periodo porta al modello i giorni scelti, non gli ultimi sette', async () => {
+  const { messaggio } = await import('../nucleo/prompt.ts');
+  const a = new Archivio();
+  applica(
+    a,
+    leggi(
+      {
+        pasti: [
+          {
+            titolo: 'Riso e ceci',
+            giorno: '2026-10-12',
+            ora: '13:00',
+            alimenti: [{ nome: 'riso', grammi: 200, per_100g: { energia_kcal: 130, proteine_g: 3, fibra_g: 1 } }],
+          },
+        ],
+      },
+      ora,
+    ),
+    { fonte: { tipo: 'json' } },
+  ).righe.forEach(r => a.accogli(r));
+  a.accogli({ t: 'band', id: '2026-10-13', agg: 1, d: { passi: 10074 } });
+  const m = messaggio(a, {
+    testo: 'x',
+    giornoMostrato: '2026-12-23',
+    periodo: { da: '2026-09-28', a: '2026-10-27' },
+    adesso: ora,
+  });
+  assert.match(m, /1 su 30/);
+  assert.match(m, /2026-10-12: 260 kcal.*13:00 Riso e ceci/);
+  assert.match(m, /10074 passi/);
+  assert.match(m, /Fibra 2 di 25 g/);
+  assert.match(m, /finito 2 mesi fa/);
+  assert.match(datiPerAnalisi(a, 30, '2026-12-23', '2026-10-27'), /dal 2026-09-28 al 2026-10-27/);
+});
+
+test('il meno toglie l’ultima cosa segnata, acqua e caffeina separate', async () => {
+  const { ultimoSorso, bereDel } = await import('../nucleo/calcoli.ts');
+  const a = new Archivio();
+  const g = '2026-12-24';
+  const m = (id: string, agg: number, nome: string, ml: number, caffeina_mg?: number) =>
+    a.accogli({ t: 'sorso', id, agg, d: { giorno: g, ora: '14:56', nome, ml, caffeina_mg } });
+  m('b', 3, 'Acqua', 200);
+  m('a', 1, 'Acqua', 500);
+  m('c', 2, 'Espresso', 30, 63);
+  m('d', 4, 'Deca', 30, 0);
+  assert.equal(ultimoSorso(a, g, true)!.id, 'c');
+  assert.equal(ultimoSorso(a, g, false)!.id, 'd');
+  const u = a.righe.get('sorso/c')!;
+  a.accogli({ ...u, via: true, agg: 9 });
+  assert.equal(ultimoSorso(a, g, true), undefined);
+  assert.equal(bereDel(a, g).caffeina, 0);
+  assert.equal(ultimoSorso(a, '2026-12-23', false), undefined);
+});
+
+test('cambio dell’ora: il riepilogo finito sul giorno prima torna al suo giorno', () => {
+  const g = (date: string, steps: number, serie: number, kcal: number) => ({
+    date,
+    steps,
+    calories_kcal: kcal,
+    provenance: { steps: 'daily_summary' },
+    steps_series: [{ time: `${date}T10:00:00Z`, value: serie }],
+  });
+  const r = righeBand(
+    {
+      days: [
+        g('2026-10-24', 10409, 10409, 598),
+        g('2026-10-25', 5433, 4180, 460),
+        g('2026-10-26', 2735, 5433, 442),
+        {
+          date: '2026-10-27',
+          steps: 2735,
+          provenance: { steps: 'activity_samples_partial' },
+          steps_series: [{ time: '2026-10-27T10:00:00Z', value: 2735 }],
+        },
+      ],
+    },
+    1,
+  );
+  assert.deepEqual(
+    r.map(x => [x.id.slice(8), x.d.passi, x.d.kcal]),
+    [
+      ['24', 10409, 598],
+      ['25', 4180, undefined],
+      ['26', 5433, 460],
+      ['27', 2735, 442],
+    ],
+  );
+});
+
+test('il corpo cambia il cibo: movimento solo in su, a giornata in corso confronta con quell’ora, allenamento senza doppi conti', async () => {
+  const C = await import('../nucleo/corpo.ts');
+  const a = new Archivio();
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { energia_kcal: 2400, acqua_ml: 2000 } });
+  const ore = Array(24)
+    .fill(0)
+    .map((_, h) => (h >= 8 && h < 18 ? 500 : 0));
+  let n = 1;
+  const band = (id: string, d: object) => a.accogli({ t: 'band', id, agg: ++n, d: { ore: 24, ...d } });
+  for (let g = 1; g <= 20; g++)
+    band(`2026-12-${String(g).padStart(2, '0')}`, {
+      passi: 5000,
+      kcal: 600,
+      passi_ore: ore,
+      sonno_min: 480,
+      sonno_da: '00:30',
+      sonno_a: '08:30',
+      battito_riposo: 55,
+    });
+  assert.equal(C.obiettivo(a, '2026-12-21').energia, 2400);
+  band('2026-12-21', { passi: 12000, kcal: 1000 });
+  const o = C.obiettivo(a, '2026-12-21');
+  assert.deepEqual([o.base, o.extra, o.energia, o.movimento.da], [2400, 200, 2600, 'band']);
+  assert.equal(C.acquaDi(a, '2026-12-21').ml, 2400);
+  band('2026-12-22', { passi: 900, kcal: 200 });
+  assert.equal(C.obiettivo(a, '2026-12-22').energia, 2400);
+  // Alle 13 si è di solito a metà dei passi: 500 kcal a quell'ora sono 200 in più del solito, non 100 in meno.
+  band('2026-12-23', { passi: 4000, kcal: 500, fino: '13:00' });
+  assert.equal(C.obiettivo(a, '2026-12-23', new Date(2026, 11, 23, 13)).extra, 100);
+  const att = (id: string, giorno: string, kcal: number) =>
+    a.accogli({ t: 'attivita', id, agg: 1, d: { giorno, ora: '18:00', nome: 'Trazioni', kcal } });
+  att('x', '2026-12-21', 300);
+  assert.equal(C.obiettivo(a, '2026-12-21').extra, 200);
+  att('y', '2026-12-24', 300);
+  assert.deepEqual(
+    [C.obiettivo(a, '2026-12-24').extra, C.obiettivo(a, '2026-12-24').movimento.da],
+    [150, 'allenamento'],
+  );
+  a.accogli({ t: 'band', id: '2026-12-24~salute', agg: 1, d: { passi: 9000 } });
+  band('2026-12-24', { passi: 7000, sonno_min: 300 });
+  assert.equal(bandDi(a, '2026-12-24')!.passi, 9000);
+  assert.equal(bandDi(a, '2026-12-24')!.sonno_min, 300);
+  assert.equal(C.quadro(a, '2026-12-24').notte!.corta, true);
+});
+
+test('le abitudini sono quelle recenti: un’altra stagione non conta, e un allenamento di un giorno intero non è vero', async () => {
+  const C = await import('../nucleo/corpo.ts');
+  const { allenamentoStrano } = await import('../nucleo/band.ts');
+  const a = new Archivio();
+  const n = (id: string, da: string) =>
+    a.accogli({ t: 'band', id, agg: 1, d: { sonno_min: 450, sonno_da: da, sonno_a: '09:00', ore: 24, passi: 4000 } });
+  for (let g = 1; g <= 25; g++) n(`2026-08-${String(g).padStart(2, '0')}`, '04:30');
+  for (let g = 1; g <= 8; g++) n(`2026-11-${String(g).padStart(2, '0')}`, '01:00');
+  assert.equal(C.abitudini(a, '2026-12-24')!.letto, 25);
+  assert.equal(C.abitudini(a, '2026-12-24')!.notti, 8);
+  assert.deepEqual(
+    [{ minuti: 1736, kcal: 3 }, { minuti: 40, kcal: 220 }, { minuti: 45 }, { minuti: 90, kcal: 5 }].map(
+      allenamentoStrano,
+    ),
+    [true, false, false, true],
+  );
+});
+
+test('caffeina e sonno: la soglia rispetta lo studio, e l’ora dipende da quando ti addormenti', async () => {
+  const C = await import('../nucleo/corpo.ts');
+  const a = new Archivio();
+  const mattina = new Date(2026, 11, 24, 5);
+  const e = C.caffe(a, '2026-12-24', 107, mattina);
+  assert.equal(e.noto, false);
+  assert.ok(24 - e.entro! >= 8 && 24 - e.entro! <= 8.8, `${e.entro}`);
+  assert.ok(Math.abs(24 - C.caffe(a, '2026-12-24', 217.5, mattina).entro! - 13.2) < 0.4);
+  a.accogli({
+    t: 'band',
+    id: '2026-12-20',
+    agg: 1,
+    d: { sonno_min: 480, sonno_da: '01:00', sonno_a: '09:00', ore: 24 },
+  });
+  const t = C.caffe(a, '2026-12-24', 107, mattina);
+  assert.ok(Math.abs(t.entro! - e.entro! - 1) < 0.01);
+  for (const [i, h] of ['17:00', '18:00', '19:00'].entries())
+    a.accogli({
+      t: 'sorso',
+      id: `c${i}`,
+      agg: 1,
+      d: { giorno: '2026-12-24', ora: h, nome: 'Moka', ml: 50, caffeina_mg: 95 },
+    });
+  assert.equal(C.caffe(a, '2026-12-24', 63).entro, null);
+  const b = new Archivio();
+  b.accogli({
+    t: 'sorso',
+    id: 'x',
+    agg: 1,
+    d: { giorno: '2026-12-24', ora: '16:00', nome: 'Moka', ml: 50, caffeina_mg: 100 },
+  });
+  const q = C.caffe(b, '2026-12-24', 63, new Date(2026, 11, 24, 16, 20));
+  assert.ok(q.aLetto < 35 && q.entro === null, 'quasi pieno: niente orari assurdi');
+  assert.equal(C.caffe(new Archivio(), '2026-12-24', 63, new Date(2026, 11, 24, 22)).entro, null);
+});
+
+test('giorni completi e consumo vero: dal peso e dai pasti, solo con abbastanza dati', async () => {
+  const C = await import('../nucleo/corpo.ts');
+  const a = new Archivio();
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { energia_kcal: 2400, ritmo_kg: 0.2 } });
+  const voce = (k: number) => [
+    { nome: 'x', alimento: 'x', grammi: 100, come: 'detta' as const, per100: { energia_kcal: k } },
+  ];
+  const p = (g: string, momento: 'pranzo' | 'cena', k: number) =>
+    a.accogli({
+      t: 'pasto',
+      id: g + momento,
+      agg: 1,
+      d: {
+        giorno: g,
+        ora: momento === 'pranzo' ? '13:00' : '20:00',
+        momento,
+        titolo: 'x',
+        voci: voce(k),
+        fonte: { tipo: 'mano' },
+        creato: 1,
+      },
+    });
+  p('2026-11-30', 'pranzo', 900);
+  assert.deepEqual(C.completo(a, '2026-11-30'), { si: false, detto: false });
+  a.accogli({ t: 'giorno', id: '2026-11-30', agg: 2, d: { completo: true } });
+  assert.deepEqual(C.completo(a, '2026-11-30'), { si: true, detto: true });
+  assert.equal(C.obiettivo(a, '2026-12-21').base, 2400);
+  for (let i = 1; i <= 21; i++) {
+    const g = `2026-12-${String(i).padStart(2, '0')}`;
+    p(g, 'pranzo', 1000);
+    if (i % 4) p(g, 'cena', 1200);
+  }
+  for (const [g, kg] of [
+    [1, 60],
+    [8, 60.1],
+    [15, 60.2],
+    [21, 60.3],
+  ] as const)
+    a.accogli({ t: 'peso', id: `p${g}`, agg: 1, d: { giorno: `2026-12-${String(g).padStart(2, '0')}`, kg } });
+  const c = C.consumo(a, '2026-12-21');
+  assert.equal(c.giorni, 16);
+  assert.equal(Math.round(c.mangiato!), 2200);
+  assert.ok(Math.abs(c.ritmo! - 0.104) < 0.005, `${c.ritmo}`);
+  assert.ok(Math.abs(c.kcal! - 2086) < 8, `${c.kcal}`);
+  const o = C.obiettivo(a, '2026-12-21');
+  assert.deepEqual([o.adattato, o.base], [true, 2300]);
+  a.accogli({ t: 'profilo', id: 'io', agg: 3, d: { energia_kcal: 2400, obiettivo_fisso: true } });
+  assert.equal(C.obiettivo(a, '2026-12-21').base, 2400);
+});
+
+test('tabella ufficiale: conferma, riempie e non tocca etichette; un nome giusto con numeri strani si segnala', async () => {
+  const T = await import('../nucleo/tabella.ts');
+  const t = T.apriTabella(JSON.parse(readFileSync(new URL('../nucleo/tabella.json', import.meta.url), 'utf8')));
+  const al = (nome: string, per100: object, fonte: 'stima' | 'etichetta' = 'stima') => ({ nome, per100, fonte });
+  const riso = T.verifica(
+    t,
+    al('riso bianco, cotto', { energia_kcal: 130, proteine_g: 2.7, carboidrati_g: 28, grassi_g: 0.3 }),
+    'white rice, cooked',
+  );
+  assert.equal(riso.tabella!.esito, 'usata');
+  assert.equal(riso.fonte, 'catalogo');
+  assert.ok(riso.per100.magnesio_mg! > 0);
+  assert.equal(
+    T.verifica(t, al('riso bianco, cotto', { energia_kcal: 130 }, 'etichetta'), 'white rice, cooked').tabella,
+    undefined,
+  );
+  const strano = T.verifica(
+    t,
+    al('riso bianco, cotto', { energia_kcal: 340, proteine_g: 7, carboidrati_g: 77, grassi_g: 1 }),
+    'white rice, cooked',
+  );
+  assert.equal(strano.tabella!.esito, 'diversa');
+  assert.equal(strano.per100.energia_kcal, 340);
+  assert.equal(T.verifica(t, al('kebab', { energia_kcal: 220 }), 'doner kebab').tabella, undefined);
+});
+
+test('lo stesso messaggio capito due volte non raddoppia, e il codice a barre si legge e si traduce', async () => {
+  const a = new Archivio();
+  const l = () =>
+    leggi(
+      {
+        azioni: [
+          { tipo: 'pasto', titolo: 'Mela', alimenti: [{ nome: 'mela', grammi: 150, per_100g: { energia_kcal: 52 } }] },
+          { tipo: 'bere', nome: 'Acqua', ml: 200 },
+          { tipo: 'giorno_completo', giorno: '2026-12-23', completo: true },
+        ],
+      },
+      ora,
+    );
+  for (let i = 0; i < 2; i++)
+    applica(a, l(), { fonte: { tipo: 'luna' }, seme: 'msg-1' }).righe.forEach(r => a.accogli(r));
+  assert.equal(a.tutte('pasto').length, 1);
+  assert.equal(a.tutte('sorso').length, 1);
+  assert.equal(a.prendi('giorno', '2026-12-23')!.d.completo, true);
+  assert.equal(leggi({ ciba: 2, giorno_completo: true }, ora).azioni[0].tipo, 'giorno_completo');
+  const E = await import('../nucleo/ean.ts');
+  const codice = '8076800195057';
+  assert.equal(E.controllo(codice), true);
+  const w = 640,
+    h = 80,
+    px = new Uint8ClampedArray(w * h * 4).fill(235);
+  let x = 120,
+    nero = true;
+  for (const s of E.strisce(codice)) {
+    if (nero)
+      for (let y = 0; y < h; y++) for (let k = x; k < x + s * 4; k++) px.fill(20, (y * w + k) * 4, (y * w + k) * 4 + 3);
+    x += s * 4;
+    nero = !nero;
+  }
+  assert.equal(E.leggiImmagine(px, w, h), codice);
+  const p = E.daOpenFoodFacts(codice, {
+    product: {
+      product_name_it: 'Spaghetti n.5',
+      brands: 'Barilla',
+      nutriments: { 'energy-kcal_100g': 359, proteins_100g: 13, salt_100g: 0.013, iron_100g: 0.0013 },
+      serving_quantity: '80',
+    },
+  })!;
+  assert.equal(p.d.nome, 'Spaghetti n.5 Barilla');
+  assert.deepEqual(
+    [p.d.per100.energia_kcal, p.d.per100.sodio_mg, p.d.per100.ferro_mg, p.d.per100.grassi_g, p.porzione],
+    [359, 5.2, 1.3, undefined, 80],
+  );
+  assert.equal(E.daOpenFoodFacts('1', { status: 0 }), null);
+});
+
+test('una copia al giorno, riapribile', async () => {
+  const { copiaGiornaliera } = await import('../server/copie.ts');
+  const { Deposito } = await import('../server/deposito.ts');
+  const d = mkdtempSync(join(tmpdir(), 'ciba-copia-'));
+  const dep = new Deposito(d);
+  assert.equal(copiaGiornaliera(dep, d), false);
+  applica(
+    dep.archivio,
+    leggi({ pasti: [{ titolo: 'Mela', alimenti: [{ nome: 'mela', grammi: 1, energia_kcal: 1 }] }] }, ora),
+    { fonte: { tipo: 'json' } },
+  ).righe.forEach(r => dep.scrivi([r]));
+  assert.equal(copiaGiornaliera(dep, d), true);
+  assert.equal(copiaGiornaliera(dep, d), false);
+  assert.equal(
+    (JSON.parse(readFileSync(join(d, 'copie/ciba-ultima.json'), 'utf8')) as { righe: Riga[] }).righe.filter(
+      r => r.t === 'pasto',
+    ).length,
+    1,
+  );
+  dep.db.close();
+});
+
+test('Health Connect: i giorni letti dal telefono diventano righe a parte e si uniscono a quelli della band', () => {
+  const t = (g: number, h: number, m = 0) => new Date(2026, 11, g, h, m).toISOString();
+  const ore = Array(24)
+    .fill(0)
+    .map((_, h) => (h >= 9 && h < 19 ? 500 : 0));
+  const hr = ore.map((_, h) => (h >= 9 && h < 19 ? 85 : null));
+  const r = righeBand(
+    {
+      fonte: 'salute',
+      days: [
+        {
+          date: '2026-12-23',
+          steps: 5000,
+          steps_hours: ore,
+          calories_kcal: 300.4,
+          resting_hr_bpm: 57,
+          hr_avg_bpm: 85,
+          hr_hours: hr,
+          sleep: {
+            start: t(23, 0, 40),
+            end: t(23, 8),
+            total_minutes: 430,
+            deep_minutes: 60,
+            rem_minutes: 230,
+            light_minutes: 140,
+            stages: [
+              { stage: 'light', start: t(23, 0, 40), end: t(23, 3) },
+              { stage: 'deep', start: t(23, 3), end: t(23, 4) },
+              { stage: 'awake', start: t(23, 4), end: t(23, 4, 10) },
+              { stage: 'rem', start: t(23, 4, 10), end: t(23, 8) },
+            ],
+          },
+        },
+        { date: '2026-12-24', steps: 1200, until: t(24, 13) },
+      ],
+    },
+    1,
+  );
+  assert.deepEqual(
+    r.map(x => x.id),
+    ['2026-12-23~salute', '2026-12-24~salute'],
+  );
+  const d = r[0].d;
+  assert.deepEqual(
+    [d.passi, d.kcal, d.battito_riposo, d.ore, d.sonno_da, d.sonno_a, d.fasi],
+    [5000, 300, 57, 10, '00:40', '08:00', 'l140p60s10r230'],
+  );
+  assert.equal(d.passi_ore![10], 500);
+  assert.equal(r[1].d.fino, '13:00');
+  const a = new Archivio();
+  r.forEach(x => a.accogli(x));
+  a.accogli({ t: 'band', id: '2026-12-23', agg: 1, d: { passi: 6200, battito_riposo: 55 } });
+  const u = bandDi(a, '2026-12-23')!;
+  assert.deepEqual([u.passi, u.battito_riposo, u.kcal, u.sonno_min], [6200, 55, 300, 430]);
+  assert.equal(statoBand(a, '2026-12-24')!.giorni, 2);
+});
+
+test('fornitori in ordine: si passa al successivo, chi ha finito la quota si salta, e la coda aspetta solo se può servire', async () => {
+  const { aggiungi, chiediATutti, inOrdine, luna, indirizzoBuono } = await import('../nucleo/cervelli.ts');
+  const { ErroreMotore } = await import('../nucleo/motori.ts');
+  const c = (id: string, acceso = true): Cervello => ({
+    id,
+    fornitore: 'openai',
+    base: 'https://x.y/v1',
+    modello: 'm',
+    acceso,
+  });
+  const l = [c('a'), c('spento', false), c('b'), luna()];
+  const chi: string[] = [];
+  let salvato = 0;
+  const x = await chiediATutti(
+    l,
+    false,
+    async z => {
+      chi.push(z.id);
+      if (z.id === 'a') throw new ErroreMotore('quota', 'Credito finito.');
+      return z.id;
+    },
+    () => salvato++,
+  );
+  assert.equal(x, 'b');
+  assert.deepEqual(chi, ['a', 'b']);
+  assert.equal(salvato, 2);
+  assert.equal(l[2].usi, 1);
+  assert.equal(l[0].esito!.ok, false);
+  assert.ok(l[0].pausa! > Date.now() + 25 * 60_000);
+  assert.deepEqual(
+    inOrdine(l, false).map(z => z.id),
+    ['b', 'luna', 'a'],
+  );
+  await assert.rejects(
+    chiediATutti(
+      [c('q')],
+      true,
+      async () => {
+        throw new ErroreMotore('immagini', 'Non vede le foto.');
+      },
+      () => {},
+    ),
+    /foto/,
+  );
+  await assert.rejects(
+    chiediATutti(
+      [c('k'), luna()],
+      false,
+      async z => {
+        throw new ErroreMotore(z.id === 'k' ? 'chiave' : 'rete', z.id === 'k' ? 'Chiave rifiutata.' : 'Non risponde.');
+      },
+      () => {},
+    ),
+    (e: InstanceType<typeof ErroreMotore>) => e.causa === 'rete' && /Chiave/.test(e.message),
+  );
+  await assert.rejects(
+    chiediATutti(
+      [],
+      false,
+      async () => 1,
+      () => {},
+    ),
+    /Manca un cervello/,
+  );
+  assert.deepEqual(
+    aggiungi([luna()], c('x')).map(z => z.id),
+    ['x', 'luna'],
+  );
+  assert.deepEqual(
+    aggiungi([c('a'), luna()], c('x')).map(z => z.id),
+    ['a', 'x', 'luna'],
+  );
+  assert.equal(indirizzoBuono('http://esempio.it/v1'), false);
+  assert.equal(indirizzoBuono('http://192.168.1.5:1234/v1'), true);
+  for (const x of ['http://10.evil.com/v1', 'http://10.1.evil.com/v1', 'http://127.0.0.1.evil.com/v1', 'ftp://x'])
+    assert.equal(indirizzoBuono(x), false, x);
+});
+
+test(
+  'fornitori sul computer: la chiave entra e non esce, non segue un altro indirizzo, e la vecchia configurazione diventa la lista',
+  { timeout: 15_000 },
+  async t => {
+    const f = createServer(async (q, r) => {
+      let b = '';
+      for await (const x of q) b += x;
+      r.setHeader('content-type', 'application/json');
+      if (q.headers.authorization !== 'Bearer segreta-1234') {
+        r.statusCode = 401;
+        return r.end('{"error":{"message":"no"}}');
+      }
+      r.end(
+        q.url!.endsWith('/models')
+          ? '{"data":[{"id":"uno"},{"id":"due"}]}'
+          : JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }),
+      );
+    });
+    await new Promise<void>(s => f.listen(18611, '127.0.0.1', s));
+    const d = mkdtempSync(join(tmpdir(), 'ciba-cerv-'));
+    const cfg = join(d, 'c.json');
+    writeFileSync(
+      cfg,
+      JSON.stringify({
+        chiave: 'k',
+        band: false,
+        preferito: 'api',
+        codex: { attivo: false, modello: 'gpt-6-luna', sforzo: 'low' },
+        api: { fornitore: 'altro', base: 'http://127.0.0.1:18611/v1', modello: 'uno', chiave: 'segreta-1234' },
+      }),
+    );
+    const p = spawn('node', ['server/server.ts'], {
+      env: { ...process.env, CIBA_DATI: d, CIBA_CONFIG: cfg, CIBA_PORTA: '18612', CIBA_SOLO_LOCALE: '1' },
+    });
+    t.after(() => {
+      p.kill();
+      f.close();
+    });
+    const u = 'http://127.0.0.1:18612';
+    for (let i = 0; i < 60; i++) {
+      try {
+        await fetch(`${u}/api/stato`);
+        break;
+      } catch {
+        await new Promise(s => setTimeout(s, 80));
+      }
+    }
+    const fai = async (c: object) => {
+      const r = await fetch(`${u}/api/cervelli`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(c),
+      });
+      return { s: r.status, testo: await r.text() };
+    };
+    const s0 = await (await fetch(`${u}/api/stato`)).text();
+    assert.doesNotMatch(s0, /segreta/);
+    assert.deepEqual(
+      (JSON.parse(s0) as { cervelli: { id: string; coda?: string; acceso: boolean }[] }).cervelli.map(c => [
+        c.id,
+        c.coda,
+        c.acceso,
+      ]),
+      [
+        ['prima', '1234', true],
+        ['luna', undefined, false],
+      ],
+    );
+    assert.match((await fai({ azione: 'prova', id: 'prima' })).testo, /"ms":\d/);
+    assert.match(
+      (
+        await fai({
+          azione: 'modelli',
+          cervello: { id: 'prima', fornitore: 'altro', base: 'http://127.0.0.1:18611/v1', modello: '' },
+        })
+      ).testo,
+      /"due"/,
+    );
+    const via = await fai({
+      azione: 'modelli',
+      cervello: { id: 'prima', fornitore: 'altro', base: 'https://altrove.example/v1', modello: '' },
+    });
+    assert.equal(via.s, 400);
+    assert.match(via.testo, /serve la sua chiave/);
+    const n = await fai({
+      azione: 'salva',
+      chiave: 'sbagliata-9999',
+      cervello: {
+        id: 'due-prova',
+        fornitore: 'altro',
+        base: 'http://127.0.0.1:18611/v1',
+        modello: 'due',
+        acceso: true,
+      },
+    });
+    assert.equal(n.s, 200);
+    assert.doesNotMatch(n.testo, /sbagliata/);
+    const q = await fai({ azione: 'prova', id: 'due-prova' });
+    assert.equal(q.s, 502);
+    assert.match(q.testo, /non viene accettata/);
+    await fai({ azione: 'ordine', ids: ['prima', 'due-prova', 'luna'] });
+    const fin = JSON.parse((await fai({ azione: 'togli', id: 'due-prova' })).testo) as { cervelli: { id: string }[] };
+    assert.deepEqual(
+      fin.cervelli.map(c => c.id),
+      ['prima', 'luna'],
+    );
+    assert.doesNotMatch(readFileSync(cfg, 'utf8'), /sbagliata/);
+  },
+);
+
+// ---- spesa, dispensa e settimana ----
+const { compra, inCasa, leggiSpesa, stessaCosa } = await import('../nucleo/dispensa.ts');
+const { consigli, dieta, escluso, spesa } = await import('../nucleo/spesa.ts');
+const { SCAFFALE, gruppoDi, valoriDi } = await import('../nucleo/scaffale.ts');
+const { daRaccontare, frasi, settimana } = await import('../nucleo/settimana.ts');
+const conPasti = (l: [string, string, [string, number][]][]) => {
+  const a = new Archivio();
+  l.forEach(([giorno, o, voci], i) =>
+    a.accogli({
+      t: 'pasto',
+      id: `p${i}`,
+      agg: 1,
+      d: {
+        giorno,
+        ora: o,
+        momento: o < '16' ? 'pranzo' : 'cena',
+        titolo: 'x',
+        voci: voci.map(([nome, grammi]) => ({
+          nome,
+          alimento: nome,
+          grammi,
+          come: 'detta' as const,
+          per100: { energia_kcal: 200, proteine_g: 10, fibra_g: 1, calcio_mg: 20 },
+        })),
+        fonte: { tipo: 'mano' },
+        creato: i,
+      },
+    }),
+  );
+  return a;
+};
+const metteInCasa = (a: InstanceType<typeof Archivio>, id: string, nome: string, giorno: string, x = {}) =>
+  a.accogli({ t: 'dispensa', id, agg: 1, d: compra(nome, giorno, '09:00', x) });
+test('la dispensa si scala con quello che mangi, perde fiducia col tempo e sparisce da sola', () => {
+  const a = conPasti([
+    ['2026-12-10', '08:00', [['uova sode', 110]]],
+    [
+      '2026-12-10',
+      '13:00',
+      [
+        ['uova fritte', 110],
+        ['pasta di semola, cotta', 230],
+      ],
+    ],
+  ]);
+  metteInCasa(a, 'u', 'Uova', '2026-12-10', { grammi: 360 });
+  metteInCasa(a, 'p', 'Pasta', '2026-12-10', { grammi: 500 });
+  metteInCasa(a, 'b', 'Insalata', '2026-12-10');
+  const il = (g: number) => inCasa(a, new Date(2026, 11, g, 20));
+  const uno = (g: number, id: string) => il(g).find(x => x.id === id);
+  assert.equal(uno(10, 'u')!.mangiati, 110, 'le uova mangiate prima della spesa non contano');
+  assert.equal(uno(10, 'p')!.mangiati, 100, 'la pasta cotta torna secca');
+  assert.equal(uno(10, 'p')!.dice, 'c’è');
+  assert.ok(uno(18, 'u')!.certo < uno(12, 'u')!.certo);
+  assert.ok(!uno(15, 'b'), 'l’insalata dura cinque giorni');
+  assert.ok(uno(30, 'p'));
+  assert.equal(il(31).length + inCasa(a, new Date(2027, 0, 20)).length, 1);
+  const f = conPasti([['2026-12-11', '13:00', [['petto di pollo, cotto', 300]]]]);
+  metteInCasa(f, 'x', 'Pollo', '2026-12-10', { grammi: 400 });
+  assert.equal(inCasa(f, new Date(2026, 11, 11, 20)).length, 0, 'finito del tutto: non si mostra');
+  const due = conPasti([['2026-12-11', '13:00', [['tonno al naturale, sgocciolato', 100]]]]);
+  metteInCasa(due, 'a', 'Tonno', '2026-12-09', { grammi: 80 });
+  metteInCasa(due, 'b', 'Tonno', '2026-12-10', { grammi: 160 });
+  assert.deepEqual(
+    inCasa(due, new Date(2026, 11, 11, 20)).map(x => [x.id, x.mangiati]),
+    [['b', 20]],
+    'un boccone si toglie una volta sola',
+  );
+  assert.ok(stessaCosa('Pane', 'pane bianco'));
+  assert.ok(!stessaCosa('Pollo', 'crocchette di pollo, cotte'));
+  assert.ok(!stessaCosa('Pesce', 'pesche'));
+  assert.ok(!stessaCosa('Latte', 'cioccolato al latte'));
+});
+test('la spesa scritta a mano o in JSON: basta il nome, e comprare non è mangiare', () => {
+  assert.deepEqual(
+    leggiSpesa('Ho comprato pane, 6 uova e due scatole di tonno; mezzo chilo di petto di pollo\nl’insalata'),
+    [
+      { nome: 'Pane' },
+      { nome: 'Uova', grammi: 360 },
+      { nome: 'Tonno', grammi: 160 },
+      { nome: 'Petto di pollo', grammi: 500 },
+      { nome: 'Insalata' },
+    ],
+  );
+  assert.deepEqual(leggiSpesa(' , '), []);
+  const a = new Archivio();
+  const x = applica(
+    a,
+    leggi({ azioni: [{ tipo: 'comprato', cose: [{ nome: 'uova', grammi: 360, dura_giorni: 14 }, 'latte'] }] }, ora),
+    { fonte: { tipo: 'luna' }, seme: 'm' },
+  );
+  assert.deepEqual(
+    x.righe.map(r => r.t),
+    ['dispensa', 'dispensa'],
+  );
+  x.righe.forEach(r => a.accogli(r));
+  assert.equal(a.tutte('dispensa')[0].d.dura, 14);
+  assert.equal(x.pasti.length, 0);
+  applica(a, leggi({ azioni: [{ tipo: 'finito', nomi: ['latte'] }] }, ora), { fonte: { tipo: 'luna' } }).righe.forEach(
+    r => a.accogli(r),
+  );
+  assert.deepEqual(
+    a
+      .tutte('dispensa')
+      .filter(r => !r.d.finito)
+      .map(r => r.d.nome),
+    ['Uova'],
+  );
+  assert.equal(leggi({ ciba: 2, comprato: ['pane', { nome: 'riso', grammi: 1000 }] }, ora).azioni.length, 2);
+  assert.ok(sembraJson('{"comprato":["pane"]}'));
+});
+test('i consigli coprono quello che manca, sono vari, e rispettano allergie, scarti e quello che c’è già', () => {
+  const g = ['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22'];
+  const a = conPasti(
+    g.flatMap(
+      x =>
+        [
+          [
+            x,
+            '13:00',
+            [
+              ['pane bianco', 300],
+              ['uova fritte', 200],
+            ],
+          ],
+          [x, '20:00', [['pasta di semola, cotta', 400]]],
+        ] as [string, string, [string, number][]][],
+    ),
+  );
+  const nomi = () => consigli(a, ora).map(c => c.p.id);
+  const s = spesa(a, ora);
+  assert.deepEqual(s.dieta.mancano.map(m => m.k).sort(), ['calcio_mg', 'fibra_g']);
+  assert.ok(s.ripetuti.some(c => c.nome === 'uova'));
+  assert.ok(!nomi().includes('uova'));
+  assert.ok(new Set(s.consigli.map(c => c.p.gruppo)).size >= 5);
+  assert.deepEqual(nomi(), nomi());
+  const primo = nomi()[0];
+  a.accogli({ t: 'scarto', id: primo, agg: 1, d: { nome: primo, giorno: '2026-12-23' } });
+  assert.ok(!nomi().includes(primo));
+  const p = SCAFFALE.find(x => x.id === nomi()[0])!;
+  metteInCasa(a, 'c', p.nome, '2026-12-23');
+  assert.ok(!nomi().includes(p.id));
+  a.accogli({ t: 'ricordo', id: 'r', agg: 1, d: { testo: 'È allergico alle noci e alle arachidi' } });
+  a.accogli({ t: 'ricordo', id: 'q', agg: 1, d: { testo: 'Non mangia pesce' } });
+  const tolti = SCAFFALE.filter(x => escluso(a, x));
+  for (const x of ['noci', 'arachidi', 'burro-arachidi', 'mandorle', 'sgombro', 'salmone'])
+    assert.ok(
+      tolti.some(t => t.id === x),
+      x,
+    );
+  assert.ok(!tolti.some(t => t.gruppo === 'verdura' && t.id !== primo));
+  a.accogli({
+    t: 'ricordo',
+    id: 'l',
+    agg: 1,
+    d: { testo: 'Adora i legumi, beve il latte senza zucchero e non è intollerante al lattosio' },
+  });
+  assert.ok(
+    !escluso(
+      a,
+      SCAFFALE.find(x => x.id === 'latte')!,
+    ),
+  );
+  assert.ok(
+    !escluso(
+      a,
+      SCAFFALE.find(x => x.id === 'fagioli')!,
+    ),
+  );
+  assert.ok(consigli(new Archivio(), ora).length === 8, 'anche senza dati c’è una lista');
+  for (const x of SCAFFALE) {
+    assert.ok(valoriDi(x).energia_kcal != null, x.id);
+    assert.ok(x.e.test(x.nome.toLowerCase()), x.nome);
+    assert.equal(gruppoDi(x.nome), x.gruppo, x.nome);
+  }
+});
+test('la settimana: dalla domenica sera, solo con almeno due giorni, e senza inventare medie', () => {
+  const a = conPasti([
+    ['2026-12-14', '13:00', [['pane', 200]]],
+    ['2026-12-14', '20:00', [['uova', 200]]],
+    ['2026-12-16', '13:00', [['pane', 100]]],
+  ]);
+  assert.equal(daRaccontare(a, new Date(2026, 11, 20, 17)), null);
+  assert.equal(daRaccontare(a, new Date(2026, 11, 20, 18)), '2026-12-14');
+  assert.equal(daRaccontare(a, new Date(2026, 11, 23, 23)), '2026-12-14');
+  assert.equal(daRaccontare(a, new Date(2026, 11, 24, 9)), null);
+  assert.equal(daRaccontare(a, new Date(2026, 11, 27, 20)), null);
+  const s = settimana(a, '2026-12-14', new Date(2026, 11, 20, 19));
+  assert.deepEqual([s.segnati, s.completi, s.proteine, s.diversi], [2, 1, 40, 2]);
+  assert.equal(s.prima, null);
+  assert.match(frasi(s).join(' '), /40 g di proteine al giorno su|Se fai la spesa/);
+  assert.equal(dieta(a, '2026-12-20', '2026-12-14').giorni.length, 2);
+  assert.equal(settimana(a, '2026-11-02', ora).proteine, null);
+  assert.deepEqual(settimana(a, '2026-11-02', ora).consigli, []);
+});
+
+// ---- scontrino, prezzi e segnare più in fretta ----
+const { cercaPasti, oraSolita, soliti } = await import('../nucleo/calcoli.ts');
+const { buco } = await import('../nucleo/corpo.ts');
+const { soldi, ultimoPrezzo } = await import('../nucleo/spesa.ts');
+const { esempioScontrino, schemaFormato: schemaS } = await import('../nucleo/formato.ts');
+const presi = (t: string, spesa = false) =>
+  leggi(trovaJson(t), ora, spesa).azioni.map(z => {
+    assert.equal(z.tipo, 'comprato');
+    const { tipo: _, ...x } = z as Extract<typeof z, { tipo: 'comprato' }>;
+    return x;
+  });
+test('lo scontrino in JSON: il formato di Ciba e quelli che inventano le altre app', () => {
+  const e = presi(esempioScontrino());
+  assert.deepEqual(
+    e[0],
+    {
+      nome: 'Uova',
+      giorno: '2026-12-23',
+      ora: '18:32',
+      negozio: 'Lidl',
+      scontrino: '2026-12-23 18:32',
+      grammi: 360,
+      dura: 18,
+      prezzo: 1.99,
+    },
+    'una data nel futuro diventa oggi',
+  );
+  const p = schemaS().properties;
+  for (const k of Object.keys(JSON.parse(esempioScontrino()).comprato[0]))
+    assert.ok(k in p.comprato.items.properties, k);
+  for (const k of Object.keys(JSON.parse(esempioScontrino()).scontrino)) assert.ok(k in p.scontrino.properties, k);
+  const g = presi(
+    '{"store":"Conad","date":"21/12/26","time":"18.05","items":[{"name":"PETTO POLLO","quantity":"0,412 kg","price":"4,11"},{"name":"MOZZARELLA 2x125g","price":1.78},{"name":"SACCHETTO BIO","price":0.1},{"name":"Sconto","price":-0.5},{"name":"Uova","qty":6,"price":1.5},{"name":"Detersivo piatti","price":2},{"name":"TOTALE","price":9.9}]}',
+  );
+  assert.deepEqual(
+    g.map(x => [x.nome, x.grammi, x.prezzo]),
+    [
+      ['Petto pollo', 412, 4.11],
+      ['Mozzarella', 250, 1.78],
+      ['Uova', 360, 1.5],
+    ],
+  );
+  assert.equal(g[0].scontrino, '2026-12-21 18:05');
+  assert.equal(g[0].negozio, 'Conad');
+  assert.equal(
+    presi('{"scontrino":{"data":"2026-12-20","articoli":[{"nome":"pane","prezzo":1}]}}')[0].giorno,
+    '2026-12-20',
+  );
+  assert.equal(presi('[{"nome":"pane"},{"nome":"latte 1L"}]', true)[1].grammi, 1000);
+  assert.equal(presi('{"comprato":{"negozio":"Lidl","cose":["pane","riso"]}}').length, 2);
+  assert.equal(
+    presi('{"azioni":[{"tipo":"comprato","giorno":"2026-12-22","ora":"19:10","cose":[{"nome":"riso","kg":1}]}]}')[0]
+      .grammi,
+    1000,
+  );
+  // Un pasto resta un pasto, anche con chiavi generiche o incollato dalla pagina Spesa.
+  assert.equal(leggi({ titolo: 'Merenda', alimenti: [{ nome: 'mela', grammi: 150 }] }, ora).azioni[0].tipo, 'pasto');
+  assert.equal(leggi({ items: [{ name: 'rice', calories: 200 }], name: 'Rice' }, ora, true).azioni[0].tipo, 'pasto');
+  assert.equal(leggi({ pasti: [{ titolo: 'x', alimenti: [{ nome: 'mela' }] }] }, ora, true).azioni[0].tipo, 'pasto');
+  assert.ok(sembraJson('{"scontrino":{"giorno":"2026-12-24"}}'));
+});
+test('lo stesso scontrino due volte si aggiorna, non raddoppia; finito resta finito e i prezzi restano', () => {
+  const a = new Archivio();
+  const metti = (rs: Riga[]) => rs.forEach(r => a.accogli(r));
+  const J = (n: string, p: number) =>
+    leggi(
+      {
+        scontrino: { giorno: '2026-12-22', ora: '18:00' },
+        comprato: [
+          { nome: n, grammi: 400, prezzo: p },
+          { nome: 'uova', grammi: 360, prezzo: 1.8 },
+        ],
+      },
+      ora,
+    );
+  const m = { fonte: { tipo: 'json' as const } };
+  const uno = applica(a, J('petto di pollo', 4), m);
+  assert.equal(uno.rifatto, undefined);
+  metti(uno.righe);
+  metti(applica(a, leggi({ azioni: [{ tipo: 'finito', nomi: ['uova'] }] }, ora), m).righe);
+  assert.deepEqual(
+    inCasa(a, ora).map(x => x.d.nome),
+    ['Petto di pollo'],
+  );
+  assert.equal(soldi(a, ora)!.totale, 5.8);
+  const due = applica(a, J('petto di pollo', 5), m);
+  assert.equal(due.rifatto, true);
+  metti(due.righe);
+  assert.equal(a.tutte('dispensa').length, 2);
+  assert.deepEqual(
+    inCasa(a, ora).map(x => x.d.nome),
+    ['Petto di pollo'],
+  );
+  const s = soldi(a, ora)!;
+  assert.equal(Math.round(s.totale * 100), 680);
+  assert.equal(s.volte, 1);
+  assert.equal(s.proteine[0].nome, 'Uova');
+  assert.equal(
+    ultimoPrezzo(
+      a,
+      SCAFFALE.find(x => x.id === 'pollo')!,
+    )!.prezzo,
+    5,
+  );
+  metti(annulla(due));
+  assert.equal(soldi(a, ora)!.totale, 5.8, 'annullare rimette lo scontrino di prima');
+  assert.equal(soldi(new Archivio(), ora), null);
+  const f = new Archivio();
+  metteInCasa(f, 'i', 'Insalata', '2026-12-20');
+  metteInCasa(f, 'p', 'Pasta', '2026-12-01');
+  assert.deepEqual(
+    inCasa(f, ora)
+      .filter(x => x.presto)
+      .map(x => x.id),
+    ['i'],
+    'solo il fresco va usato prima',
+  );
+});
+test('dopo una pausa i soliti ci sono ancora, si trovano scrivendo, e ieri si finisce con un tocco', () => {
+  const a = conPasti([
+    ['2026-10-10', '20:10', [['pizza', 300]]],
+    ['2026-10-11', '20:20', [['pizza', 300]]],
+    ['2026-12-22', '13:00', [['pasta', 200]]],
+  ]);
+  assert.equal(soliti(a, 'cena', '2026-12-23')[0].r.d.voci[0].nome, 'pizza');
+  assert.equal(oraSolita(a, 'cena'), '20:15');
+  assert.deepEqual(
+    cercaPasti(a, 'ho mangiato pizz').map(r => r.d.giorno),
+    ['2026-10-11'],
+    'lo stesso piatto una volta sola, l’ultimo',
+  );
+  assert.deepEqual(cercaPasti(a, 'pi'), []);
+  assert.deepEqual(cercaPasti(a, 'pizza e birra'), [], 'se aggiungi altro ci pensa il modello');
+  assert.deepEqual(buco(a, ora), { giorno: '2026-12-22', momento: 'cena' });
+  a.accogli({ t: 'giorno', id: '2026-12-22', agg: 1, d: { completo: false } });
+  assert.equal(buco(a, ora), null);
+  assert.equal(buco(a, new Date(2026, 11, 25, 9)), null, 'un giorno vuoto non chiede niente');
+});
+
+// ---- cose che si ripetono, avanzi, tetti ----
+const { avanzi, daSegnare, radiceRip } = await import('../nucleo/ripete.ts');
+const { saltoPeso } = await import('../nucleo/corpo.ts');
+test('si segna da solo nei giorni scelti: una volta, uguale su ogni dispositivo, e se lo togli non torna', () => {
+  const a = new Archivio();
+  a.accogli({
+    t: 'ripete',
+    id: 'x',
+    agg: 1,
+    d: { titolo: 'Moka', ora: '08:00', ml: 50, caffeina_mg: 95, giorni: [1, 2, 3, 4, 5], dal: '2026-12-23' },
+  });
+  const uno = daSegnare(a, ora);
+  assert.deepEqual(
+    uno.map(r => r.id),
+    ['rip-x-2026-12-23'],
+    'non prima di quando è cominciata',
+  );
+  assert.deepEqual(daSegnare(a, ora), uno);
+  assert.equal(radiceRip(uno[0].id), 'x');
+  uno.forEach(r => a.accogli(r));
+  assert.equal(daSegnare(a, ora).length, 0);
+  a.accogli({ ...uno[0], via: true, agg: ora.getTime() });
+  assert.equal(daSegnare(a, ora).length, 0);
+  assert.ok(!a.accogli(uno[0]), 'un altro dispositivo non la fa tornare');
+  assert.deepEqual(daSegnare(a, new Date(2026, 11, 24, 7)).length, 0, 'non prima della sua ora');
+  assert.deepEqual(
+    daSegnare(a, new Date(2026, 11, 27, 12)).map(r => r.id),
+    [],
+    'sabato e domenica no',
+  );
+  assert.equal(daSegnare(a, new Date(2027, 0, 20, 12)).length, 2, 'dopo settimane solo ieri e oggi');
+  const b = conPasti([['2026-12-23', '13:00', [['pasta', 200]]]]);
+  b.accogli({ t: 'ripete', id: 'p', agg: 1, d: { ...b.tutte('pasto')[0].d, giorni: [2, 3], dal: '2026-12-01' } });
+  assert.deepEqual(
+    daSegnare(b, ora).map(r => r.id),
+    ['rip-p-2026-12-22'],
+    'quello segnato a mano non si ripete',
+  );
+  daSegnare(b, ora).forEach(r => b.accogli(r));
+  assert.equal(buco(b, ora), null, 'un giorno fatto solo di cose automatiche non chiede niente');
+  assert.equal(dieta(b, '2026-12-23').giorni.length, 1);
+});
+test('avanzi: a parole o dal pasto, spariscono dopo quattro giorni o se il pasto si toglie', () => {
+  const a = new Archivio();
+  const e = applica(
+    a,
+    leggi(
+      {
+        azioni: [
+          {
+            tipo: 'pasto',
+            titolo: 'Pasta al forno',
+            giorno: '2026-12-23',
+            ora: '20:00',
+            avanzano: 2,
+            alimenti: [{ nome: 'pasta al forno', grammi: 300, per_100g: { energia_kcal: 180 } }],
+          },
+        ],
+      },
+      ora,
+    ),
+    { fonte: { tipo: 'luna' }, seme: 's' },
+  );
+  e.righe.forEach(r => a.accogli(r));
+  assert.deepEqual(
+    avanzi(a, '2026-12-24').map(x => [x.d.titolo, x.d.porzioni, x.resta]),
+    [['Pasta al forno', 2, 3]],
+  );
+  assert.equal(avanzi(a, '2026-12-27').length, 0);
+  applica(a, leggi({ azioni: [{ tipo: 'correggi', id: e.pasti[0], avanzano: 1 }] }, ora), {
+    fonte: { tipo: 'luna' },
+  }).righe.forEach(r => a.accogli(r));
+  assert.equal(avanzi(a, '2026-12-24')[0].d.porzioni, 1);
+  assert.equal(a.prendi('pasto', e.pasti[0])!.d.voci.length, 1);
+  a.accogli({ ...a.prendi('pasto', e.pasti[0])!, via: true, agg: Date.now() + 9e5 });
+  assert.equal(avanzi(a, '2026-12-24').length, 0);
+});
+test('i tetti si dicono solo se superati davvero e con abbastanza dati; un chilo in pochi giorni è acqua', () => {
+  const fai = (sodio: number) => {
+    const a = conPasti(
+      ['2026-12-20', '2026-12-21', '2026-12-22'].flatMap(
+        g =>
+          [
+            [g, '13:00', [['prosciutto crudo', 600]]],
+            [g, '20:00', [['pane', 600]]],
+          ] as [string, string, [string, number][]][],
+      ),
+    );
+    for (const p of a.tutte('pasto'))
+      a.accogli({
+        ...p,
+        agg: 2,
+        d: {
+          ...p.d,
+          voci: p.d.voci.map(v => ({
+            ...v,
+            per100: { ...v.per100, sodio_mg: v.nome === 'pane' ? 10 : sodio, saturi_g: 1 },
+          })),
+        },
+      });
+    return dieta(a, '2026-12-23').troppo;
+  };
+  const t = fai(900);
+  assert.deepEqual(
+    t.map(x => x.k),
+    ['sodio_mg'],
+  );
+  assert.equal(t[0].da[0], 'prosciutto');
+  assert.deepEqual(fai(200), []);
+  const p = new Archivio();
+  p.accogli({ t: 'peso', id: '2026-12-21', agg: 1, d: { giorno: '2026-12-21', kg: 60 } });
+  assert.match(saltoPeso(p, '2026-12-23', 61.4)!, /Più 1,4 kg.*acqua/);
+  assert.equal(saltoPeso(p, '2026-12-23', 60.6), null);
+  assert.equal(saltoPeso(p, '2026-12-30', 62), null);
+});
+
+// ---- chi sei, dispositivi, segnali ----
+const { allergieIn, consumoFormula, partenza, rifDi } = await import('../nucleo/persona.ts');
+const { giornoIn, leggiCsv, nomeDispositivo, nomeFonte } = await import('../nucleo/dispositivi.ts');
+const { daMostrare, domandaSegnale, segnali } = await import('../nucleo/segnali.ts');
+const { etichettaDa } = await import('../nucleo/etichetta.ts');
+const { consumo, pesoLiscio } = await import('../nucleo/corpo.ts');
+test('il fabbisogno di partenza: formula nota, mai sotto il riposo, niente conti per i minorenni', () => {
+  const u = { sesso: 'm' as const, anno_nascita: 1996, altezza_cm: 175, attivita: 1.55, ritmo_kg: 0 };
+  assert.equal(Math.round(consumoFormula(u, 70, ora)! / 1.55), Math.round(10 * 70 + 6.25 * 175 - 5 * 30 + 5));
+  assert.deepEqual(partenza(u, 70, ora), { energia_kcal: 2550, proteine_g: 75 });
+  assert.equal(partenza({ ...u, anno_nascita: 2012 }, 50, ora), null);
+  assert.equal(partenza({ ...u, altezza_cm: undefined }, 70, ora), null);
+  const giu = partenza({ sesso: 'f', anno_nascita: 1960, altezza_cm: 150, attivita: 1.4, ritmo_kg: -1 }, 48, ora)!;
+  assert.ok(giu.energia_kcal >= 900 && giu.energia_kcal >= Math.floor((10 * 48 + 6.25 * 150 - 5 * 66 - 161) / 50) * 50);
+  assert.equal(rifDi('ferro_mg', { sesso: 'f', anno_nascita: 1996 }), 18);
+  assert.equal(rifDi('ferro_mg', { sesso: 'f', anno_nascita: 1960 }), 10);
+  assert.equal(rifDi('ferro_mg', {}), 10);
+});
+test('le allergie: dal nome, dall’etichetta, e senza falsi allarmi comuni', () => {
+  const p = { allergie: ['latte', 'guscio', 'arachidi'] };
+  assert.deepEqual(allergieIn(p, 'Mozzarella di bufala'), ['latte']);
+  assert.deepEqual(allergieIn(p, 'Pesto alla genovese'), ['frutta a guscio']);
+  assert.deepEqual(allergieIn(p, 'burro di arachidi'), ['arachidi']);
+  assert.deepEqual(allergieIn(p, 'latte di soia'), []);
+  assert.deepEqual(allergieIn(p, 'noce moscata'), []);
+  assert.deepEqual(allergieIn(p, 'Barretta', ['guscio']), ['frutta a guscio']);
+  assert.deepEqual(allergieIn({}, 'latte'), []);
+  const a = new Archivio();
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { allergie: ['pesce'] } });
+  assert.ok(
+    escluso(
+      a,
+      SCAFFALE.find(x => x.id === 'sgombro')!,
+    ),
+  );
+  assert.ok(
+    !escluso(
+      a,
+      SCAFFALE.find(x => x.id === 'ceci')!,
+    ),
+  );
+  const e = etichettaDa(
+    {
+      nome: 'Biscotti',
+      marca: 'Marca',
+      per_100g: { energia_kcal: 450, proteine_g: 7, fibra_g: null },
+      porzione_g: 30,
+      allergeni: ['glutine', 'boh'],
+    },
+    '123',
+  );
+  assert.equal(e.d.nome, 'Biscotti Marca');
+  assert.deepEqual(e.d.allergeni, ['glutine']);
+  assert.equal(e.d.per100.fibra_g, undefined);
+  assert.throws(() => etichettaDa({ errore: 'sfocata' }, '1'), /sfocata/);
+  assert.throws(() => etichettaDa({ nome: 'x', per_100g: {} }, '1'), /calorie/);
+});
+test('orologi: un file di qualunque app, la fonte col suo nome, e il battito a riposo quando non c’è', () => {
+  const g = leggiCsv(
+    'Date,Steps,Active Calories,Sleep Score,Sleep (hours),Resting Heart Rate\n2026-12-20,"8,432",310,82,7.5,58\n2026-12-21,500,,70,6:30,\n',
+  )!;
+  assert.deepEqual(g.days[0], {
+    date: '2026-12-20',
+    steps: 8432,
+    calories_kcal: 310,
+    resting_hr_bpm: 58,
+    sleep: { total_minutes: 450 },
+  });
+  assert.equal((g.days[1].sleep as { total_minutes: number }).total_minutes, 390);
+  const i = leggiCsv('Giorno;Passi;Sonno;Peso\n20/12/2026;4000;412;58,4\n20/12/2026;1000;;\n')!;
+  assert.equal(i.days[0].steps, 5000);
+  assert.deepEqual(i.pesi, [{ giorno: '2026-12-20', kg: 58.4 }]);
+  assert.equal(leggiCsv('nome,cognome\na,b'), null);
+  assert.equal(leggiCsv('ciao'), null);
+  assert.equal(giornoIn('12/25/2026'), '2026-12-25');
+  assert.equal(
+    nomeDispositivo({ app: 'x', marca: 'Samsung', modello: 'Galaxy Watch6', cosa: [], ultimo: '' }),
+    'Samsung Galaxy Watch6',
+  );
+  assert.equal(nomeDispositivo({ app: 'x', tipo: 'band', cosa: [], ultimo: '' }), 'band');
+  assert.equal(nomeFonte({ app: 'com.sconosciuta', nome: 'Orologio Pinco' }), 'Orologio Pinco');
+  const h = [null, 62, 55, 53, 54, 60, null, 80, 90, ...Array(15).fill(75)];
+  const [r] = righeBand({ fonte: 'file', days: [{ date: '2026-12-20', steps: 5000, hr_hours: h }] });
+  assert.equal(r.id, '2026-12-20~file');
+  assert.equal(r.d.battito_riposo, 53);
+  assert.equal(
+    righeBand({
+      days: [
+        { date: '2026-12-20', steps: 5, hr_hours: h },
+        { date: '2026-12-21', steps: 5, resting_hr_bpm: 60 },
+      ],
+    })[0].d.battito_riposo,
+    undefined,
+    'se l’orologio lo misura non si inventa',
+  );
+  const a = new Archivio();
+  a.accogli(r);
+  a.accogli({ t: 'band', id: '2026-12-20', agg: 1, d: { passi: 3000, sonno_min: 400 } });
+  assert.deepEqual(
+    [bandDi(a, '2026-12-20')!.passi, bandDi(a, '2026-12-20')!.sonno_min, bandDi(a, '2026-12-20')!.battito_riposo],
+    [5000, 400, 53],
+  );
+});
+test('i segnali: certi solo quando è un conto, incerti con i numeri e senza spiegazione, e letti una volta tacciono', () => {
+  const pieno = (l: [string, number, number][], profilo = {}) => {
+    const a = new Archivio();
+    a.accogli({
+      t: 'profilo',
+      id: 'io',
+      agg: 1,
+      d: { energia_kcal: 2000, proteine_g: 100, ritmo_kg: 0, obiettivo_fisso: true, ...profilo },
+    });
+    l.forEach(([g, kcal, prot], i) => {
+      for (const [o, m, q] of [
+        ['13:00', 'pranzo', 0.3],
+        ['20:00', 'cena', 0.7],
+      ] as const)
+        a.accogli({
+          t: 'pasto',
+          id: `${g}-${m}`,
+          agg: 1,
+          d: {
+            giorno: g,
+            ora: o,
+            momento: m,
+            titolo: m,
+            voci: [
+              {
+                nome: 'riso',
+                alimento: 'riso',
+                grammi: 100,
+                come: 'detta',
+                per100: { energia_kcal: kcal * q, proteine_g: prot * q },
+              },
+            ],
+            fonte: { tipo: 'mano' },
+            creato: i,
+          },
+        });
+    });
+    return a;
+  };
+  const g = (n: number) => `2026-12-${String(n).padStart(2, '0')}`;
+  const ids = (a: InstanceType<typeof Archivio>, q = new Date(2026, 11, 23, 10)) => segnali(a, q).map(s => s.id);
+  assert.deepEqual(ids(new Archivio()), []);
+  assert.deepEqual(
+    ids(
+      pieno([
+        [g(20), 2000, 100],
+        [g(21), 2000, 100],
+      ]),
+    ),
+    [],
+    'due giorni non bastano a dire niente',
+  );
+  const poco = pieno([
+    [g(20), 1300, 60],
+    [g(21), 1300, 60],
+    [g(22), 1300, 60],
+    [g(19), 1300, 60],
+  ]);
+  assert.ok(ids(poco).includes('sotto-tre'));
+  assert.ok(ids(poco).includes('proteine-poche'));
+  assert.ok(ids(poco).includes('proteine-insieme'));
+  assert.ok(
+    !ids(
+      pieno(
+        [
+          [g(20), 1300, 60],
+          [g(21), 1300, 60],
+          [g(22), 1300, 60],
+        ],
+        { ritmo_kg: -0.3 },
+      ),
+    ).includes('sotto-tre'),
+    'chi vuole scendere non viene spinto a mangiare',
+  );
+  const cambio = pieno([
+    ...[1, 2, 3, 4, 5].map(n => [g(n), 2400, 100] as [string, number, number]),
+    ...[18, 19, 20, 21, 22].map(n => [g(n), 1700, 100] as [string, number, number]),
+  ]);
+  const s = segnali(cambio, new Date(2026, 11, 23, 10)).find(x => x.id === 'cambio-kcal')!;
+  assert.equal(s.certo, false);
+  assert.match(s.fatti!, /2\.400.*1\.700/);
+  assert.match(domandaSegnale(s), /non fingere|spiegazione più probabile/);
+  assert.ok(
+    segnali(cambio, new Date(2026, 11, 23, 10))
+      .filter(x => !x.certo)
+      .every(x => x.fatti && x.periodo),
+  );
+  cambio.accogli({ t: 'visto', id: 'cambio-kcal', agg: 1, d: { giorno: g(22) } });
+  const tutti = segnali(cambio, new Date(2026, 11, 23, 10));
+  assert.ok(!daMostrare(cambio, tutti, g(23)).some(x => x.id === 'cambio-kcal'));
+  assert.ok(daMostrare(cambio, tutti, '2027-01-20').some(x => x.id === 'cambio-kcal'));
+  const al = pieno([[g(22), 2000, 100]], { allergie: ['uova'] });
+  const p = al.prendi('pasto', `${g(22)}-cena`)!;
+  al.accogli({ ...p, agg: 2, d: { ...p.d, titolo: 'Frittata', voci: [{ ...p.d.voci[0], nome: 'frittata' }] } });
+  assert.equal(segnali(al, new Date(2026, 11, 23, 10))[0].id, `allergia-${p.id}`);
+});
+test('il consumo dice quanto può sbagliare, e il peso liscio non insegue una pesata', () => {
+  const a = conPasti(
+    Array.from({ length: 28 }, (_, i) =>
+      [
+        ['13:00', 500],
+        ['20:00', 500],
+      ].map(([o, q]) => [`2026-12-${String(i + 1).padStart(2, '0')}`, o, [['riso', q]]]),
+    ).flat() as [string, string, [string, number][]][],
+  );
+  [
+    [1, 60],
+    [8, 60.2],
+    [15, 59.9],
+    [22, 60.1],
+    [28, 60],
+  ].forEach(([g, kg]) => {
+    const d = `2026-12-${String(g).padStart(2, '0')}`;
+    a.accogli({ t: 'peso', id: d, agg: 1, d: { giorno: d, kg } });
+  });
+  const c = consumo(a, '2026-12-28');
+  assert.ok(Math.abs(c.kcal! - 2000) < 60);
+  assert.ok(c.margine! > 0 && c.margine! < 200);
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { sesso: 'm', anno_nascita: 1996, altezza_cm: 175, attivita: 1.9 } });
+  const d = consumo(a, '2026-12-28');
+  assert.ok(d.kcal! > c.kcal! && d.kcal! < 2200, 'con dati buoni la formula sposta poco');
+  a.accogli({ t: 'peso', id: '2026-12-29', agg: 1, d: { giorno: '2026-12-29', kg: 62 } });
+  assert.ok(pesoLiscio(a).at(-1)!.kg < 60.4);
+});

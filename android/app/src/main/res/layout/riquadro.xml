@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tutto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fondo_blu" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="22dp" android:paddingEnd="8dp">
+    <LinearLayout android:id="@+id/scrivi" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
+        <TextView android:id="@+id/riga1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" android:maxLines="1" />
+        <TextView android:id="@+id/riga2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D5DBFF" android:textSize="14sp" android:maxLines="1" />
+    </LinearLayout>
+    <ImageView android:id="@+id/foto" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/fondo_sole" android:contentDescription="@string/scatta" android:padding="12dp" android:src="@drawable/i_foto" />
+</LinearLayout>

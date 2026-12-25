@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <queries>
+        <package android:name="nodomain.freeyourgadget.gadgetbridge" /><package android:name="com.xiaomi.wearable" /><package android:name="com.hihonor.health" />
+        <package android:name="com.sec.android.app.shealth" /><package android:name="com.fitbit.FitbitMobile" /><package android:name="com.garmin.android.apps.connectmobile" /><package android:name="com.huami.watch.hmwatchmanager" /><package android:name="com.withings.wiscale2" /><package android:name="fi.polar.polarflow" /><package android:name="com.yf.smart.coros.dist" /><package android:name="com.whoop.android" /><package android:name="com.ultrahuman.android" /><package android:name="com.renpho.health" /><package android:name="com.google.android.apps.fitness" /><package android:name="nl.appyhapps.healthsync" /><package android:name="com.huawei.health" /><package android:name="com.xiaomi.hm.health" /><package android:name="com.ouraring.oura" /><package android:name="com.stt.android.suunto" /><package android:name="com.heytap.health.international" /><package android:name="com.mobvoi.companion.at" />
+        <!-- Ogni app che parla con Health Connect, anche se non è in elenco. -->
+        <intent><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent>
+        <intent><action android:name="android.intent.action.VIEW_PERMISSION_USAGE" /><category android:name="android.intent.category.HEALTH_PERMISSIONS" /></intent>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    </queries>
+    <application android:allowBackup="false" android:dataExtractionRules="@xml/copie" android:icon="@mipmap/ic_ciba" android:label="${nome}" android:networkSecurityConfig="@xml/rete" android:theme="@style/Ciba">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="ciba" android:host="collega" /></intent-filter>
+            <intent-filter android:label="Aggiungi a Ciba"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /><data android:mimeType="application/json" /><data android:mimeType="image/*" /></intent-filter>
+            <intent-filter android:label="Aggiungi a Ciba"><action android:name="android.intent.action.SEND_MULTIPLE" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="image/*" /></intent-filter>
+            <intent-filter android:label="Aggiungi a Ciba"><action android:name="android.intent.action.PROCESS_TEXT" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/scorciatoie" />
+        </activity>
+        <activity-alias android:name=".PerchePermessi" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE" /><category android:name="android.intent.category.HEALTH_PERMISSIONS" /></intent-filter></activity-alias>
+        <service android:name=".Sfondo" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".Avvisi$Risposta" android:exported="false" />
+        <receiver android:name=".Riquadro" android:exported="true" android:label="Ciba"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/riquadro" /></receiver>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.foto" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/percorsi" /></provider>
+    </application>
+</manifest>

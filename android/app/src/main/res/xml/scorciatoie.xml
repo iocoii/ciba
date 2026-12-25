@@ -1,0 +1,6 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="scatta" android:enabled="true" android:icon="@drawable/i_foto" android:shortcutShortLabel="@string/scatta"><intent android:action="it.ciba.SCATTA" android:targetPackage="it.ciba.mobile" android:targetClass="it.ciba.mobile.MainActivity" /></shortcut>
+    <shortcut android:shortcutId="scrivi" android:enabled="true" android:icon="@drawable/i_scrivi" android:shortcutShortLabel="@string/scrivi"><intent android:action="it.ciba.SCRIVI" android:targetPackage="it.ciba.mobile" android:targetClass="it.ciba.mobile.MainActivity" /></shortcut>
+    <shortcut android:shortcutId="incolla" android:enabled="true" android:icon="@drawable/i_incolla" android:shortcutShortLabel="@string/incolla"><intent android:action="it.ciba.INCOLLA" android:targetPackage="it.ciba.mobile" android:targetClass="it.ciba.mobile.MainActivity" /></shortcut>
+    <shortcut android:shortcutId="barre" android:enabled="true" android:icon="@drawable/i_barre" android:shortcutShortLabel="@string/barre"><intent android:action="it.ciba.BARRE" android:targetPackage="it.ciba.mobile" android:targetClass="it.ciba.mobile.MainActivity" /></shortcut>
+</shortcuts>
