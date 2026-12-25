@@ -71,6 +71,8 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
     const noto = alimento(id);
     const haValori = Object.keys(v.per100).length > 0;
     const esterno = m.fonte.tipo === 'json';
+    // Una scheda corretta da te, o letta dall'etichetta, vale più della stima di chiunque: anche di quella incollata da una chat.
+    const sicuro = !v.etichetta && (noto?.fonte === 'corretta' || noto?.fonte === 'etichetta');
     let d = noto;
     if (!noto || (haValori && v.etichetta && noto.fonte !== 'corretta')) {
       d = {
@@ -98,7 +100,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
           ? { perche: 'peso non indicato, vale la porzione intera' }
           : {}),
       ...(d!.bevanda || v.bevanda ? { bevanda: true } : {}),
-      per100: esterno && haValori && !d!.tabella ? v.per100 : d!.per100,
+      per100: esterno && haValori && !d!.tabella && !sicuro ? v.per100 : d!.per100,
     };
   };
   const base = (p: PastoLetto): Pasto => ({
@@ -263,6 +265,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
         proposte: l.proposte.map(p => ({
           titolo: p.titolo || titoloDa(p.voci),
           perche: p.perche,
+          ...(p.margine ? { margine: p.margine } : {}),
           voci: p.voci.map(v => risolvi(v, false)),
         })),
       },

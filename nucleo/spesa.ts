@@ -457,10 +457,12 @@ const lista = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).jo
 /** Per il cervello e per gli agenti: poche righe, con scritto quanto fidarsi. */
 export function spesaParole(a: Archivio, adesso = new Date()): string {
   const s = spesa(a, adesso, 6);
-  if (!s.dieta.giorni.length) return '';
+  // Chi ha appena fatto la spesa e non ha ancora segnato un pasto ha già qualcosa in casa di cui parlare.
+  if (!s.dieta.giorni.length && !s.casa.length) return '';
   const vecchio = s.dieta.vecchia ? ` (ma l'ultimo giorno segnato è il ${s.dieta.giorni.at(-1)})` : '';
   return [
-    s.dieta.mancano.length &&
+    s.dieta.giorni.length &&
+      s.dieta.mancano.length &&
       `Gli manca di più: ${lista(s.dieta.mancano.slice(0, 5).map(m => `${minuscolo(m.nome)} ${num(m.v)} di ${num(m.rif)} ${m.u}`))}, contando ${s.dieta.giorni.length} giorni segnati${vecchio}.`,
     s.dieta.troppo.length &&
       `Supera il consigliato: ${lista(s.dieta.troppo.map(m => `${minuscolo(m.nome)} ${num(m.v)} ${m.u} con un tetto di ${num(m.rif)}, soprattutto da ${lista(m.da)}`))}.`,
@@ -468,9 +470,12 @@ export function spesaParole(a: Archivio, adesso = new Date()): string {
       `Avanzi già pronti, da proporre per primi: ${lista(avanzi(a, giornoDi(adesso)).map(x => `${x.d.titolo} (${x.d.porzioni} ${x.d.porzioni === 1 ? 'porzione' : 'porzioni'})`))}.`,
     s.ripetuti.length &&
       `Ripete molto: ${lista(s.ripetuti.slice(0, 6).map(c => `${c.nome} (${c.giorni} giorni su ${s.dieta.giorni.length})`))}.`,
-    s.dieta.gruppi.some(g => !g.volte && SPESSO[g.k]) &&
+    s.dieta.giorni.length &&
+      s.dieta.gruppi.some(g => !g.volte && SPESSO[g.k]) &&
       `Mai segnati in questi giorni: ${lista(s.dieta.gruppi.filter(g => !g.volte && SPESSO[g.k]).map(g => g.nome.toLowerCase()))}.`,
-    s.consigli.length && `Da comprare l'app consiglia: ${lista(s.consigli.map(c => c.p.nome.toLowerCase()))}.`,
+    s.dieta.giorni.length &&
+      s.consigli.length &&
+      `Da comprare l'app consiglia: ${lista(s.consigli.map(c => c.p.nome.toLowerCase()))}.`,
     s.casa.length &&
       `Forse in casa (indicativo, può essere già finito): ${lista(s.casa.map(c => `${c.d.nome.toLowerCase()}${c.dice === 'c’è' ? '' : ` (${c.dice})`}`))}.`,
     s.casa.some(c => c.presto) &&

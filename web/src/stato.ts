@@ -733,7 +733,7 @@ export class App {
     const e = applica(this.a, leggi(trovaJson(x.testo)), { fonte: { tipo: x.motore } });
     if (!e.righe.some(r => r.t === 'margine'))
       throw new Error('Il modello non ha dato un margine che torna con il numero.');
-    await this.scrivi(e.righe);
+    await this.scrivi(e.righe.filter(r => r.t === 'margine'));
   }
   async leggiEtichetta(foto: Blob, codice: string) {
     const ids = await prendiScontrino(foto);
@@ -893,6 +893,10 @@ export class App {
             });
             l = leggi(trovaJson(x.testo));
           }
+          // Chi fa una domanda non sta scrivendo nel diario: si tiene la risposta, non le azioni. E una foto senza parole non cancella e non cambia obiettivi.
+          if (i.periodo || i.segnale) l = { ...l, azioni: [] };
+          else if (i.foto.length && !i.testo.trim())
+            l = { ...l, azioni: l.azioni.filter(z => !['elimina', 'obiettivo', 'ricorda'].includes(z.tipo)) };
           if (i.spesa) {
             const dice = l.risposta;
             l = { azioni: l.azioni.filter(z => z.tipo === 'comprato'), proposte: [] };
@@ -1277,17 +1281,27 @@ export class App {
     const pid = nuovoId(),
       ora = oraDi(new Date()),
       oggi = giornoDi(new Date());
-    await this.metti('avanzo', id, { ...x.d, porzioni: x.d.porzioni - 1 });
-    await this.metti('pasto', pid, {
-      giorno: oggi,
-      ora,
-      momento: momentoDa(ora),
-      titolo: x.d.titolo,
-      voci: x.d.voci,
-      fonte: { tipo: 'ripetuto' },
-      domanda: null,
-      creato: Date.now(),
-    });
+    // Insieme, o niente: se l'app si chiude in mezzo non sparisce una porzione senza il suo pasto.
+    const c = this.a.prendi('avanzo', id);
+    const agg = Math.max(Date.now(), (c?.agg ?? 0) + 1);
+    await this.scrivi([
+      { t: 'avanzo', id, agg, d: { ...x.d, porzioni: x.d.porzioni - 1 } },
+      {
+        t: 'pasto',
+        id: pid,
+        agg,
+        d: {
+          giorno: oggi,
+          ora,
+          momento: momentoDa(ora),
+          titolo: x.d.titolo,
+          voci: x.d.voci,
+          fonte: { tipo: 'ripetuto' },
+          domanda: null,
+          creato: Date.now(),
+        },
+      },
+    ]);
     vibra(12);
     this.mostra([pid], true);
     const n = x.d.porzioni - 1;
@@ -1531,9 +1545,18 @@ export class App {
     });
     await salvaCosa('settimana-avviso', lun);
   }
-  mangia(titolo: string, voci: Voce[], giorno: string) {
+  mangia(titolo: string, voci: Voce[], giorno: string, margine?: Pasto['margine']) {
     return this.ripeti(
-      { giorno, ora: '', momento: 'pranzo', titolo, voci, fonte: { tipo: 'ripetuto' }, creato: 0 },
+      {
+        giorno,
+        ora: '',
+        momento: 'pranzo',
+        titolo,
+        voci,
+        ...(margine ? { margine } : {}),
+        fonte: { tipo: 'ripetuto' },
+        creato: 0,
+      },
       giorno,
     );
   }

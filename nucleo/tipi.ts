@@ -76,6 +76,7 @@ export interface Alimento {
   nome: string;
   /** il nome italiano generico, quando `nome` è in un'altra lingua: gruppi, allergie e dispensa leggono questo */ it?: string;
   bevanda?: boolean;
+  /** olio, latte, salse: la confezione dice ml, ma non è una cosa da bere */ liquido?: boolean;
   per100: Valori;
   fonte: FonteValori;
   dubbio?: boolean;
@@ -116,6 +117,7 @@ export interface Ricordo {
 }
 export interface Proposta {
   titolo: string;
+  /** lo ha dato il modello insieme alla proposta */ margine?: { min: number; max: number };
   perche?: string;
   voci: Voce[];
 }

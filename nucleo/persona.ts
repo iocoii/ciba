@@ -140,7 +140,7 @@ export const ALLERGENI: { k: string; nome: string; r: RegExp; off: string }[] = 
 const SENZA: Record<string, RegExp> = {
   glutine: /gluten.?free|sin gluten|glutenfrei|sans gluten/,
   latte:
-    /dairy.?free|lactose.?free|sin lactosa|laktosefrei|sans lactose|(?:oat|soy|almond|rice|coconut) milk|(?:hafer|soja|mandel|reis|kokos)(?:milch|drink)|(?:leche|bebida|lait|boisson) d['’e]+ ?(?:avena|soja|almendra|arroz|coco|avoine|amande|riz)/,
+    /dairy.?free|(?:oat|soy|almond|rice|coconut) milk|(?:hafer|soja|mandel|reis|kokos)(?:milch|drink)|(?:leche|bebida|lait|boisson) d['’e]+ ?(?:avena|soja|almendra|arroz|coco|avoine|amande|riz)/,
 };
 export const ALTROVE: Record<string, RegExp> = {
   glutine:
@@ -164,12 +164,12 @@ export const ALTROVE: Record<string, RegExp> = {
 export function allergieIn(p: Profilo, nome: string, etichetta: string[] = []): string[] {
   const n = inItaliano(nome).toLowerCase(),
     qui = nome.toLowerCase();
-  return ALLERGENI.filter(
-    x =>
-      p.allergie?.includes(x.k) &&
-      (x.r.test(n) || (LINGUA !== 'it' && ALTROVE[x.k].test(qui)) || etichetta.includes(x.k)),
-  )
-    .filter(x => !(LINGUA !== 'it' && SENZA[x.k]?.test(qui)))
-    .filter(x => !new RegExp(`senza ${x.k === 'latte' ? '(?:latte|lattosio)' : x.k}`).test(n))
-    .map(x => x.nome.toLowerCase());
+  // Quello che dichiara l'etichetta vale sempre, qualunque cosa dica il nome. E «senza lattosio» è ancora latte: le proteine ci sono.
+  const detto = (x: (typeof ALLERGENI)[number]) =>
+    (x.r.test(n) || (LINGUA !== 'it' && ALTROVE[x.k].test(qui))) &&
+    !(LINGUA !== 'it' && SENZA[x.k]?.test(qui)) &&
+    !new RegExp(`senza ${x.k}`).test(n);
+  return ALLERGENI.filter(x => p.allergie?.includes(x.k) && (etichetta.includes(x.k) || detto(x))).map(x =>
+    x.nome.toLowerCase(),
+  );
 }

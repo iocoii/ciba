@@ -111,7 +111,7 @@ const DA_VEDERE: [Nutriente, string, string][] = [
 function Tabella({ per100, metti }: { per100: Valori; metti: (v: Valori) => void }) {
   const testo = (k: Nutriente) => {
     const x = per100[k];
-    return x == null ? '' : String(Math.round((k === 'sodio_mg' ? x / 393.4 : x) * 100) / 100).replace('.', ',');
+    return x == null ? '' : String(Math.round((k === 'sodio_mg' ? x / 400 : x) * 100) / 100).replace('.', ',');
   };
   return (
     <div className="etichetta">
@@ -134,7 +134,7 @@ function Tabella({ per100, metti }: { per100: Valori; metti: (v: Valori) => void
               const { [k]: _, ...resto } = per100;
               if (!t) metti(resto);
               else if (Number.isFinite(x) && x >= 0)
-                metti({ ...per100, [k]: k === 'sodio_mg' ? Math.round(x * 393.4) : x });
+                metti({ ...per100, [k]: k === 'sodio_mg' ? Math.round(x * 400) : x });
             }}
           />
           <small>{u}</small>
@@ -211,7 +211,7 @@ export function FoglioBarre({
     setStato(null);
     setScritto('');
   };
-  const u = p?.d.bevanda ? 'ml' : 'g';
+  const u = p?.d.bevanda || p?.d.liquido ? 'ml' : 'g';
   const senza = p && p.d.per100.energia_kcal == null;
   const voce = p && { nome: p.d.nome, alimento: p.id, grammi: g, come: 'etichetta' as const, per100: p.d.per100 };
   const passo = g < 30 ? 1 : g < 200 ? 5 : 10;

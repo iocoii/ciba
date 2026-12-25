@@ -225,11 +225,13 @@ export interface AlimentoUsato {
 }
 /** Gli alimenti con quante volte li hai mangiati e la tua porzione solita (mediana delle ultime dieci). */
 export function alimentiUsati(a: Archivio): AlimentoUsato[] {
-  const usi = new Map<string, { g: string; q: number }[]>();
+  // Una copia dello stesso pasto, o una stima, non è una pesata in più: se ci sono quantità dette, lette o corrette la porzione viene da lì.
+  const usi = new Map<string, { g: string; q: number; vale: number }[]>();
   for (const p of a.tutte('pasto'))
     for (const v of p.d.voci) {
       const l = usi.get(v.alimento) ?? [];
-      l.push({ g: p.d.giorno + p.d.ora, q: v.grammi });
+      const vale = p.d.fonte.tipo === 'ripetuto' ? 0 : /^(?:detta|etichetta|corretta)$/.test(v.come) ? 2 : 1;
+      l.push({ g: p.d.giorno + p.d.ora, q: v.grammi, vale });
       usi.set(v.alimento, l);
     }
   return a
@@ -240,7 +242,16 @@ export function alimentiUsati(a: Archivio): AlimentoUsato[] {
         id: r.id,
         d: r.d,
         volte: u.length,
-        porzione: u.length ? Math.round(mediana(u.slice(0, 10).map(x => x.q))) : null,
+        porzione: u.length
+          ? Math.round(
+              mediana(
+                u
+                  .filter(x => x.vale === Math.max(...u.map(y => y.vale)))
+                  .slice(0, 10)
+                  .map(x => x.q),
+              ),
+            )
+          : null,
         ultimo: u[0]?.g.slice(0, 10) ?? '',
       };
     })

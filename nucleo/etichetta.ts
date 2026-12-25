@@ -20,7 +20,7 @@ export const SISTEMA_ETICHETTA = `Leggi l'etichetta nutrizionale di un prodotto.
 
 - I numeri stampati si copiano, per 100 g o 100 ml. Se ci sono solo quelli per porzione, convertili. Le calorie e i macro non si inventano: se non si leggono restano null.
 - Fibra, vitamine e minerali di solito non sono stampati: stimali tu per 100 g dagli ingredienti ed elenca le loro chiavi in "stimati". null solo se non ne hai idea.
-- Il sale si trasforma in sodio: grammi di sale per 393.
+- Il sale si trasforma in sodio: moltiplica i grammi di sale per 400, come nelle etichette europee.
 - allergeni: solo quelli dichiarati fra gli ingredienti, scelti fra ${ALLERGENI.map(a => a.k).join(', ')}. Le tracce non contano.
 - Se la tabella non si legge, rispondi {"errore":"perché, in una frase"}.
 
@@ -36,7 +36,7 @@ export function stimeDa(x: unknown, chieste: Nutriente[]): Valori {
   const o = (x ?? {}) as Record<string, unknown>;
   const v: Valori = {};
   for (const k of chieste) {
-    const n = Number(o[k]);
+    const n = typeof o[k] === 'boolean' ? NaN : Number(o[k]);
     const max = k.endsWith('_g') ? 100 : k.endsWith('_mg') ? 10_000 : k === 'energia_kcal' ? 900 : 20_000;
     if (o[k] != null && o[k] !== '' && Number.isFinite(n) && n >= 0 && n <= max) v[k] = Math.round(n * 100) / 100;
   }
@@ -55,6 +55,9 @@ export function etichettaDa(x: unknown, codice: string): Prodotto {
   const stimati = Array.isArray(o.stimati)
     ? NUTRIENTI.map(n => n.k).filter(k => (o.stimati as unknown[]).includes(k) && per100[k] != null && !DI_LEGGE.has(k))
     : [];
+  // Calorie non lette, ma ricavate dai macro: è un conto, non una lettura.
+  const scritti = (o.per_100g ?? {}) as Record<string, unknown>;
+  if (scritti.energia_kcal == null && scritti.energia_kj == null) stimati.unshift('energia_kcal');
   const al = Array.isArray(o.allergeni)
     ? ALLERGENI.filter(a => (o.allergeni as unknown[]).includes(a.k)).map(a => a.k)
     : [];

@@ -44,7 +44,7 @@ test('JSON in inglese e formato vecchio: i valori per porzione diventano per 100
     '{"meals":[{"name":"Rice","meal_type":"lunch","foods":[{"name":"rice","quantity":"200g","calories":260,"protein":5.4,"salt":0.5}]}]}',
   );
   assert.equal(p.voci[0].per100.energia_kcal, 130);
-  assert.ok(Math.abs(p.voci[0].per100.sodio_mg! - 98.35) < 0.1);
+  assert.ok(Math.abs(p.voci[0].per100.sodio_mg! - 100) < 0.1);
   assert.equal(p.momento, 'pranzo');
   const v = primo(
     '{"versione":1,"data":"2026-12-21","slot":"PRANZO","descrizione":"riso","alimenti":[{"nome":"riso","grammi":50,"energia_kcal":65,"ferro_mg":null}]}',
@@ -1786,7 +1786,7 @@ test('il margine d’errore sta nel JSON e non lo calcola l’app; cambia piatto
   for (const t of [SISTEMA, promptEsterno()])
     assert.match(
       t,
-      /"alimenti":\[\{"nome":"pasta di semola, cotta","perche"[\s\S]*"kcal_min":520,"kcal_max":760[\s\S]*margine d'errore/,
+      /"alimenti":\[\{"nome":"pasta di semola, cotta","perche"[\s\S]*"kcal_min":300,"kcal_max":480[\s\S]*margine d'errore/,
     );
   assert.ok(!/BILANCIA/.test(promptEsterno()) && /BILANCIA/.test(promptEsterno(undefined, true)));
 
@@ -2033,6 +2033,145 @@ test('dati improbabili, sottopeso e chi ha detto che contare gli fa male', async
     t({}, () => 65),
     null,
   );
+});
+test('difetti trovati dalla revisione del 25 dicembre', async () => {
+  const { numero, trovaJson } = await import('../nucleo/json.ts');
+  const { stimeDa } = await import('../nucleo/etichetta.ts');
+  const { promptEsterno, SISTEMA, messaggio } = await import('../nucleo/prompt.ts');
+  const { chiediApi, modelloBuono } = await import('../nucleo/motori.ts');
+  const { alimentiUsati, somma } = await import('../nucleo/calcoli.ts');
+  const { spesaParole } = await import('../nucleo/spesa.ts');
+  // Quantità scritte in modi diversi.
+  assert.deepEqual(
+    ['0.125', '1.250', '1.250,5', '12.500', '-12 g', '1,5'].map(x => numero(x)?.v ?? null),
+    [0.125, 1250, 1250.5, 12500, null, 1.5],
+  );
+  const g = (q: unknown) =>
+    primo(
+      JSON.stringify({
+        pasti: [{ titolo: 'x', alimenti: [{ nome: 'riso', grammi: q, per_100g: { energia_kcal: 1 } }] }],
+      }),
+    ).voci[0].grammi;
+  assert.deepEqual([g('1,5 kg'), g('33 cl'), g('200 g'), g('150-200')], [1500, 330, 200, 175]);
+  assert.deepEqual(stimeDa({ vitamina_c_mg: false, ferro_mg: 2 }, ['vitamina_c_mg', 'ferro_mg']), { ferro_mg: 2 });
+  // Un allergene dichiarato non sparisce per il nome, e «senza lattosio» è ancora latte.
+  assert.deepEqual(allergieIn({ allergie: ['latte'] }, 'Latte senza lattosio', ['latte']), ['latte']);
+  assert.deepEqual(allergieIn({ allergie: ['latte'] }, 'Latte senza lattosio'), ['latte']);
+  assert.deepEqual(allergieIn({ allergie: ['glutine'] }, 'Pane senza glutine'), []);
+  // Gli esempi nelle istruzioni devono tornare: il totale sta dentro il suo margine.
+  const es = leggi(trovaJson(promptEsterno().split('```json\n')[1].split('\n```')[0])).azioni[0];
+  assert.ok(es.tipo === 'pasto');
+  const tot = somma(es.pasto.voci.map(v => ({ ...v, alimento: '' }))).valori.energia_kcal!;
+  assert.ok(tot >= es.pasto.margine!.min && tot <= es.pasto.margine!.max);
+  assert.ok(!SISTEMA.includes('Pasta al tonno'));
+  // Una risposta tagliata non diventa mezzo pasto.
+  const http = (c: object) => async () => ({ stato: 200, testo: JSON.stringify(c) });
+  const r = { sistema: '', testo: '', immagini: [] };
+  await assert.rejects(
+    chiediApi(
+      { fornitore: 'x', base: 'b', modello: 'm' },
+      '',
+      r,
+      http({ choices: [{ finish_reason: 'length', message: { content: '{"pasti":[' } }] }),
+    ),
+    /interrotta/,
+  );
+  await assert.rejects(
+    chiediApi(
+      { fornitore: 'anthropic', base: 'b', modello: 'm' },
+      '',
+      r,
+      http({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{' }] }),
+    ),
+    /interrotta/,
+  );
+  assert.equal(modelloBuono(['demo-2.9-mini', 'demo-2.10-mini']), 'demo-2.10-mini');
+  // Sei copie della stessa stima non sono sei pesate: la porzione solita viene da quella detta.
+  const a = new Archivio();
+  const metti = (t: string, id: string, d: object) => a.accogli({ t, id, agg: 1, d } as unknown as Riga);
+  metti('alimento', 'riso', { nome: 'riso', per100: { energia_kcal: 150 }, fonte: 'stima' });
+  const pasto = (giorno: string, grammi: number, come: string, tipo: string) =>
+    metti('pasto', giorno, {
+      giorno,
+      ora: '13:00',
+      momento: 'pranzo',
+      titolo: 'riso',
+      voci: [{ nome: 'riso', alimento: 'riso', grammi, come, per100: { energia_kcal: 150, fibra_g: 10 } }],
+      fonte: { tipo },
+      creato: 1,
+    });
+  pasto('2026-12-01', 180, 'stimata', 'api');
+  for (let i = 2; i < 7; i++) pasto(`2026-12-0${i}`, 180, 'stimata', 'ripetuto');
+  assert.equal(alimentiUsati(a)[0].porzione, 180);
+  pasto('2026-12-08', 100, 'detta', 'api');
+  assert.deepEqual([alimentiUsati(a)[0].porzione, alimentiUsati(a)[0].volte], [100, 7]);
+  // Le medie di un periodo si fanno sui giorni completi: qui ce n'è uno solo, da 10 g di fibra.
+  metti('giorno', '2026-12-08', { completo: true });
+  const m = messaggio(a, {
+    testo: '',
+    giornoMostrato: '2026-12-08',
+    periodo: { da: '2026-12-01', a: '2026-12-08' },
+    adesso: ora,
+  });
+  assert.match(m, /MEDIE DEI 1 GIORNI COMPLETI: .*Fibra 10 di/);
+  // Una scheda corretta da te vale anche quando il pasto arriva incollato da una chat.
+  metti('alimento', 'yogurt', { nome: 'yogurt', per100: { energia_kcal: 80 }, fonte: 'corretta' });
+  const l = leggi({
+    pasti: [
+      { titolo: 'y', alimenti: [{ id: 'yogurt', nome: 'yogurt', grammi: 100, per_100g: { energia_kcal: 110 } }] },
+    ],
+  });
+  const e = applica(a, l, { fonte: { tipo: 'json' } }).righe.find(x => x.t === 'pasto')!;
+  assert.equal((e.d as { voci: { per100: { energia_kcal: number } }[] }).voci[0].per100.energia_kcal, 80);
+  // Il margine di una proposta resta.
+  const q = applica(
+    a,
+    leggi({
+      risposta: 'ok',
+      proposte: [{ titolo: 'p', kcal_min: 80, kcal_max: 160, alimenti: [{ nome: 'yogurt', grammi: 100 }] }],
+    }),
+    { fonte: { tipo: 'api' } },
+  );
+  assert.deepEqual((q.righe.find(x => x.t === 'nota')!.d as { proposte: { margine: object }[] }).proposte[0].margine, {
+    min: 80,
+    max: 160,
+  });
+  // Spesa fatta e nessun pasto: quello che c'è in casa si sa già.
+  const b = new Archivio();
+  b.accogli({
+    t: 'dispensa',
+    id: 'p',
+    agg: 1,
+    d: { nome: 'Pane', giorno: giornoOggi(ora), ora: '10:00', grammi: 500, dura: 4 },
+  } as Riga);
+  assert.match(spesaParole(b, ora), /in casa.*pane/);
+});
+const giornoOggi = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+test('la tabella non scambia salato e senza sale', async () => {
+  const { apriTabella, verifica } = await import('../nucleo/tabella.ts');
+  const { readFileSync } = await import('node:fs');
+  const t = apriTabella(JSON.parse(readFileSync(new URL('../nucleo/tabella.json', import.meta.url), 'utf8')));
+  const b = verifica(
+    t,
+    {
+      nome: 'Burro, senza sale',
+      fonte: 'stima',
+      per100: { energia_kcal: 738, grassi_g: 80, proteine_g: 0.6, carboidrati_g: 0.7, sodio_mg: 15 },
+    },
+    'Butter, 80% fat, unsalted',
+  );
+  assert.ok((b.per100.sodio_mg ?? 0) < 100, JSON.stringify(b));
+  // Ogni voce col suo nome esatto, anche con le calorie un po' diverse, non deve finire sulla gemella col sale opposto.
+  for (const f of [0.95, 1.05])
+    for (const v of t.voci.filter(x => /salted/i.test(x.nome) && x.per100.energia_kcal)) {
+      const x = verifica(
+        t,
+        { nome: 'x', fonte: 'stima', per100: { ...v.per100, energia_kcal: v.per100.energia_kcal! * f } },
+        v.nome,
+      );
+      if (x.tabella) assert.equal(/unsalted/i.test(x.tabella.nome), /unsalted/i.test(v.nome), v.nome);
+    }
 });
 test('doppioni: si riconoscono, cotto e crudo restano due, e unire non cambia i pasti', () => {
   const a = new Archivio();

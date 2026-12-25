@@ -34,7 +34,7 @@ const REGOLE_STIMA = `COME STIMARE
 Ragiona caso per caso, come un dietista esperto davanti a quel piatto e a quella persona. Prima di scrivere i numeri passa da qui:
 1. Che cos'è, e com'è cucinato? Lessato, fritto, in padella e al forno hanno calorie molto diverse.
 2. Quanto ce n'è? Usa l'indizio migliore che hai, in quest'ordine: quello che la persona ha detto, un peso o un'etichetta che si legge, la sua porzione solita, quello che si vede in foto, la porzione tipica italiana.
-3. Che cosa non si vede? Olio di cottura, burro, sughi, formaggio, zucchero: in un piatto fatto in casa o al ristorante ci sono quasi sempre, e spostano il conto più di tutto il resto.
+3. Che cosa non si vede? Olio di cottura, burro, sughi, formaggio, zucchero: in un piatto fatto in casa o al ristorante ci sono quasi sempre, e spostano il conto più di tutto il resto. Ma quello che la persona esclude («senza olio») non c'è, e quello che ha lasciato nel piatto non l'ha mangiato.
 4. La controprova. Somma: è un totale credibile per quel piatto e quella porzione? Le calorie tornano con i macro? Se qualcosa stona, correggi l'alimento sbagliato, non il totale.
 
 LE QUANTITÀ
@@ -47,8 +47,8 @@ LE QUANTITÀ
 
 IL MARGINE D'ERRORE
 Il margine d'errore lo decidi tu, alimento per alimento: non c'è una percentuale fissa. Chiediti che cosa non sai, e quanto cambierebbe il numero se fosse diverso.
-- min e max sono i grammi più bassi e più alti che non ti stupirebbero. Possono stare a distanze diverse dalla stima: un filo d'olio può essere il doppio, ma non meno di niente; una fetta di pane non è mai tre fette.
-- Se sei certo lascia fuori min e max: è una risposta giusta, per esempio per un peso letto sulla bilancia, una confezione intera o una cosa contata a pezzi. Non mettere un margine per abitudine e non toglierlo per sembrare sicuro.
+- min e max sono i grammi fra cui sta quasi sempre un piatto così: su dieci simili, circa uno peserebbe meno di min e uno più di max. Possono stare a distanze diverse dalla stima: un filo d'olio può essere il doppio, ma non meno di niente; una fetta di pane non è mai tre fette.
+- Se sei certo lascia fuori min e max: è una risposta giusta, per esempio per un peso letto sulla bilancia, o una confezione intera. Due uova sono due, ma non pesano sempre uguale. Non mettere un margine per abitudine e non toglierlo per sembrare sicuro.
 - kcal_min e kcal_max riguardano TUTTO il pasto, e scrivili per ultimi: contano insieme grammi, ricetta e condimenti nascosti. Gli errori piccoli in parte si compensano, quindi di solito stanno più stretti della somma degli estremi; se invece il dubbio è uno solo e grosso, come quanto olio c'è, lascialo vedere tutto. Devono contenere il totale dei tuoi alimenti. Se tutto il pasto è certo, lasciali fuori.
 - Prima di allargare un margine, guarda se la foto, le parole o le abitudini della persona tolgono il dubbio. L'app non corregge niente: mostra quello che dici tu.
 
@@ -68,7 +68,7 @@ FORMA DELLA RISPOSTA
 
 AZIONI POSSIBILI
 - Ha mangiato o bevuto qualcosa:
-{"tipo":"pasto","titolo":"Pasta al tonno","giorno":"AAAA-MM-GG","ora":"HH:MM","momento":"colazione|pranzo|cena|spuntino","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":520,"kcal_max":760,"domanda":{"testo":"Quanto olio?","opzioni":["Niente","Un filo","Abbondante"]}}
+{"tipo":"pasto","titolo":"Pasta in bianco","giorno":"AAAA-MM-GG","ora":"HH:MM","momento":"colazione|pranzo|cena|spuntino","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":300,"kcal_max":480,"domanda":{"testo":"C'era olio?","opzioni":["No","Un filo","Abbondante"]}}
 - Corregge o completa un pasto già registrato: {"tipo":"correggi","id":"<id del pasto>","titolo":"...","alimenti":[lista COMPLETA aggiornata, anche le voci che non cambiano],"kcal_min":0,"kcal_max":0,"domanda":null}. Se cambia solo l'orario manda solo giorno, ora, momento.
 - Ha cucinato di più e ne avanza («ne ho fatto per tre», «ne restano due porzioni»): negli alimenti metti solo quello che ha mangiato adesso, e nel pasto aggiungi "avanzano": quante porzioni uguali restano. Con "correggi" vale lo stesso.
 - Vuole togliere un pasto: {"tipo":"elimina","id":"<id del pasto>"}
@@ -191,12 +191,12 @@ export function messaggioMargine(a: Archivio, adesso = new Date()): string {
 }
 
 /** Cresce quando le istruzioni per le chat cambiano davvero: la risposta lo riporta, e così Ciba sa se quella chat ne ha di vecchie. */
-export const ISTRUZIONI = 2;
+export const ISTRUZIONI = 3;
 export function promptEsterno(a?: Archivio, bilancia = false): string {
   return `Da qui in poi sei il mio stimatore di pasti. Ogni volta che ti scrivo che cosa ho mangiato o bevuto, o ti mando una foto, rispondi SOLO con un blocco di codice JSON fatto così, che incollo nella mia app Ciba:
 
 \`\`\`json
-{"ciba":2,"istruzioni":${ISTRUZIONI},"pasti":[{"titolo":"Pasta al tonno","momento":"pranzo","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":520,"kcal_max":760}],"bere":[{"nome":"Acqua","ml":500},{"nome":"Espresso","ml":30,"caffeina_mg":63}]}
+{"ciba":2,"istruzioni":${ISTRUZIONI},"pasti":[{"titolo":"Pasta in bianco","momento":"pranzo","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":300,"kcal_max":480}],"bere":[{"nome":"Acqua","ml":500},{"nome":"Espresso","ml":30,"caffeina_mg":63}]}
 \`\`\`
 
 ${REGOLE_STIMA}${bilancia ? `\n- ${REGOLA_BILANCIA}` : ''}
@@ -356,15 +356,18 @@ function periodo(a: Archivio, da: string, fine: string, oggi: string): string {
     ].filter(Boolean);
     return x.length ? [`${GIORNI[dataDi(g).getDay()].slice(0, 3)} ${g}: ${x.join(' | ')}`] : [];
   });
+  // Le medie si fanno sui giorni completi. Se non ce ne sono, quelle dei giorni a metà sono un minimo, e lo si dice.
+  const interi = somme.filter((_, i) => completo(a, conPasti[i].g).si);
+  const conta = interi.length ? interi : somme;
   const medie = NUTRIENTI.filter(n => n.rif).flatMap(n => {
-    const v = somme.map(s => s[n.k]).filter((x): x is number => x != null);
+    const v = conta.map(s => s[n.k]).filter((x): x is number => x != null);
     return v.length
       ? [
           `${n.nome} ${Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10} di ${rifDi(n.k, a.profilo())} ${n.u}`,
         ]
       : [];
   });
-  return `PERIODO DA LEGGERE: dal ${da} al ${fine}${fine < oggi ? `, finito ${quantoFa(fine, oggi)}: parlane al passato` : ''}. Giorni con pasti registrati: ${conPasti.length} su ${giorni.length}, completi: ${conPasti.filter(x => completo(a, x.g).si).length}. I giorni a metà dicono che cosa mangia, non quanto.\n${l.join('\n') || 'Nessun dato.'}${medie.length ? `\nMEDIE NEI GIORNI REGISTRATI: ${medie.join('; ')}` : ''}`;
+  return `PERIODO DA LEGGERE: dal ${da} al ${fine}${fine < oggi ? `, finito ${quantoFa(fine, oggi)}: parlane al passato` : ''}. Giorni con pasti registrati: ${conPasti.length} su ${giorni.length}, completi: ${conPasti.filter(x => completo(a, x.g).si).length}. I giorni a metà dicono che cosa mangia, non quanto.\n${l.join('\n') || 'Nessun dato.'}${medie.length ? `\n${interi.length ? `MEDIE DEI ${interi.length} GIORNI COMPLETI` : 'MEDIE DI GIORNI A METÀ, il vero è più alto'}: ${medie.join('; ')}` : ''}`;
 }
 
 /** Lettura di un periodo: è una domanda come le altre, solo già scritta. */

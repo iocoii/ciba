@@ -14,4 +14,5 @@ First public release.
 - One question at the start about eating disorders. If the answer is yes, no calorie target and no suggestion to lose weight.
 - Unlikely heights and weights are checked with you. When the weight is already low, “lose weight” is not offered; when it is dangerously low, Ciba gives no numbers and points to a doctor.
 - Targets for carbs, fat and fibre too, which follow the day’s energy, plus reference values for vitamins and minerals.
+- A declared allergen always warns, whatever the product name says. Lactose-free milk still counts as milk.
 - English, Italian, Spanish, German and French.

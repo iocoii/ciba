@@ -120,7 +120,7 @@ export interface Prodotto {
   confezione: number | null;
 }
 export const urlProdotto = (c: string) =>
-  `https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=product_name,product_name_it,brands,nutriments,serving_quantity,product_quantity,categories_tags,allergens_tags`;
+  `https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=product_name,product_name_it,brands,nutriments,serving_quantity,product_quantity,product_quantity_unit,categories_tags,allergens_tags`;
 /** La scheda di Open Food Facts nei nostri campi. I valori sono per 100 g o per 100 ml, quelli che mancano restano sconosciuti. */
 export function daOpenFoodFacts(codice: string, x: unknown): Prodotto | null {
   const p = (x as { product?: Record<string, unknown> })?.product;
@@ -174,6 +174,7 @@ export function daOpenFoodFacts(codice: string, x: unknown): Prodotto | null {
       codice,
       ...(al.length ? { allergeni: al } : {}),
       ...((p.categories_tags as string[] | undefined)?.some(c => /beverages|drinks/.test(c)) ? { bevanda: true } : {}),
+      ...(String(p.product_quantity_unit ?? '').toLowerCase() === 'ml' ? { liquido: true } : {}),
     },
     porzione: num(p.serving_quantity),
     confezione: num(p.product_quantity),

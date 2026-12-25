@@ -93,6 +93,20 @@ const simile = (t: Tabella, a: Set<string>, b: Set<string>) => {
   return tot ? c / tot : 0;
 };
 
+/** Salato e senza sale hanno quasi lo stesso nome e le stesse calorie, ma cento volte il sodio: qui si guarda prima di togliere le parole. */
+const sale = (s: string): boolean | null =>
+  /senza sale|\bunsalted|no (?:added )?salt|without (?:added )?salt|insipid/i.test(s)
+    ? false
+    : /\bsalat[oaie]\b|\bcon sale|\bsalted|with salt|salamoia|\bbrine/i.test(s)
+      ? true
+      : null;
+const SENZA_GLUTINE = /senza glutine|gluten.?free/i;
+const contrario = (chiesto: string, v: Voce) => {
+  const a = sale(chiesto),
+    b = sale(v.nome);
+  return (a != null && b != null && a !== b) || (SENZA_GLUTINE.test(v.nome) && !SENZA_GLUTINE.test(chiesto));
+};
+
 export interface Riscontro {
   codice: number;
   nome: string;
@@ -104,7 +118,10 @@ export interface Riscontro {
 export function cerca(t: Tabella, nome: string, en: string | undefined, valori: Valori): Riscontro | null {
   const pi = parole(nome),
     pe = en ? parole(en) : null;
-  const l = t.voci
+  const chiesto = `${nome} ${en ?? ''}`;
+  // Il nome intero uguale vince su qualunque somiglianza.
+  const uguale = en ? t.voci.filter(v => v.nome.toLowerCase() === en.trim().toLowerCase()) : [];
+  const l = (uguale.length ? uguale : t.voci.filter(v => !contrario(chiesto, v)))
     .map(v => ({ v, p: Math.max(v.it ? simile(t, pi, v.it) : 0, pe ? simile(t, pe, v.en) : 0) }))
     .filter(x => x.p >= 0.45)
     .sort((x, y) => y.p - x.p)

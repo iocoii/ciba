@@ -94,10 +94,12 @@ const norma = (k: string) =>
 /** «12,5 g», «~200», «150-200» → numeri. */
 export function numero(x: unknown): { v: number; min?: number; max?: number } | null {
   if (typeof x === 'number') return Number.isFinite(x) && x >= 0 ? { v: x } : null;
-  if (typeof x !== 'string') return null;
+  // Un numero negativo non è una quantità: «-12 g» non diventa 12.
+  if (typeof x !== 'string' || /^\s*[-−]\s*\d/.test(x)) return null;
   const ns = [
     ...x
-      .replace(/(\d)[.](?=\d{3}(?:\D|$))/g, '$1')
+      // «1.250» sono milleduecentocinquanta, «0.125» no.
+      .replace(/(?<![\d.])([1-9]\d{0,2})((?:\.\d{3})+)(?![\d.])/g, (_, a, b) => a + b.replaceAll('.', ''))
       .replace(/(\d),(\d)/g, '$1.$2')
       .matchAll(/\d+(?:\.\d+)?/g),
   ].map(m => Number(m[0]));
@@ -180,7 +182,7 @@ function nutrienti(o: O | null, scala = 1): Valori {
     const n = numero(x)?.v;
     if (n == null) continue;
     if (k === 'sale_g' || k === 'sale' || k === 'salt' || k === 'salt_g') {
-      v.sodio_mg ??= n * 393.4 * scala;
+      v.sodio_mg ??= n * 400 * scala;
       continue;
     }
     if (k === 'sodio_g' || k === 'sodium_g') {
@@ -257,7 +259,7 @@ export type Azione =
 export interface Lettura {
   azioni: Azione[];
   risposta?: string;
-  proposte: { titolo: string; perche?: string; voci: VoceLetta[] }[];
+  proposte: { titolo: string; perche?: string; margine?: { min: number; max: number }; voci: VoceLetta[] }[];
 }
 
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -297,24 +299,28 @@ function voce(x: unknown): VoceLetta | null {
     str(chiave(o, 'nome', 'name', 'alimento', 'food', 'item', 'ingrediente')) ??
     (id ? id.replaceAll('-', ' ') : undefined);
   if (!nome) return null;
-  const q = numero(
-    chiave(
-      o,
-      'grammi',
-      'grams',
-      'peso_g',
-      'quantita_g',
-      'quantity_g',
-      'weight_g',
-      'g',
-      'ml',
-      'quantita',
-      'quantity',
-      'peso',
-      'weight',
-      'amount',
-    ),
+  const scritta = chiave(
+    o,
+    'grammi',
+    'grams',
+    'peso_g',
+    'quantita_g',
+    'quantity_g',
+    'weight_g',
+    'g',
+    'ml',
+    'quantita',
+    'quantity',
+    'peso',
+    'weight',
+    'amount',
   );
+  const q = numero(scritta);
+  // «1,5 kg» e «33 cl»: l'unità scritta conta, ed estremi compresi.
+  const u =
+    typeof scritta === 'string' ? /\d\s*(kg|hg|cl|dl|mg|litr[oi]|lt|l)\b/i.exec(scritta)?.[1].toLowerCase() : '';
+  const volte = !u ? 1 : /^(kg|l)/.test(u) ? 1000 : u === 'hg' || u === 'dl' ? 100 : u === 'cl' ? 10 : 0.001;
+  if (q) for (const k of ['v', 'min', 'max'] as const) if (q[k] != null) q[k] = q[k]! * volte;
   const grammi = q && q.v > 0 ? q.v : 100;
   const denso = ogg(
     chiave(o, 'per_100g', 'per100g', 'per_100_g', 'per_100', 'per100', 'valori_per_100g', 'per_100_grammi'),
@@ -786,6 +792,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
             titolo: str(chiave(o, 'titolo', 'nome')) ?? titoloDa(vs),
             perche: str(chiave(o, 'perche', 'nota')),
             voci: vs,
+            ...margineDi(o),
           }
         : null;
     })

@@ -106,6 +106,8 @@ export function erroreHttp(stato: number, testo: string): ErroreMotore {
   return new ErroreMotore('altro', msg.slice(0, 200) || `Errore ${stato}`);
 }
 
+// Mezza risposta sembra un pasto intero a cui manca qualcosa: meglio dirlo che salvarla.
+const tagliata = () => new ErroreMotore('formato', 'La risposta del modello si è interrotta a metà: riprova.');
 export async function chiediApi(c: ConfigApi, chiave: string, r: Richiesta, http: Http): Promise<string> {
   if (!c.base || !c.modello) throw new ErroreMotore('assente', 'Manca il provider o il modello.');
   const h = intestazioni(c, chiave);
@@ -126,7 +128,9 @@ export async function chiediApi(c: ConfigApi, chiave: string, r: Richiesta, http
       }),
     });
     if (x.stato !== 200) throw erroreHttp(x.stato, x.testo);
-    const t = (JSON.parse(x.testo).content ?? [])
+    const o = JSON.parse(x.testo);
+    if (o.stop_reason === 'max_tokens') throw tagliata();
+    const t = (o.content ?? [])
       .filter((b: { type: string }) => b.type === 'text')
       .map((b: { text: string }) => b.text)
       .join('');
@@ -157,7 +161,9 @@ export async function chiediApi(c: ConfigApi, chiave: string, r: Richiesta, http
   // Non tutti accettano response_format: il lettore JSON se la cava anche senza.
   if (x.stato === 400 && /response_format|json/i.test(x.testo)) x = await manda({});
   if (x.stato !== 200) throw erroreHttp(x.stato, x.testo);
-  const m = JSON.parse(x.testo).choices?.[0]?.message?.content;
+  const s = JSON.parse(x.testo).choices?.[0];
+  if (s?.finish_reason === 'length') throw tagliata();
+  const m = s?.message?.content;
   const t = Array.isArray(m) ? m.map((p: { text?: string }) => p.text ?? '').join('') : m;
   if (!t) throw new ErroreMotore('formato', 'Il modello ha risposto vuoto.');
   return t;
@@ -178,7 +184,11 @@ export function modelloBuono(l: string[]): string {
   const no =
     /embed|tts|audio|image|live|preview|exp\b|experimental|vision-only|search|realtime|transcri|moderation|instruct|codex|nano|\d{4}-?\d{2}-?\d{2}$/i;
   const si = [/flash(?!.*lite)/i, /haiku/i, /luna/i, /\bmini\b|-mini/i, /small/i, /flash-lite/i];
-  const versione = (m: string) => Number(/(\d+(?:[.-]\d{1,2})?)/.exec(m)?.[1].replace('-', '.') ?? 0);
+  // 2.10 viene dopo 2.9: sono due numeri, non un decimale.
+  const versione = (m: string) => {
+    const [a = 0, b = 0] = (/(\d+(?:[.-]\d{1,2})?)/.exec(m)?.[1] ?? '').split(/[.-]/).map(Number);
+    return a * 1000 + b;
+  };
   for (const r of si) {
     const x = l
       .filter(m => r.test(m) && !no.test(m))

@@ -142,6 +142,7 @@ export function schemaFormato() {
       { required: ['attivita'] },
       { required: ['peso_kg'] },
       { required: ['comprato'] },
+      { required: ['giorno_completo'] },
     ],
     properties: {
       ciba: { const: 2, description: 'Versione del formato' },
