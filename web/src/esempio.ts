@@ -1,4 +1,4 @@
-// Trenta giorni inventati, per far vedere l'app piena a chi la apre da un link. I valori dei cibi vengono dallo scaffale (CIQUAL).
+// Dodici settimane inventate, per far vedere l'app piena a chi la apre da un link. I valori dei cibi vengono dallo scaffale (CIQUAL).
 import scaffale from '../../nucleo/scaffale.json';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import { slug } from '../../nucleo/applica.ts';
@@ -124,10 +124,11 @@ export function righeEsempio(adesso = new Date()): Riga[] {
     ritmo_kg: 0,
   });
   for (const [k, nome] of Object.entries(NOMI)) metti('alimento', k, { nome, per100: S[k], fonte: 'catalogo' });
-  for (let i = 29; i >= 0; i--) {
+  for (let i = 83; i >= 0; i--) {
     const g = new Date(adesso);
     g.setDate(g.getDate() - i);
     const giorno = giornoDi(g);
+    const festa = [0, 6].includes(g.getDay()) ? 1.22 : 1;
     // Nessuno mangia sempre allo stesso minuto: ogni pasto si sposta un po'.
     const verso = (ora: string, n: number, largo: number) => {
       const [h, m] = ora.split(':').map(Number);
@@ -138,7 +139,7 @@ export function righeEsempio(adesso = new Date()): Riga[] {
       const ora = i === 0 ? verso_ : verso(verso_, n, [0, 80, 100, 130, 110][n]);
       if (i === 0 && ora > adesso.toTimeString().slice(0, 5)) return;
       const v: Voce[] = voci.map(([k, grammi], j) => {
-        const q = Math.round((grammi * (0.88 + 0.26 * caso(i * 31 + n * 7 + j))) / 5) * 5;
+        const q = Math.round((grammi * festa * (0.8 + 0.26 * caso(i * 31 + n * 7 + j) + 0.1 * caso(i * 13))) / 5) * 5;
         return {
           nome: NOMI[k],
           alimento: k,
@@ -178,7 +179,8 @@ export function righeEsempio(adesso = new Date()): Riga[] {
         3,
       );
     pasto('cena', '20:15', CENE[(i + 1) % 3], 4);
-    if (i % 3 === 2) metti('peso', giorno, { giorno, kg: Math.round((63.4 + 0.5 * (caso(i + 400) - 0.5)) * 10) / 10 });
+    if (i % 3 === 2)
+      metti('peso', giorno, { giorno, kg: Math.round((63.2 + i * 0.016 + 0.5 * (caso(i + 400) - 0.5)) * 10) / 10 });
     const bevi = (ora: string, nome: string, ml: number, caffeina_mg?: number) => {
       if (i === 0 && ora > adesso.toTimeString().slice(0, 5)) return;
       metti('sorso', `esempio-${giorno}-${ora}`, { giorno, ora, nome, ml, ...(caffeina_mg ? { caffeina_mg } : {}) });

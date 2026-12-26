@@ -14,10 +14,13 @@ import { MOMENTI, NUTRIENTI, type Band, type Pasto, type Valori, type Voce } fro
 import { dataBreve, dataMedia, kcal, maiusc, n0, n1, useLarghezza } from './pezzi.tsx';
 import { bandDi, leggiFasi, pocoPortata } from '../../nucleo/band.ts';
 import { completo, confronti, obiettivo } from '../../nucleo/corpo.ts';
+import { finesettimana, media, raggruppa, type Periodo, type Secchio } from '../../nucleo/periodo.ts';
 import { vibra } from './guscio.ts';
 
 export interface Dati {
   giorni: string[];
+  /** le colonne: un giorno, una settimana o un mese */ secchi: Secchio[];
+  grana: Periodo['grana'];
   pasti: Pasto[][];
   somme: (Valori | null)[];
   acqua: (number | null)[];
@@ -29,14 +32,19 @@ export interface Dati {
   voci: Voce[];
   /** giorni in cui è segnato tutto, e l'obiettivo di ognuno */ completi: boolean[];
   obiettivi: (number | null)[];
+  /** giorni segnati solo in parte: fuori dalle medie */ meta: boolean[];
 }
 const ore = (o: string) => Number(o.slice(0, 2)) + Number(o.slice(3, 5)) / 60;
-export function raccogli(a: Archivio, giorni: string[]): Dati {
+const unoAUno = (giorni: string[]): Secchio[] => giorni.map((g, i) => ({ da: g, a: g, i, j: i + 1 }));
+export function raccogli(a: Archivio, giorni: string[], p?: Pick<Periodo, 'secchi' | 'grana'>): Dati {
   const pasti = giorni.map(g => a.pastiDel(g).map(p => p.d));
   const bere = giorni.map(g => bereDel(a, g));
   const att = a.tutte('attivita');
+  const completi = giorni.map(g => completo(a, g).si);
   return {
     giorni,
+    secchi: p?.secchi ?? unoAUno(giorni),
+    grana: p?.grana ?? 'giorno',
     pasti,
     somme: pasti.map(l => (l.length ? sommaPasti(l).valori : null)),
     acqua: bere.map(b => b.ml || null),
@@ -45,12 +53,75 @@ export function raccogli(a: Archivio, giorni: string[]): Dati {
       b.voci.filter(v => v.caffeina > 0).map(v => ({ i, h: ore(v.ora), mg: v.caffeina, nome: v.nome })),
     ),
     band: giorni.map(g => bandDi(a, g)),
-    completi: giorni.map(g => completo(a, g).si),
+    completi,
+    meta: pasti.map((l, i) => l.length > 0 && !completi[i]),
     obiettivi: giorni.map((g, i) => (pasti[i].length ? obiettivo(a, g).energia : null)),
     att: giorni.map(g => att.filter(x => x.d.giorno === g).reduce((s, x) => s + (x.d.minuti ?? 0), 0) || null),
     peso: giorni.map(g => a.prendi('peso', g)?.d.kg ?? null),
     voci: pasti.flat().flatMap(p => p.voci),
   };
+}
+/** Gli stessi giorni, uno per colonna: orari e notti si leggono così. Al massimo gli ultimi novanta. */
+export function alGiorno(D: Dati, quanti = 91): Dati {
+  const n = Math.max(0, D.giorni.length - quanti);
+  const t = <T,>(l: T[]) => l.slice(n);
+  const giorni = t(D.giorni),
+    pasti = t(D.pasti);
+  return {
+    ...D,
+    giorni,
+    pasti,
+    secchi: unoAUno(giorni),
+    grana: 'giorno',
+    somme: t(D.somme),
+    acqua: t(D.acqua),
+    caffeina: t(D.caffeina),
+    dosi: D.dosi.filter(d => d.i >= n).map(d => ({ ...d, i: d.i - n })),
+    band: t(D.band),
+    att: t(D.att),
+    peso: t(D.peso),
+    completi: t(D.completi),
+    obiettivi: t(D.obiettivi),
+    meta: t(D.meta),
+    voci: pasti.flat().flatMap(p => p.voci),
+  };
+}
+const MESE = new Intl.DateTimeFormat('it-IT', { month: 'long' }),
+  MESE3 = new Intl.DateTimeFormat('it-IT', { month: 'short' }),
+  SETT = new Intl.DateTimeFormat('it-IT', { weekday: 'short' });
+/** «3 dic», «1–7 dic», «dicembre». */
+export const intervallo = (da: string, a: string) =>
+  da === a
+    ? dataBreve(dataDi(da))
+    : da.slice(0, 7) === a.slice(0, 7)
+      ? dataBreve(dataDi(a)).replace(String(Number(a.slice(8))), `${Number(da.slice(8))}–${Number(a.slice(8))}`)
+      : `${dataBreve(dataDi(da))} – ${dataBreve(dataDi(a))}`;
+export const nomeSecchio = (s: Secchio, g: Dati['grana']) =>
+  g === 'mese' ? MESE.format(dataDi(s.da)) : intervallo(s.da, s.a);
+/** I nomi sotto le colonne: tutti se sono poche, altrimenti uno ogni tanto. */
+export function Assi({ D, sx = 0 }: { D: Dati; sx?: number }) {
+  const N = D.secchi.length;
+  if (N > 13) return <Date3 D={D} sx={sx} />;
+  const ogni = D.grana === 'settimana' && N > 7 ? 4 : 1;
+  return (
+    <div className="assi" style={{ paddingLeft: sx }} aria-hidden>
+      {D.secchi.map((s, i) => (
+        <span key={s.da}>
+          {i % ogni
+            ? ''
+            : D.grana === 'mese'
+              ? MESE3.format(dataDi(s.da)).slice(0, 3)
+              : D.grana === 'giorno'
+                ? SETT.format(dataDi(s.da)).slice(0, 3)
+                : ogni > 1
+                  ? dataBreve(dataDi(s.da))
+                  : s.da === s.a
+                    ? Number(s.da.slice(8))
+                    : `${Number(s.da.slice(8))}–${Number(s.a.slice(8))}`}
+        </span>
+      ))}
+    </div>
+  );
 }
 export interface Mira {
   qui: number | null;
@@ -101,11 +172,14 @@ function Date3({ D, sx = 0 }: { D: Dati; sx?: number }) {
 }
 const gradino = (q: number) => (q <= 0 ? 0 : q < 0.2 ? 1 : q < 0.4 ? 2 : q < 0.65 ? 3 : q < 0.95 ? 4 : 5);
 
-/** Una misura per giorno. L'asse dei giorni è lo stesso in tutti i grafici: dove passa il dito si leggono tutti insieme. */
+/**
+ * Una misura nel tempo. Le colonne sono giorni, settimane o mesi: quando raggruppano, ognuna è la media al giorno dei suoi giorni interi.
+ * L'asse è lo stesso in tutti i grafici: dove passa il dito si leggono tutti insieme.
+ */
 export function Giorni({
   nome,
   u,
-  v,
+  v: giorno,
   rif,
   rifNome = 'riferimento',
   f = n0,
@@ -115,9 +189,10 @@ export function Giorni({
   linea,
   vuoto,
   larga,
-  poco,
+  poco: meta,
   pocoDice = 'Chiari: band al polso meno di 12 ore, fuori dalla media.',
-  rifs,
+  rifs: rifGiorno,
+  totale,
 }: {
   nome: string;
   u: string;
@@ -127,29 +202,51 @@ export function Giorni({
   f?: (x: number) => string;
   D: Dati;
   mira: Mira;
-  tinta?: 'cibo' | 'acqua' | 'caffe' | 'corpo' | 'moto' | 'notte' | 'cuore';
+  tinta?: 'cibo' | 'carbo' | 'grassi' | 'acqua' | 'caffe' | 'corpo' | 'moto' | 'notte' | 'cuore';
   linea?: boolean;
   vuoto: string;
   larga?: boolean;
   /** giorni misurati solo in parte: chiari, e fuori dalla media */ poco?: boolean[];
   pocoDice?: string;
   /** un obiettivo diverso per ogni giorno */ rifs?: (number | null)[];
+  /** cose che si sommano, come i minuti di allenamento: la colonna è il totale */ totale?: boolean;
 }) {
   const [r, L] = useLarghezza<HTMLDivElement>();
   const { qui, setQui } = mira;
-  const H = 84;
+  const unito = D.grana !== 'giorno';
+  const G = raggruppa(giorno, D.secchi, meta, totale);
+  const v = unito ? G.map(g => g.v) : giorno;
+  const poco = unito ? meta && G.map(g => g.poco) : meta;
+  const rifs =
+    rifGiorno &&
+    (unito
+      ? raggruppa(
+          rifGiorno.map((x, i) => (meta?.[i] ? null : x)),
+          D.secchi,
+        ).map(g => g.v)
+      : rifGiorno);
   const ha = v.filter((x): x is number => x != null);
-  const N = D.giorni.length;
+  const N = D.secchi.length;
   const passo = L / N;
-  const w = Math.min(20, Math.max(2, passo - 2));
+  // Con poche colonne il numero sta scritto sopra, senza doverle toccare.
+  const scritte = !linea && N <= 7 && passo >= 38;
+  const H = scritte ? 112 : 84,
+    alto = 4;
+  const w = Math.min(scritte ? 40 : 20, Math.max(2, passo - (scritte ? 6 : 2)));
   const lo = linea && ha.length ? Math.min(...ha) - 1 : 0,
     hi =
-      linea && ha.length ? Math.max(...ha) + 1 : Math.max(rif ?? 0, ...ha, ...(rifs ?? []).map(x => x ?? 0), 1) * 1.08;
-  const y = (q: number) => H - ((q - lo) / (hi - lo)) * (H - 4);
-  const pieni = v.filter((x, i): x is number => x != null && !poco?.[i]);
-  const conta = pieni.length ? pieni : ha;
-  const media = conta.length ? conta.reduce((s, x) => s + x, 0) / conta.length : null;
-  const mezzi = pieni.length > 0 && pieni.length < ha.length;
+      linea && ha.length
+        ? Math.max(...ha) + 1
+        : Math.max(rif && !(totale && unito) ? rif : 0, ...ha, ...(rifs ?? []).map(x => x ?? 0), 1) *
+          (scritte ? 1 : 1.08);
+  const y = (q: number) => H - ((q - lo) / (hi - lo)) * (H - alto);
+  // La media del periodo viene dai giorni, non dalle colonne: una settimana con due giorni non pesa come una intera.
+  const tutti = giorno.filter((x): x is number => x != null);
+  const pieni = giorno.filter((x, i): x is number => x != null && !meta?.[i]);
+  const conta = pieni.length ? pieni : tutti;
+  const somma = conta.reduce((s, x) => s + x, 0);
+  const media = conta.length ? (totale ? somma : somma / conta.length) : null;
+  const mezzi = ha.some((_, i) => !poco?.[i]) && !!poco?.some((x, i) => x && v[i] != null);
   const ultimo = v.reduce<number>((u, x, i) => (x == null ? u : i), 0);
   const val = qui != null ? v[qui] : null;
   const pt = v.map((q, i) => (q == null ? null : ([passo * (i + 0.5), y(q)] as const))).filter(q => !!q);
@@ -193,12 +290,24 @@ export function Giorni({
         qui != null ? (
           <>
             {val == null ? <small>nessun dato</small> : num(val)}
-            <small> {dataBreve(dataDi(D.giorni[qui]))}</small>
+            <small>
+              {' '}
+              {nomeSecchio(D.secchi[qui], D.grana)}
+              {unito && val != null && `, ${G[qui].n} ${G[qui].n === 1 ? 'giorno' : 'giorni'}`}
+            </small>
           </>
         ) : linea ? (
           <>
             {num(ha.at(-1)!)}
-            <small> il {dataBreve(dataDi(D.giorni[ultimo]))}</small>
+            <small>
+              {' '}
+              {unito ? nomeSecchio(D.secchi[ultimo], D.grana) : `il ${dataBreve(dataDi(D.giorni[ultimo]))}`}
+            </small>
+          </>
+        ) : totale ? (
+          <>
+            {num(media!)}
+            <small> in tutto</small>
           </>
         ) : (
           <>
@@ -213,8 +322,11 @@ export function Giorni({
       sotto={
         [
           rif && `Tratteggio: ${rifNome} ${f(rif)} ${u}.`,
-          rifs?.some(x => x != null) && 'Trattino: l’obiettivo di quel giorno, più alto se ti sei mosso di più.',
-          mezzi && pocoDice,
+          rifs?.some(x => x != null) &&
+            (unito
+              ? 'Trattino: l’obiettivo medio di quei giorni.'
+              : 'Trattino: l’obiettivo di quel giorno, più alto se ti sei mosso di più.'),
+          mezzi && (unito ? 'Chiare: meno di tre giorni interi.' : pocoDice),
         ]
           .filter(Boolean)
           .join(' ') || undefined
@@ -237,7 +349,7 @@ export function Giorni({
             width={L}
             height={H}
             role="img"
-            aria-label={`${nome}: ${ha.length} giorni con dati, media ${f(media!)} ${u}`}>
+            aria-label={`${nome}: ${tutti.length} giorni con dati, media ${f(media!)} ${u}`}>
             <line x1="0" x2={L} y1={H - 0.5} y2={H - 0.5} className="base" />
             {linea ? (
               <>
@@ -256,7 +368,7 @@ export function Giorni({
                   R = Math.min(4, w / 2, H - Y);
                 return (
                   <path
-                    key={D.giorni[i]}
+                    key={D.secchi[i].da}
                     className={`${qui === i ? 'si' : qui != null ? 'no' : ''} ${mezzi && poco?.[i] ? 'poco' : ''}`}
                     style={{ '--n': i } as React.CSSProperties}
                     d={`M${x},${H}V${Y + R}Q${x},${Y} ${x + R},${Y}H${x + w - R}Q${x + w},${Y} ${x + w},${Y + R}V${H}Z`}
@@ -264,6 +376,19 @@ export function Giorni({
                 );
               })
             )}
+            {scritte &&
+              v.map((q, i) =>
+                q == null ? null : (
+                  <text
+                    key={`v${i}`}
+                    x={passo * (i + 0.5)}
+                    y={H - y(q) > 26 ? H - 8 : y(q) - 6}
+                    textAnchor="middle"
+                    className={`val ${H - y(q) > 26 && !(mezzi && poco?.[i]) ? 'dentro' : ''} ${qui != null && qui !== i ? 'no' : ''}`}>
+                    {f(q)}
+                  </text>
+                ),
+              )}
             {rifs?.map((q, i) =>
               q == null ? null : (
                 <line key={`o${i}`} x1={passo * i + 1} x2={passo * (i + 1) - 1} y1={y(q)} y2={y(q)} className="meta" />
@@ -274,13 +399,47 @@ export function Giorni({
           </svg>
         )}
       </div>
-      <Date3 D={D} />
+      <Assi D={D} />
     </Scheda>
   );
 }
 
+export type Misura = 'energia_kcal' | 'proteine_g';
+/** Energia o proteine: la stessa scelta in tutti i grafici che le mostrano una alla volta. */
+export function Quale({ k, setK }: { k: Misura; setK: (k: Misura) => void }) {
+  return (
+    <span className="segmenti piccoli" role="tablist">
+      {(['energia_kcal', 'proteine_g'] as const).map(x => (
+        <button
+          key={x}
+          role="tab"
+          aria-selected={k === x}
+          onClick={() => {
+            vibra(5);
+            setK(x);
+          }}>
+          {x === 'energia_kcal' ? 'Energia' : 'Proteine'}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 /** Ventisei settimane in un colpo d'occhio. */
-export function Mesi({ a, rif, vaiGiorno }: { a: Archivio; rif: number; vaiGiorno: (g: string) => void }) {
+export function Mesi({
+  a,
+  proteine,
+  energia,
+  vaiGiorno,
+}: {
+  a: Archivio;
+  proteine: number;
+  energia: number;
+  vaiGiorno: (g: string) => void;
+}) {
+  const [k, setK] = useState<Misura>('energia_kcal');
+  const rif = k === 'proteine_g' ? proteine : energia;
+  const dice = (q: number) => (k === 'proteine_g' ? `${n0(q)} g di proteine` : `${kcal(q)} kcal`);
   const [r, L] = useLarghezza<HTMLDivElement>();
   const oggi = giornoDi(new Date());
   const S = 26;
@@ -289,12 +448,9 @@ export function Mesi({ a, rif, vaiGiorno }: { a: Archivio; rif: number; vaiGiorn
   const tot = useMemo(() => {
     const m = new Map<string, number>();
     for (const p of a.tutte('pasto'))
-      m.set(
-        p.d.giorno,
-        (m.get(p.d.giorno) ?? 0) + p.d.voci.reduce((s, v) => s + (valoreVoce(v, 'proteine_g') ?? 0), 0),
-      );
+      m.set(p.d.giorno, (m.get(p.d.giorno) ?? 0) + p.d.voci.reduce((s, v) => s + (valoreVoce(v, k) ?? 0), 0));
     return m;
-  }, [a.righe.size, a.tutte('pasto').length]);
+  }, [a.righe.size, a.tutte('pasto').length, k]);
   const p = L / S,
     c = p - 2.5;
   const mesi: { x: number; t: string }[] = [];
@@ -307,19 +463,17 @@ export function Mesi({ a, rif, vaiGiorno }: { a: Archivio; rif: number; vaiGiorn
     <Scheda
       larga
       t="Sei mesi"
-      dice={
-        <>
-          {n}
-          <small> {n === 1 ? 'giorno registrato' : 'giorni registrati'}</small>
-        </>
-      }
+      dice={<Quale k={k} setK={setK} />}
       sotto={
         <span className="scala">
-          meno proteine
-          {[1, 2, 3, 4, 5].map(k => (
-            <i key={k} className={`g${k}`} />
+          meno
+          {[1, 2, 3, 4, 5].map(x => (
+            <i key={x} className={`g${x}`} />
           ))}
-          {n0(rif)} g o più
+          {k === 'proteine_g' ? `${n0(rif)} g o più` : `${kcal(rif)} kcal o più`}
+          <span className="coda">
+            {n} {n === 1 ? 'giorno registrato' : 'giorni registrati'}
+          </span>
         </span>
       }>
       <div ref={r}>
@@ -328,7 +482,7 @@ export function Mesi({ a, rif, vaiGiorno }: { a: Archivio; rif: number; vaiGiorn
             width={L}
             height={p * 7 + 17}
             role="group"
-            aria-label="Proteine per giorno negli ultimi sei mesi"
+            aria-label="Gli ultimi sei mesi, giorno per giorno"
             className="mesi">
             {mesi.map(m => (
               <text key={m.x} x={m.x} y="11" className="t">
@@ -350,7 +504,7 @@ export function Mesi({ a, rif, vaiGiorno }: { a: Archivio; rif: number; vaiGiorn
                   className={q ? `g${gradino(q / rif)} vivo` : 'g0'}
                   style={{ '--n': Math.floor(i / 7) } as React.CSSProperties}
                   onClick={q ? () => vaiGiorno(g) : undefined}>
-                  <title>{`${dataMedia(dataDi(g))}: ${q ? `${n0(q)} g di proteine` : 'niente di registrato'}`}</title>
+                  <title>{`${dataMedia(dataDi(g))}: ${q ? dice(q) : 'niente di registrato'}`}</title>
                 </rect>
               );
             })}
@@ -372,15 +526,23 @@ export function MacroGiorni({ D, mira }: { D: Dati; mira: Mira }) {
     ['grassi_g', 9, 'm3', 'Grassi'],
   ] as const;
   const ha = D.somme.some(s => s && (s.carboidrati_g || s.grassi_g));
-  const tot = D.somme.map(s => (s ? K.reduce((t, k) => t + (s[k[0]] ?? 0) * k[1], 0) : 0));
+  // Grammi al giorno di ogni colonna, sui giorni interi.
+  const g = K.map(k =>
+    raggruppa(
+      D.somme.map(s => s?.[k[0]] ?? null),
+      D.secchi,
+      D.meta,
+    ),
+  );
+  const tot = D.secchi.map((_, i) => K.reduce((t, k, j) => t + (g[j][i].v ?? 0) * k[1], 0));
   const max = Math.max(1, ...tot);
-  const passo = L / D.giorni.length,
-    w = Math.min(22, Math.max(2, passo - 2));
-  const giorniOk = D.somme.filter(s => !!s);
-  const m = K.map(k => giorniOk.reduce((t, s) => t + (s![k[0]] ?? 0) * k[1], 0));
-  const mt = m.reduce((s, x) => s + x, 0) || 1;
-  const s = qui != null ? D.somme[qui] : null;
-  const q = K.map((k, i) => (qui != null ? (s ? ((s[k[0]] ?? 0) * k[1]) / (tot[qui] || 1) : 0) : m[i] / mt));
+  const N = D.secchi.length;
+  const passo = L / N,
+    w = Math.min(N <= 7 ? 40 : 22, Math.max(2, passo - 2));
+  const interi = D.somme.some((s, i) => s && !D.meta[i]);
+  const m = K.map(k => media(D.somme.map((s, i) => (s && !(interi && D.meta[i]) ? (s[k[0]] ?? 0) : null))) ?? 0);
+  const ora = K.map((_, j) => (qui != null ? (g[j][qui].v ?? 0) : m[j]));
+  const et = ora.reduce((s, x, j) => s + x * K[j][1], 0) || 1;
   if (!ha)
     return (
       <Scheda larga t="Di che cosa è fatta l’energia">
@@ -391,12 +553,13 @@ export function MacroGiorni({ D, mira }: { D: Dati; mira: Mira }) {
     <Scheda
       larga
       t="Di che cosa è fatta l’energia"
-      dice={<small>{qui != null ? dataMedia(dataDi(D.giorni[qui])) : 'media del periodo'}</small>}>
+      dice={<small>{qui != null ? nomeSecchio(D.secchi[qui], D.grana) : 'media al giorno'}</small>}
+      sotto="Accanto a ogni nome, i grammi al giorno e la loro parte dell’energia.">
       <div className="chiave">
         {K.map((k, i) => (
           <span key={k[0]}>
             <i className={k[2]} />
-            {k[3]} <b>{n0(q[i] * 100)}%</b>
+            {k[3]} <b>{n0(ora[i])} g</b> {n0(((ora[i] * k[1]) / et) * 100)}%
           </span>
         ))}
       </div>
@@ -407,9 +570,7 @@ export function MacroGiorni({ D, mira }: { D: Dati; mira: Mira }) {
         onPointerMove={e => {
           if (e.pointerType !== 'mouse' && !e.buttons) return;
           const b = e.currentTarget.getBoundingClientRect();
-          setQui(
-            Math.max(0, Math.min(D.giorni.length - 1, Math.floor(((e.clientX - b.left) / b.width) * D.giorni.length))),
-          );
+          setQui(Math.max(0, Math.min(N - 1, Math.floor(((e.clientX - b.left) / b.width) * N))));
         }}
         onPointerLeave={() => setQui(null)}
         onPointerCancel={() => setQui(null)}>
@@ -418,14 +579,14 @@ export function MacroGiorni({ D, mira }: { D: Dati; mira: Mira }) {
             width={L}
             height={H}
             role="img"
-            aria-label={`Energia media: ${K.map((k, i) => `${k[3]} ${n0((m[i] / mt) * 100)}%`).join(', ')}`}>
-            {D.somme.map((x, i) => {
-              if (!x || !tot[i]) return null;
+            aria-label={`Energia media: ${K.map((k, i) => `${k[3]} ${n0(m[i])} g`).join(', ')}`}>
+            {D.secchi.map((c, i) => {
+              if (!tot[i]) return null;
               let y = H;
               return (
-                <g key={D.giorni[i]} className={qui != null && qui !== i ? 'no' : ''}>
+                <g key={c.da} className={qui != null && qui !== i ? 'no' : ''}>
                   {K.map((k, j) => {
-                    const h = (((x[k[0]] ?? 0) * k[1]) / max) * (H - 4);
+                    const h = (((g[j][i].v ?? 0) * k[1]) / max) * (H - 4);
                     y -= h;
                     return h > 0.5 ? (
                       <rect
@@ -447,7 +608,7 @@ export function MacroGiorni({ D, mira }: { D: Dati; mira: Mira }) {
           </svg>
         )}
       </div>
-      <Date3 D={D} />
+      <Assi D={D} />
     </Scheda>
   );
 }
@@ -766,7 +927,7 @@ export function Nuvola({ D, apri }: { D: Dati; apri: (id: string) => void }) {
   );
 }
 
-/** Nutrienti per giorno: una colonna per ogni giorno registrato. */
+/** I nutrienti nel tempo: una colonna per ogni giorno, settimana o mese con qualcosa di registrato. */
 export function Trama({ D, prot }: { D: Dati; prot: number }) {
   const [s, setS] = useState<[number, number] | null>(null);
   const K = [
@@ -778,28 +939,40 @@ export function Trama({ D, prot }: { D: Dati; prot: number }) {
       rif: n.rif as number,
     })),
   ];
-  const col = D.somme
-    .map((v, i) => ({ v, g: D.giorni[i] }))
-    .filter(x => !!x.v)
-    .slice(-31);
-  const c = s && col[s[1]] ? { n: K[s[0]], v: col[s[1]].v![K[s[0]].k], g: col[s[1]].g } : null;
+  const titolo =
+    D.grana === 'giorno'
+      ? 'Nutrienti, giorno per giorno'
+      : D.grana === 'settimana'
+        ? 'Nutrienti, settimana per settimana'
+        : 'Nutrienti, mese per mese';
+  const per = K.map(n =>
+    raggruppa(
+      D.somme.map(s => s?.[n.k] ?? null),
+      D.secchi,
+      D.meta,
+    ),
+  );
+  const col = D.secchi
+    .map((g, i) => ({ g, v: Object.fromEntries(K.map((n, j) => [n.k, per[j][i].v])) as Record<string, number | null> }))
+    .filter(x => Object.values(x.v).some(y => y != null));
+  const c = s && col[s[1]] ? { n: K[s[0]], v: col[s[1]].v[K[s[0]].k], g: col[s[1]].g } : null;
   if (!col.length)
     return (
-      <Scheda larga t="Nutrienti, giorno per giorno">
+      <Scheda larga t={titolo}>
         <Vuoto h={200}>Si riempie con i primi pasti</Vuoto>
       </Scheda>
     );
   return (
     <Scheda
       larga
-      t="Nutrienti, giorno per giorno"
+      t={titolo}
       dice={
         c ? (
           <>
             {n1(c.v)} {c.n.u}
             <small>
               {' '}
-              {c.n.nome}, {dataBreve(dataDi(c.g))}
+              {c.n.nome}, {nomeSecchio(c.g, D.grana)}
             </small>
           </>
         ) : (
@@ -820,10 +993,10 @@ export function Trama({ D, prot }: { D: Dati; prot: number }) {
           <div key={n.k} className="fila-t">
             <span>{n.nome}</span>
             {col.map((d, j) => {
-              const v = d.v![n.k];
+              const v = d.v[n.k];
               return (
                 <button
-                  key={d.g}
+                  key={d.g.da}
                   tabIndex={-1}
                   className={`${v == null ? 'ignoto' : `g${Math.max(1, gradino(v / n.rif))}`} ${s?.[0] === i && s[1] === j ? 'scelto' : ''}`}
                   style={{ '--n': j } as React.CSSProperties}
@@ -831,7 +1004,7 @@ export function Trama({ D, prot }: { D: Dati; prot: number }) {
                     vibra(4);
                     setS([i, j]);
                   }}
-                  aria-label={`${n.nome}, ${dataMedia(dataDi(d.g))}: ${v == null ? 'non noto' : `${n1(v)} di ${n0(n.rif)} ${n.u}`}`}
+                  aria-label={`${n.nome}, ${nomeSecchio(d.g, D.grana)}: ${v == null ? 'non noto' : `${n1(v)} di ${n0(n.rif)} ${n.u}`}`}
                 />
               );
             })}
@@ -839,8 +1012,8 @@ export function Trama({ D, prot }: { D: Dati; prot: number }) {
         ))}
       </div>
       <div className="estremi">
-        <span>{dataBreve(dataDi(col[0].g))}</span>
-        {col.length > 1 && <span>{dataBreve(dataDi(col.at(-1)!.g))}</span>}
+        <span>{nomeSecchio(col[0].g, D.grana)}</span>
+        {col.length > 1 && <span>{nomeSecchio(col.at(-1)!.g, D.grana)}</span>}
       </div>
     </Scheda>
   );
@@ -1570,35 +1743,29 @@ export function Confronti({ a, giorni }: { a: Archivio; giorni: string[] }) {
 export const parziali = (D: Dati) => D.band.map(pocoPortata);
 
 /** Il giorno medio della settimana. */
-export function Settimana({ D, rif }: { D: Dati; rif: number }) {
-  const [k, setK] = useState<'proteine_g' | 'energia_kcal'>('proteine_g');
+export function Settimana({ D }: { D: Dati }) {
+  const [k, setK] = useState<Misura>('energia_kcal');
+  const valori = D.somme.map(s => s?.[k] ?? null);
+  const interi = D.somme.some((s, i) => s && !D.meta[i]);
   const g = Array.from({ length: 7 }, (_, d) =>
-    D.somme.filter((s, i) => s && (dataDi(D.giorni[i]).getDay() + 6) % 7 === d).map(s => s![k] ?? 0),
+    valori.filter(
+      (x, i): x is number => x != null && !(interi && D.meta[i]) && (dataDi(D.giorni[i]).getDay() + 6) % 7 === d,
+    ),
   );
-  const m = g.map(l => (l.length ? l.reduce((s, x) => s + x, 0) / l.length : null));
+  const m = g.map(l => media(l));
   const max = Math.max(1, ...m.map(x => x ?? 0));
   const ha = m.some(x => x != null);
-  void rif;
+  const fs = finesettimana(D.giorni, valori, D.meta);
+  const d = fs ? fs.fine - fs.feriali : 0;
+  const u = (x: number) => (k === 'energia_kcal' ? `${kcal(x)} kcal` : `${n0(x)} g`);
   return (
-    <Scheda
-      t="Giorni della settimana"
-      larga
-      dice={
-        <span className="segmenti piccoli" role="tablist">
-          <button role="tab" aria-selected={k === 'proteine_g'} onClick={() => setK('proteine_g')}>
-            Proteine
-          </button>
-          <button role="tab" aria-selected={k === 'energia_kcal'} onClick={() => setK('energia_kcal')}>
-            Energia
-          </button>
-        </span>
-      }>
+    <Scheda t="Giorni della settimana" larga dice={<Quale k={k} setK={setK} />}>
       {ha ? (
         <div className="sette">
           {m.map((x, i) => (
             <div key={i}>
               <b>{x == null ? '' : k === 'energia_kcal' ? kcal(x) : n0(x)}</b>
-              <i style={{ height: `${x == null ? 0 : (x / max) * 92}px` }} className={x === max ? 'max' : ''} />
+              <i style={{ height: `${x == null ? 0 : (x / max) * 92}px` }} className={i > 4 ? 'max' : ''} />
               <span>{['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'][i]}</span>
               <small>{g[i].length || ''}</small>
             </div>
@@ -1609,7 +1776,13 @@ export function Settimana({ D, rif }: { D: Dati; rif: number }) {
       )}
       {ha && (
         <small className="nota-c">
-          {k === 'proteine_g' ? 'Grammi in media.' : 'kcal in media.'} Il numero piccolo dice su quanti giorni.
+          {fs &&
+            (Math.abs(d) < fs.feriali * 0.05
+              ? 'Nel fine settimana mangi più o meno come negli altri giorni. '
+              : d > 0
+                ? `Nel fine settimana ${u(d)} al giorno in più rispetto agli altri giorni. `
+                : `Nel fine settimana ${u(-d)} al giorno in meno rispetto agli altri giorni. `)}
+          Il numero piccolo dice su quanti giorni è fatta la media.
         </small>
       )}
     </Scheda>

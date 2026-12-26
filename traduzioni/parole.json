@@ -65,5 +65,8 @@
  ],
  "l’altezza": [
   "web/src/piano.tsx"
+ ],
+ "stimate": [
+  "web/src/grafici.tsx"
  ]
 }

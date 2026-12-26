@@ -2674,3 +2674,56 @@ test('troppo poco o tantissimo per tanti giorni: si dice, ma nel dubbio si tace'
     ['IT', 'US', null, null, 'DE'],
   );
 });
+
+test('periodi: settimane, mesi e anni si dividono senza perdere né ripetere giorni', async () => {
+  const { periodo, sposta } = await import('../nucleo/periodo.ts');
+  for (const g of ['2026-12-26', '2027-01-01', '2028-02-29', '2026-03-29', '2026-10-25'])
+    for (const v of ['settimana', 'mese', 'trimestre', 'anno'] as const) {
+      const p = periodo(v, g);
+      assert.ok(p.da <= g && g <= p.a, `${v} ${g}`);
+      assert.equal(new Set(p.giorni).size, p.giorni.length);
+      assert.equal(
+        p.secchi.reduce((s, x) => s + x.j - x.i, 0),
+        p.giorni.length,
+      );
+      p.secchi.forEach(s => assert.deepEqual([p.giorni[s.i], p.giorni[s.j - 1]], [s.da, s.a]));
+      // Il periodo prima finisce dove questo comincia, senza buchi.
+      const prima = periodo(v, sposta(v, g, -1));
+      assert.equal(spostaGiorno(prima.a, 1), p.da, `${v} ${g}`);
+    }
+  assert.equal(periodo('trimestre', '2026-12-26').secchi.length, 13);
+  assert.equal(periodo('anno', '2026-12-26').secchi.length, 12);
+});
+test('medie di gruppo: i giorni a metà non contano, il conto confronta gli stessi giorni', async () => {
+  const { conto, finesettimana, raggruppa } = await import('../nucleo/periodo.ts');
+  const s = [{ da: '', a: '', i: 0, j: 4 }];
+  assert.deepEqual(raggruppa([2000, 500, null, 2200], s, [false, true, false, false]), [{ v: 2100, n: 2, poco: true }]);
+  assert.equal(raggruppa([30, null, 45, null], s, undefined, true)[0].v, 75);
+  const a = new Archivio();
+  const metti = (t: string, id: string, d: object) => a.accogli({ t, id, agg: 1, d } as never);
+  metti('profilo', 'io', { energia_kcal: 2000, proteine_g: 100, obiettivo_fisso: true });
+  const pasto = (giorno: string, momento: string, kcal: number) =>
+    metti('pasto', giorno + momento, {
+      giorno,
+      ora: momento === 'pranzo' ? '13:00' : '20:00',
+      momento,
+      titolo: 'x',
+      creato: 1,
+      fonte: { tipo: 'json' },
+      voci: [
+        { nome: 'x', alimento: 'x', grammi: 100, come: 'detta', per100: { energia_kcal: kcal, proteine_g: kcal / 20 } },
+      ],
+    });
+  pasto('2026-12-07', 'pranzo', 1000);
+  pasto('2026-12-07', 'cena', 1200);
+  pasto('2026-12-08', 'pranzo', 700); // a metà: fuori da tutt'e due le parti
+  const c = conto(a, ['2026-12-07', '2026-12-08', '2026-12-09']);
+  assert.equal(c.giorni, 1);
+  assert.deepEqual([c.voci[0].tot, c.voci[0].rif], [2200, 2000]);
+  assert.deepEqual([c.voci[1].tot, c.voci[1].rif], [110, 100]);
+  const sett = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
+  assert.deepEqual(finesettimana(sett, [2000, 2200, 2600, 2800], [false, false, false, false]), {
+    fine: 2700,
+    feriali: 2100,
+  });
+});

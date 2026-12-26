@@ -2,7 +2,15 @@ import { tn } from '../../nucleo/lingua.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Braces, ChevronRight, Minus, Plus, Repeat2, Trash2 } from 'lucide-react';
 import { giornoDi, momentoDa, nonTorna, somma, sommaPasti, valoreVoce } from '../../nucleo/calcoli.ts';
-import { MOMENTI, NUTRIENTI, type Alimento, type Nutriente, type Valori, type Voce } from '../../nucleo/tipi.ts';
+import {
+  MOMENTI,
+  NUTRIENTI,
+  type Alimento,
+  type Nutriente,
+  type Pasto,
+  type Valori,
+  type Voce,
+} from '../../nucleo/tipi.ts';
 import { obiettivo } from '../../nucleo/corpo.ts';
 import { ISTRUZIONI } from '../../nucleo/prompt.ts';
 import { esporta } from '../../nucleo/formato.ts';
@@ -305,6 +313,9 @@ export function FoglioPasto({
   useEffect(() => {
     if (!r) chiudi();
   }, [!r]);
+  // Tutti gli stati stanno prima dell'uscita: un pasto eliminato fa sparire la riga mentre il foglio è ancora aperto.
+  const inizio = useRef<{ voci: Voce[]; margine: Pasto['margine'] }>({ voci, margine: r?.d.margine });
+  const [margineVivo, setMargineVivo] = useState<Pasto['margine']>();
   if (!r) return null;
   const p = r.d;
   const s = somma(voci).valori;
@@ -317,8 +328,6 @@ export function FoglioPasto({
   };
   const salva = (v = ult.current) => void app.pasto(id, { voci: v, margine: margineDopo(p.margine, p.voci, v) });
   // La barra grande: la linea allarga o stringe tutto il piatto, gli estremi cambiano solo il margine del pasto.
-  const inizio = useRef({ voci, margine: p.margine });
-  const [margineVivo, setMargineVivo] = useState<typeof p.margine>();
   const largo = fasciaPasto({
     voci,
     margine: margineVivo ?? (voci === p.voci ? p.margine : margineDopo(p.margine, p.voci, voci)),
@@ -574,9 +583,12 @@ export function FoglioAlimento({ id, chiudi }: { id: string; chiudi: () => void 
   useEffect(() => {
     if (tb?.esito === 'diversa') void a.tabella().then(t => setUfficiale(daTabella(t, tb.codice)?.per100 ?? null));
   }, [tb?.codice]);
-  if (!r) return null;
   const [stimati, setStimati] = useState<Nutriente[]>(r?.d.stimati ?? []);
   const [aspetta, setAspetta] = useState(false);
+  useEffect(() => {
+    if (!r) chiudi();
+  }, [!r]);
+  if (!r) return null;
   const vuoti = NUTRIENTI.filter(n => !v[n.k].trim() && n.k !== 'alcol_g');
   const stima = async () => {
     setAspetta(true);

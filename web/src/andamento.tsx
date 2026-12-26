@@ -1,24 +1,29 @@
 import { useMemo, useState } from 'react';
 import { CalendarCheck, ChevronLeft, ChevronRight, Scale, ScanText, Watch } from 'lucide-react';
-import { dataDi, giornoDi, sommaPasti, spostaGiorno, valoreVoce } from '../../nucleo/calcoli.ts';
+import { dataDi, giornoDi, spostaGiorno, valoreVoce } from '../../nucleo/calcoli.ts';
 import { NUTRIENTI, RIF_CAFFEINA, type Nutriente } from '../../nucleo/tipi.ts';
 import { quantoFa, statoBand } from '../../nucleo/band.ts';
 import { rifAcqua, rifDi } from '../../nucleo/persona.ts';
-import { completo } from '../../nucleo/corpo.ts';
+import { macroDi } from '../../nucleo/piano.ts';
 import { lunediDi } from '../../nucleo/settimana.ts';
+import { media as mediaDi, periodo, raggruppa, sposta, type Vista } from '../../nucleo/periodo.ts';
 import { app, useApp } from './stato.ts';
 import { Barra, dataBreve, dataMedia, kcal, maiusc, n0, n1 } from './pezzi.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
 import { GraficoPeso } from './peso.tsx';
 import { TuttiSegnali } from './segnali.tsx';
 import { Circolo, litri } from './bere.tsx';
+import { Ballo, CiboPeso, Conto } from './periodi.tsx';
 import {
+  alGiorno,
   Battito,
   Confronti,
   Giorni,
+  intervallo,
   MacroGiorni,
   Mappa,
   Mesi,
+  nomeSecchio,
   Notti,
   Nuvola,
   Orari,
@@ -46,16 +51,26 @@ const SEZIONI = [
   ['corpo', 'Corpo'],
 ] as const;
 type Sezione = (typeof SEZIONI)[number][0];
+const VISTE: [Vista, string][] = [
+  ['settimana', 'Settimana'],
+  ['mese', 'Mese'],
+  ['trimestre', '3 mesi'],
+  ['anno', 'Anno'],
+];
 let ultima: Sezione = 'sintesi';
+let ultimaVista: Vista | null = null;
+const MESE = new Intl.DateTimeFormat('it-IT', { month: 'long' }),
+  MESE_ANNO = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' }),
+  CORTO = new Intl.DateTimeFormat('it-IT', { month: 'short', year: '2-digit' });
 const DICE = 'Chiari: giorni a metà, fuori dalla media.';
 
 export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void; apri: Vai['apri'] }) {
   const a = useApp();
   const ver = a.versione();
   const [sez, setSez] = useState<Sezione>(ultima);
-  const [n, setN] = useState(30);
   const oggi = giornoDi(new Date());
   const [qui, setQui] = useState<number | null>(null);
+  const [quiG, setQuiG] = useState<number | null>(null);
   const [tutti, setTutti] = useState(false);
   const p = a.a.profilo();
   // Se nell'ultimo mese non c'è niente si parte dagli ultimi giorni con dati, non da una pagina vuota.
@@ -67,17 +82,27 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
       .at(-1);
     return g && g < spostaGiorno(oggi, -29) ? g : oggi;
   });
-  const giorni = useMemo(() => Array.from({ length: n }, (_, i) => spostaGiorno(fine, i - n + 1)), [n, fine]);
-  const D = useMemo(() => raccogli(a.a, giorni), [ver, giorni]);
+  // Nei primi giorni di un mese il mese è quasi vuoto: si parte dalle ultime tredici settimane.
+  const [vista, setVista] = useState<Vista>(() => ultimaVista ?? (Number(fine.slice(8)) < 8 ? 'trimestre' : 'mese'));
+  const P = useMemo(() => periodo(vista, fine), [vista, fine]);
+  const giorni = P.giorni;
+  const D = useMemo(() => raccogli(a.a, giorni, P), [ver, P]);
+  // Orari, notti e battito si leggono un giorno per colonna.
+  const G = useMemo(() => alGiorno(D), [D]);
+  const miraG: Mira = { qui: quiG, setQui: setQuiG };
+  const fino = P.a < oggi ? P.a : oggi;
+  const vai = (g: string) => {
+    vibra(6);
+    setQui(null);
+    setQuiG(null);
+    setFine(g > oggi ? oggi : g);
+  };
   const mira: Mira = { qui, setQui };
   const tutti_ = D.somme.filter(x => !!x);
   const pieni = D.somme.filter((x, i) => !!x && D.completi[i]);
   const ok = pieni.length ? pieni : tutti_;
-  const meta = D.somme.map((x, i) => !!x && !D.completi[i]);
-  const media = (k: Nutriente) => {
-    const v = ok.map(x => x![k]).filter((x): x is number => x != null);
-    return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
-  };
+  const meta = D.meta;
+  const media = (k: Nutriente) => mediaDi(ok.map(x => x![k]));
   const ultimo = a.a
     .tutte('pasto')
     .map(x => x.d.giorno)
@@ -88,12 +113,12 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
     .map(x => ({ ...x, rif: rifDi(x.k, p), m: media(x.k) }))
     .filter(x => x.m != null)
     .sort((x, y) => x.m! / x.rif! - y.m! / y.rif!);
-  const mp = media('proteine_g');
   const prot = useMemo(() => {
     const m = new Map<string, number>();
     for (const v of D.voci) m.set(v.nome, (m.get(v.nome) ?? 0) + (valoreVoce(v, 'proteine_g') ?? 0));
     return [...m].sort((x, y) => y[1] - x[1]).slice(0, 6);
   }, [D]);
+  const pochi = micro.filter(x => x.m! < x.rif! * 0.97).slice(0, 5);
   const inv = a.invii.find(i => i.periodo && !i.segnale);
   const nota = a.a
     .tutte('nota')
@@ -101,27 +126,41 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
     .sort((x, y) => y.agg - x.agg)[0];
   const leggi = () => {
     if (nota) void app.scrivi([{ ...nota, via: true, agg: Date.now() }]);
-    void app.leggiPeriodo(giorni[0], fine, `Lettura dal ${dataBreve(dataDi(giorni[0]))} al ${dataBreve(dataDi(fine))}`);
+    void app.leggiPeriodo(giorni[0], fino, `Lettura dal ${dataBreve(dataDi(giorni[0]))} al ${dataBreve(dataDi(fino))}`);
   };
   const seg = { D, mira };
   const sb = useMemo(() => statoBand(a.a, oggi), [ver, oggi]);
   const quiBand = D.band.some(b => !!b);
   const poco = parziali(D);
   const senzaBand = sb ? 'Nessun dato in questi giorni' : 'In attesa della band';
-  // Il confronto col periodo prima c'è solo se tutti e due hanno abbastanza giorni.
-  const prima = useMemo(() => {
-    const l = Array.from({ length: n }, (_, i) => a.a.pastiDel(spostaGiorno(giorni[0], i - n))).filter(
-      x => x.length && completo(a.a, x[0].d.giorno).si,
+  const piu = (k: Nutriente) =>
+    raggruppa(
+      D.somme.map(x => x?.[k] ?? null),
+      D.secchi,
+      meta,
     );
-    return l.length < 3
-      ? null
-      : l.reduce((s, x) => s + (sommaPasti(x.map(q => q.d)).valori.proteine_g ?? 0), 0) / l.length;
-  }, [ver, giorni]);
-  const diff = prima != null && ok.length >= 3 && mp != null ? Math.round(mp - prima) : null;
+  const numeri = [piu('energia_kcal'), piu('proteine_g'), piu('carboidrati_g'), piu('grassi_g')];
+  /** Da una riga dei numeri si scende di un gradino: dall'anno al mese, dal mese alla settimana, dalla settimana al giorno. */
+  const apriSecchio = (g: string) => {
+    if (P.grana === 'giorno') return vaiGiorno(g);
+    ultimaVista = P.grana === 'mese' ? 'mese' : 'settimana';
+    setVista(ultimaVista);
+    vai(g);
+    document.querySelector('.scorri')?.scrollTo({ top: 0 });
+  };
+  const ob = mediaDi(D.obiettivi);
+  const anno = (g: string) => g.slice(0, 4) === oggi.slice(0, 4);
+  const nome =
+    vista === 'mese'
+      ? maiusc((anno(P.da) ? MESE : MESE_ANNO).format(dataDi(P.da)))
+      : vista === 'anno'
+        ? `${CORTO.format(dataDi(P.da))} – ${CORTO.format(dataDi(P.a))}`
+        : intervallo(P.da, P.a);
   const cambia = (s: Sezione) => {
     vibra(6);
     ultima = s;
     setQui(null);
+    setQuiG(null);
     setSez(s);
     document.querySelector('.scorri')?.scrollTo({ top: 0 });
   };
@@ -129,28 +168,44 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
     <div className="vista andamento">
       <header className="cima">
         <h1>Andamento</h1>
-        <div className="segmenti" role="tablist" aria-label="Periodo">
-          {(
-            [
-              [7, '7 gg'],
-              [30, '30 gg'],
-              [90, '90 gg'],
-            ] as const
-          ).map(([x, t]) => (
-            <button
-              key={x}
-              role="tab"
-              aria-label={`${x} giorni`}
-              aria-selected={n === x}
-              onClick={() => {
-                vibra(6);
-                setN(x);
-              }}>
-              {t}
-            </button>
-          ))}
+        <div className="mese">
+          <button className="tondo" aria-label="Periodo prima" onClick={() => vai(sposta(vista, fine, -1))}>
+            <ChevronLeft size={20} />
+          </button>
+          <div className="quando">
+            <b>{nome}</b>
+            {P.a < oggi && (
+              <button onClick={() => vai(oggi)}>
+                <u>torna a oggi</u>
+              </button>
+            )}
+          </div>
+          <button
+            className="tondo"
+            aria-label="Periodo dopo"
+            disabled={P.a >= oggi}
+            onClick={() => vai(sposta(vista, fine, 1))}>
+            <ChevronRight size={20} />
+          </button>
         </div>
       </header>
+      <div className="segmenti larghi" role="tablist" aria-label="Periodo">
+        {VISTE.map(([x, t]) => (
+          <button
+            key={x}
+            role="tab"
+            aria-selected={vista === x}
+            onClick={() => {
+              vibra(6);
+              ultimaVista = x;
+              setQui(null);
+              setQuiG(null);
+              setVista(x);
+            }}>
+            {t}
+          </button>
+        ))}
+      </div>
       <div className="fissa">
         <div
           className="sezioni"
@@ -165,88 +220,21 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
           ))}
         </div>
       </div>
-      <div className="mese">
-        <button className="tondo" aria-label="Periodo prima" onClick={() => setFine(spostaGiorno(fine, -n))}>
-          <ChevronLeft size={20} />
-        </button>
-        <div className="quando">
-          <b>
-            {qui != null
-              ? dataMedia(dataDi(giorni[qui]))
-              : `${dataBreve(dataDi(giorni[0]))} – ${dataBreve(dataDi(fine))}`}
-          </b>
-          {fine < oggi && (
-            <button
-              onClick={() => {
-                vibra(6);
-                setFine(oggi);
-              }}>
-              {quantoFa(fine, oggi)} · <u>torna a oggi</u>
-            </button>
-          )}
-        </div>
-        <button
-          className="tondo"
-          aria-label="Periodo dopo"
-          disabled={fine >= oggi}
-          onClick={() => {
-            const x = spostaGiorno(fine, n);
-            setFine(x > oggi ? oggi : x);
-          }}>
-          <ChevronRight size={20} />
-        </button>
-      </div>
       <div className="griglia-g" key={sez}>
         {sez === 'sintesi' && (
           <>
-            <button
-              className="riga-corpo riga-settimana larga"
-              onClick={() => apri({ tipo: 'settimana', lun: lunediDi(fine) })}>
-              <span>
-                <CalendarCheck size={18} />
-                <b>Settimana per settimana</b>
-              </span>
-              <ChevronRight size={18} className="freccia" />
-            </button>
             {ok.length ? (
-              <p className="titolone larga">
-                <b>{n0(mp)} g</b> di proteine al giorno{p.proteine_g ? <> su {n0(p.proteine_g)}</> : null}
-                <small>
-                  Media su {ok.length}{' '}
-                  {pieni.length
-                    ? ok.length === 1
-                      ? 'giorno completo'
-                      : 'giorni completi'
-                    : ok.length === 1
-                      ? 'giorno a metà'
-                      : 'giorni a metà'}
-                  , {kcal(media('energia_kcal'))} kcal.
-                  {pieni.length > 0 && tutti_.length > pieni.length
-                    ? ` ${tutti_.length - pieni.length === 1 ? 'Un altro è' : `Altri ${tutti_.length - pieni.length} sono`} a metà e non ${tutti_.length - pieni.length === 1 ? 'conta' : 'contano'}.`
-                    : ''}
-                  {diff ? ` ${diff > 0 ? '+' : '−'}${Math.abs(diff)} g di proteine rispetto ai ${n} giorni prima.` : ''}
-                </small>
-              </p>
+              <Conto p={P} ancora={fine} />
             ) : (
               <div className="vuoto larga">
                 <p>Nessun pasto registrato in questo periodo.</p>
                 {ultimo && (
-                  <button className="secondario" onClick={() => setFine(ultimo)}>
+                  <button className="secondario" onClick={() => vai(ultimo)}>
                     Vai agli ultimi, {dataMedia(dataDi(ultimo))}
                   </button>
                 )}
               </div>
             )}
-            <Giorni
-              nome="Proteine"
-              u="g"
-              v={D.somme.map(x => x?.proteine_g ?? null)}
-              poco={meta}
-              pocoDice={DICE}
-              rif={p.proteine_g}
-              vuoto="Si riempie con i primi pasti"
-              {...seg}
-            />
             <Giorni
               nome="Energia"
               u="kcal"
@@ -258,8 +246,28 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
               vuoto="Si riempie con i primi pasti"
               {...seg}
             />
+            <Giorni
+              nome="Proteine"
+              u="g"
+              v={D.somme.map(x => x?.proteine_g ?? null)}
+              poco={meta}
+              pocoDice={DICE}
+              rif={p.proteine_g}
+              vuoto="Si riempie con i primi pasti"
+              {...seg}
+            />
+            <Ballo p={P} ancora={fine} />
             <TuttiSegnali apri={apri} />
-            <Mesi a={a.a} rif={p.proteine_g ?? 100} vaiGiorno={vaiGiorno} />
+            <Mesi a={a.a} proteine={p.proteine_g ?? 100} energia={ob ?? 2000} vaiGiorno={vaiGiorno} />
+            <button
+              className="riga-corpo riga-settimana larga"
+              onClick={() => apri({ tipo: 'settimana', lun: lunediDi(fino) })}>
+              <span>
+                <CalendarCheck size={18} />
+                <b>Il racconto della settimana</b>
+              </span>
+              <ChevronRight size={18} className="freccia" />
+            </button>
             {ok.length > 0 && (
               <>
                 <Scheda
@@ -270,7 +278,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                       {tutti ? 'Solo i primi' : 'Tutti'}
                     </button>
                   }>
-                  {(tutti ? micro : micro.slice(0, 5)).map(x => (
+                  {(tutti ? micro : pochi.length ? pochi : micro.slice(0, 3)).map(x => (
                     <div className="striscia" key={x.k}>
                       <span>{x.nome}</span>
                       <Barra v={x.m!} max={x.rif!} />
@@ -304,30 +312,33 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                 )}
                 <details className="altro larga">
                   <summary>Vedi i numeri</summary>
+                  {P.grana !== 'giorno' && <p className="nota-c">Medie al giorno, sui giorni interi.</p>}
                   <div className="tabella">
                     <table>
                       <thead>
                         <tr>
-                          <th>Giorno</th>
+                          <th>{P.grana === 'giorno' ? 'Giorno' : P.grana === 'mese' ? 'Mese' : 'Settimana'}</th>
                           <th>kcal</th>
                           <th>Prot.</th>
-                          <th>Bevuto</th>
-                          <th>Caff.</th>
+                          <th>Carbo</th>
+                          <th>Grassi</th>
+                          {P.grana !== 'giorno' && <th>Giorni</th>}
                         </tr>
                       </thead>
                       <tbody>
-                        {giorni.map(
-                          (g, i) =>
-                            (D.somme[i] || D.acqua[i] || D.caffeina[i] != null) && (
-                              <tr key={g} onClick={() => vaiGiorno(g)}>
-                                <td>{dataBreve(dataDi(g))}</td>
-                                <td>{kcal(D.somme[i]?.energia_kcal)}</td>
-                                <td>{D.somme[i] ? `${n0(D.somme[i]!.proteine_g)} g` : '–'}</td>
-                                <td>{D.acqua[i] ? litri(D.acqua[i]!) : '–'}</td>
-                                <td>{D.caffeina[i] == null ? '–' : `${n0(D.caffeina[i])} mg`}</td>
-                              </tr>
-                            ),
-                        )}
+                        {D.secchi.map((c, i) => {
+                          const [e, pr, ca, gr] = numeri.map(x => x[i]);
+                          return e.v == null ? null : (
+                            <tr key={c.da} onClick={() => apriSecchio(c.da)}>
+                              <td>{nomeSecchio(c, P.grana)}</td>
+                              <td>{kcal(e.v)}</td>
+                              <td>{n0(pr.v)} g</td>
+                              <td>{n0(ca.v)} g</td>
+                              <td>{n0(gr.v)} g</td>
+                              {P.grana !== 'giorno' && <td>{e.n}</td>}
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -338,10 +349,39 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
         )}
         {sez === 'cibo' && (
           <>
-            <Mappa D={D} />
             <MacroGiorni {...seg} />
-            <Nuvola D={D} apri={id => apri({ tipo: 'alimento', id })} />
-            <PerPasto D={D} />
+            {(
+              [
+                ['Carboidrati', 'carboidrati_g', 'carboidrati'],
+                ['Grassi', 'grassi_g', 'grassi'],
+              ] as const
+            ).map(([t, k, m]) => (
+              <Giorni
+                key={k}
+                nome={t}
+                u="g"
+                tinta={m === 'grassi' ? 'grassi' : 'carbo'}
+                v={D.somme.map(x => x?.[k] ?? null)}
+                poco={meta}
+                pocoDice={DICE}
+                rifs={D.obiettivi.map(o => macroDi(p, o)[m] ?? null)}
+                vuoto="Si riempie con i primi pasti"
+                {...seg}
+              />
+            ))}
+            <Giorni
+              nome="Fibra"
+              u="g"
+              v={D.somme.map(x => x?.fibra_g ?? null)}
+              poco={meta}
+              pocoDice={DICE}
+              rif={macroDi(p, ob).fibra}
+              vuoto="Si riempie con i primi pasti"
+              larga
+              {...seg}
+            />
+            <Trama D={D} prot={p.proteine_g ?? 100} />
+            <Mappa D={D} />
             {prot.length > 0 && (
               <Scheda larga t="Da dove vengono le proteine">
                 {prot.map(([nome, g]) => (
@@ -356,15 +396,16 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                 ))}
               </Scheda>
             )}
-            <Trama D={D} prot={p.proteine_g ?? 100} />
+            <PerPasto D={D} />
+            <Nuvola D={D} apri={id => apri({ tipo: 'alimento', id })} />
             <Sicurezza D={D} />
           </>
         )}
         {sez === 'ritmo' && (
           <>
+            <Settimana D={D} />
             <Orologio D={D} />
-            <Orari D={D} mira={mira} cosa="pasti" />
-            <Settimana D={D} rif={p.proteine_g ?? 100} />
+            <Orari D={G} mira={miraG} cosa="pasti" />
             <Giorni
               nome="Pasti al giorno"
               u=""
@@ -401,9 +442,9 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
               {...seg}
             />
             <div className="larga">
-              <Circolo giorno={qui != null ? giorni[qui] : fine} />
+              <Circolo giorno={quiG != null ? G.giorni[quiG] : fino} />
             </div>
-            <Orari D={D} mira={mira} cosa="caffe" />
+            <Orari D={G} mira={miraG} cosa="caffe" />
             <button className="secondario larga" onClick={() => apri({ tipo: 'bere', giorno: oggi })}>
               Segna qualcosa da bere
             </button>
@@ -412,6 +453,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
         {sez === 'corpo' && (
           <>
             <GraficoPeso larga />
+            <CiboPeso p={P} ancora={fine} />
             <button className="secondario" onClick={() => apri({ tipo: 'peso' })}>
               <Scale size={18} />
               Pesati, o scegli una meta
@@ -425,6 +467,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
               u="min"
               tinta="corpo"
               v={D.att}
+              totale
               vuoto={a.conModello() ? 'Scrivi «40 minuti di trazioni»' : 'Arriva dalla chat o dall’orologio'}
               larga
               {...seg}
@@ -448,7 +491,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                     className="secondario"
                     onClick={() => {
                       vibra(6);
-                      setFine(sb.ultimo);
+                      vai(sb.ultimo);
                     }}>
                     Mostrali
                   </button>
@@ -476,7 +519,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                   vuoto={senzaBand}
                   {...seg}
                 />
-                <Notti D={D} mira={mira} vuoto={senzaBand} />
+                <Notti D={G} mira={miraG} vuoto={senzaBand} />
                 <Specchio D={D} vuoto={senzaBand} />
                 <Confronti a={a.a} giorni={giorni} />
                 <Giorni
@@ -497,7 +540,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                   vuoto={senzaBand}
                   {...seg}
                 />
-                <Battito D={D} mira={mira} vuoto={senzaBand} />
+                <Battito D={G} mira={miraG} vuoto={senzaBand} />
               </>
             )}
           </>

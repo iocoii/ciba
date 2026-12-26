@@ -6,7 +6,9 @@ import { inOre } from '../../nucleo/corpo.ts';
 import { daRaccontare, frasi, lunediDi, settimana } from '../../nucleo/settimana.ts';
 import { app, useApp } from './stato.ts';
 import { dataBreve, Foglio, kcal, n0, n1 } from './pezzi.tsx';
-import { Giorni, raccogli, Scheda, type Mira } from './grafici.tsx';
+import { Giorni, MacroGiorni, raccogli, Scheda, type Mira } from './grafici.tsx';
+import { Conto } from './periodi.tsx';
+import { periodo } from '../../nucleo/periodo.ts';
 import { Idee, Strisce, Troppo, Varieta } from './spesa.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
 import { vibra } from './guscio.ts';
@@ -47,13 +49,13 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
       ),
     [s],
   );
+  const P = useMemo(() => periodo('settimana', lun), [lun]);
   const cambia = (n: number) => {
     vibra(6);
     setQui(null);
     setLun(spostaGiorno(lun, n * 7));
   };
   const meta = s.giorni.map(g => g.pasti > 0 && !g.completo);
-  const diff = s.prima && s.proteine != null ? Math.round(s.proteine - s.prima.proteine) : null;
   const corrente = lunediDi(oggi);
   const titolo = titoloLettura(lun);
   const inv = a.invii.find(i => i.titolo === titolo);
@@ -67,7 +69,6 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
   };
   const fatti = [
     [String(s.diversi), s.diversiPrima ? `cibi diversi, ${s.diversiPrima} la settimana prima` : 'cibi diversi'],
-    s.kcal != null && [kcal(s.kcal), 'kcal al giorno'],
     s.acqua != null && [`${n1(s.acqua / 1000)} l`, 'bevuti al giorno'],
     s.caffeina != null && s.caffeina > 0 && [`${n0(s.caffeina)} mg`, 'di caffeina al giorno'],
     s.sonno != null && [inOre(s.sonno), 'di sonno a notte'],
@@ -97,16 +98,8 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
         </div>
       ) : (
         <>
-          <p className="titolone">
-            <b>{n0(s.proteine)} g</b> di proteine al giorno{s.rif.proteine ? ` su ${n0(s.rif.proteine)}` : ''}
-            <small>
-              {s.medie
-                ? `Media ${s.completi === 1 ? 'dell’unico giorno completo' : `dei ${s.completi} giorni completi`}${s.segnati > s.completi ? `, su ${s.segnati} segnati` : ''}.`
-                : `${s.segnati === 1 ? 'Un giorno segnato, e non è completo' : `${s.segnati} giorni segnati, nessuno completo`}: il numero vero è più alto.`}
-              {diff ? ` ${diff > 0 ? '+' : '−'}${Math.abs(diff)} g rispetto alla settimana prima.` : ''}
-            </small>
-          </p>
           <div className="griglia-g">
+            <Conto p={P} ancora={lun} />
             <Giorni
               nome="Proteine"
               u="g"
@@ -130,6 +123,7 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
               D={D}
               mira={mira}
             />
+            <MacroGiorni D={D} mira={mira} />
           </div>
           <dl className="corpo-giorno">
             {fatti.map(([v, t]) => (

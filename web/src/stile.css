@@ -5759,3 +5759,186 @@ a.copia-riga > svg {
 .fine-riguardo .link {
   min-height: 48px;
 }
+
+/* ---- settimane, mesi e anni ---- */
+.andamento .cima {
+  margin-bottom: 4px;
+}
+.andamento .cima .mese {
+  flex: 1;
+  justify-content: flex-end;
+  gap: 2px;
+  margin: 0 -10px 0 0;
+}
+.andamento .cima .mese b {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.andamento .cima .quando {
+  min-width: 84px;
+}
+.andamento .cima .quando button {
+  min-height: 20px;
+  line-height: 1.2;
+}
+.andamento > .segmenti.larghi {
+  margin: 0 -4px 2px;
+}
+.assi {
+  display: flex;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.assi span {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.val {
+  fill: var(--ink);
+  font: 640 13px var(--num);
+}
+.val.dentro {
+  fill: var(--carta);
+}
+.scheda > header > b:has(.segmenti) {
+  flex: none;
+}
+:root[data-tema='scuro'] .scheda > header .segmenti [aria-selected='true'] {
+  background: color-mix(in srgb, var(--ink) 20%, var(--carta2));
+}
+.t-carbo {
+  --t: var(--m2);
+}
+.t-grassi {
+  --t: var(--m3);
+}
+.scala .coda {
+  margin-left: auto;
+}
+.conto .somma {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 12px;
+}
+.conto .somma b {
+  font: 740 40px/1 var(--num);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.conto .somma span {
+  display: grid;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.conto .somma small {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.righe-conto {
+  display: grid;
+  grid-template-columns: auto minmax(40px, 1fr) auto;
+  align-items: center;
+  gap: 11px 14px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.righe-conto > div {
+  display: contents;
+}
+.righe-conto b {
+  font: 660 16px var(--num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.righe-conto small {
+  font:
+    400 13px 'Figtree Variable',
+    sans-serif;
+  color: var(--ink2);
+}
+.asta {
+  display: block;
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--carta3);
+  color: var(--ink);
+}
+.asta i {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: var(--c, var(--ink));
+  transform-origin: 0 50%;
+  transition: transform 0.5s var(--dolce);
+}
+.asta u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.asta.m1 {
+  --c: var(--m1);
+}
+.asta.m2 {
+  --c: var(--m2);
+}
+.asta.m3 {
+  --c: var(--m3);
+}
+.asta.m4 {
+  --c: var(--ink2);
+}
+.asta:is(.m1, .m2, .m3) {
+  background: var(--carta3);
+}
+.conto .dettaglio {
+  margin-top: 14px;
+}
+.corda {
+  stroke: var(--carta3);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.rif-v {
+  stroke: var(--ink2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.due-strisce p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.due-strisce p b {
+  color: var(--ink);
+  font: 660 16px var(--num);
+}
+.due-strisce svg + p {
+  margin-top: 14px;
+}
+.rotto {
+  display: grid;
+  gap: 14px;
+  place-content: center;
+  justify-items: start;
+  min-height: 70vh;
+  padding: 32px;
+}
+.rotto h1 {
+  font-size: 26px;
+}
+.rotto p {
+  color: var(--ink2);
+}

@@ -13753,5 +13753,397 @@
 "es": "Hidratos y grasas se reparten lo que queda tras las proteínas: si cambias calorías o proteínas, se mueven solos. Las grasas saturadas, mejor por debajo de",
 "de": "Kohlenhydrate und Fett teilen sich, was nach dem Eiweiß übrig bleibt: Änderst du Kalorien oder Eiweiß, verschieben sie sich von selbst. Gesättigte Fette am besten höchstens",
 "fr": "Glucides et lipides se partagent ce qui reste après les protéines : si tu changes calories ou protéines, ils bougent tout seuls. Les graisses saturées, mieux vaut rester sous"
+},
+"Settimana": {
+"it": "Settimana",
+"en": "Week",
+"es": "Semana",
+"de": "Woche",
+"fr": "Semaine"
+},
+"Mese": {
+"it": "Mese",
+"en": "Month",
+"es": "Mes",
+"de": "Monat",
+"fr": "Mois"
+},
+"Anno": {
+"it": "Anno",
+"en": "Year",
+"es": "Año",
+"de": "Jahr",
+"fr": "Année"
+},
+"Il racconto della settimana": {
+"it": "Il racconto della settimana",
+"en": "The story of the week",
+"es": "El resumen de la semana",
+"de": "Die Woche im Rückblick",
+"fr": "Le récit de la semaine"
+},
+"Medie al giorno, sui giorni interi.": {
+"it": "Medie al giorno, sui giorni interi.",
+"en": "Daily averages, complete days only.",
+"es": "Medias diarias, solo días completos.",
+"de": "Tagesmittel, nur komplette Tage.",
+"fr": "Moyennes par jour, jours complets seulement."
+},
+"Giorni": {
+"it": "Giorni",
+"en": "Days",
+"es": "Días",
+"de": "Tage",
+"fr": "Jours"
+},
+"in tutto": {
+"it": "in tutto",
+"en": "in total",
+"es": "en total",
+"de": "insgesamt",
+"fr": "au total"
+},
+"Trattino: l’obiettivo medio di quei giorni.": {
+"it": "Trattino: l’obiettivo medio di quei giorni.",
+"en": "Dash: the average target for those days.",
+"es": "Raya: el objetivo medio de esos días.",
+"de": "Strich: das mittlere Ziel dieser Tage.",
+"fr": "Tiret : l’objectif moyen de ces jours."
+},
+"Chiare: meno di tre giorni interi.": {
+"it": "Chiare: meno di tre giorni interi.",
+"en": "Pale: fewer than three complete days.",
+"es": "Claras: menos de tres días completos.",
+"de": "Hell: weniger als drei komplette Tage.",
+"fr": "Claires : moins de trois jours complets."
+},
+"{0} g o più": {
+"it": "{0} g o più",
+"en": "{0} g or more",
+"es": "{0} g o más",
+"de": "{0} g oder mehr",
+"fr": "{0} g ou plus"
+},
+"{0} kcal o più": {
+"it": "{0} kcal o più",
+"en": "{0} kcal or more",
+"es": "{0} kcal o más",
+"de": "{0} kcal oder mehr",
+"fr": "{0} kcal ou plus"
+},
+"Gli ultimi sei mesi, giorno per giorno": {
+"it": "Gli ultimi sei mesi, giorno per giorno",
+"en": "The last six months, day by day",
+"es": "Los últimos seis meses, día a día",
+"de": "Die letzten sechs Monate, Tag für Tag",
+"fr": "Les six derniers mois, jour par jour"
+},
+"media al giorno": {
+"it": "media al giorno",
+"en": "daily average",
+"es": "media diaria",
+"de": "Tagesmittel",
+"fr": "moyenne par jour"
+},
+"Accanto a ogni nome, i grammi al giorno e la loro parte dell’energia.": {
+"it": "Accanto a ogni nome, i grammi al giorno e la loro parte dell’energia.",
+"en": "Next to each name, grams per day and their share of energy.",
+"es": "Junto a cada nombre, los gramos al día y su parte de la energía.",
+"de": "Neben jedem Namen: Gramm pro Tag und ihr Anteil an der Energie.",
+"fr": "À côté de chaque nom, les grammes par jour et leur part de l’énergie."
+},
+"Nutrienti, settimana per settimana": {
+"it": "Nutrienti, settimana per settimana",
+"en": "Nutrients, week by week",
+"es": "Nutrientes, semana a semana",
+"de": "Nährstoffe, Woche für Woche",
+"fr": "Nutriments, semaine par semaine"
+},
+"Nutrienti, mese per mese": {
+"it": "Nutrienti, mese per mese",
+"en": "Nutrients, month by month",
+"es": "Nutrientes, mes a mes",
+"de": "Nährstoffe, Monat für Monat",
+"fr": "Nutriments, mois par mois"
+},
+"Nel fine settimana mangi più o meno come negli altri giorni.": {
+"it": "Nel fine settimana mangi più o meno come negli altri giorni.",
+"en": "At weekends you eat about the same as on other days.",
+"es": "El fin de semana comes más o menos como los demás días.",
+"de": "Am Wochenende isst du etwa so viel wie an anderen Tagen.",
+"fr": "Le week-end, tu manges à peu près comme les autres jours."
+},
+"Nel fine settimana {0} al giorno in più rispetto agli altri giorni.": {
+"it": "Nel fine settimana {0} al giorno in più rispetto agli altri giorni.",
+"en": "At weekends, {0} a day more than on other days.",
+"es": "El fin de semana, {0} al día más que los demás días.",
+"de": "Am Wochenende {0} pro Tag mehr als an anderen Tagen.",
+"fr": "Le week-end, {0} par jour de plus que les autres jours."
+},
+"Nel fine settimana {0} al giorno in meno rispetto agli altri giorni.": {
+"it": "Nel fine settimana {0} al giorno in meno rispetto agli altri giorni.",
+"en": "At weekends, {0} a day less than on other days.",
+"es": "El fin de semana, {0} al día menos que los demás días.",
+"de": "Am Wochenende {0} pro Tag weniger als an anderen Tagen.",
+"fr": "Le week-end, {0} par jour de moins que les autres jours."
+},
+"Il numero piccolo dice su quanti giorni è fatta la media.": {
+"it": "Il numero piccolo dice su quanti giorni è fatta la media.",
+"en": "The small number is how many days the average is based on.",
+"es": "El número pequeño dice sobre cuántos días se hace la media.",
+"de": "Die kleine Zahl sagt, aus wie vielen Tagen das Mittel stammt.",
+"fr": "Le petit chiffre indique sur combien de jours porte la moyenne."
+},
+"Qualcosa è andato storto qui. I tuoi dati sono al sicuro.": {
+"it": "Qualcosa è andato storto qui. I tuoi dati sono al sicuro.",
+"en": "Something went wrong here. Your data is safe.",
+"es": "Algo ha fallado aquí. Tus datos están a salvo.",
+"de": "Hier ist etwas schiefgelaufen. Deine Daten sind sicher.",
+"fr": "Un problème est survenu ici. Tes données sont en sécurité."
+},
+"Qualcosa è andato storto": {
+"it": "Qualcosa è andato storto",
+"en": "Something went wrong",
+"es": "Algo ha fallado",
+"de": "Etwas ist schiefgelaufen",
+"fr": "Un problème est survenu"
+},
+"I tuoi dati sono al sicuro. Riapri Ciba e riparti da dove eri.": {
+"it": "I tuoi dati sono al sicuro. Riapri Ciba e riparti da dove eri.",
+"en": "Your data is safe. Reopen Ciba and pick up where you left off.",
+"es": "Tus datos están a salvo. Vuelve a abrir Ciba y sigue donde estabas.",
+"de": "Deine Daten sind sicher. Öffne Ciba neu und mach dort weiter.",
+"fr": "Tes données sont en sécurité. Rouvre Ciba et reprends où tu en étais."
+},
+"Riapri": {
+"it": "Riapri",
+"en": "Reopen",
+"es": "Volver a abrir",
+"de": "Neu öffnen",
+"fr": "Rouvrir"
+},
+"Il conto della settimana": {
+"it": "Il conto della settimana",
+"en": "The week’s total",
+"es": "El total de la semana",
+"de": "Die Wochenbilanz",
+"fr": "Le total de la semaine"
+},
+"Il conto del mese": {
+"it": "Il conto del mese",
+"en": "The month’s total",
+"es": "El total del mes",
+"de": "Die Monatsbilanz",
+"fr": "Le total du mois"
+},
+"Il conto dei tre mesi": {
+"it": "Il conto dei tre mesi",
+"en": "Three-month total",
+"es": "El total de tres meses",
+"de": "Die Dreimonatsbilanz",
+"fr": "Le total des trois mois"
+},
+"Il conto dell’anno": {
+"it": "Il conto dell’anno",
+"en": "The year’s total",
+"es": "El total del año",
+"de": "Die Jahresbilanz",
+"fr": "Le total de l’année"
+},
+"Un giorno segnato, ma a metà": {
+"it": "Un giorno segnato, ma a metà",
+"en": "One day logged, but only partly",
+"es": "Un día anotado, pero a medias",
+"de": "Ein Tag erfasst, aber nur teilweise",
+"fr": "Un jour noté, mais à moitié"
+},
+"{0} giorni segnati, tutti a metà": {
+"it": "{0} giorni segnati, tutti a metà",
+"en": "{0} days logged, all partial",
+"es": "{0} días anotados, todos a medias",
+"de": "{0} Tage erfasst, alle nur teilweise",
+"fr": "{0} jours notés, tous à moitié"
+},
+". Il conto comincia dal primo giorno completo, con pranzo e cena.": {
+"it": ". Il conto comincia dal primo giorno completo, con pranzo e cena.",
+"en": ". The total starts from the first complete day, with lunch and dinner.",
+"es": ". El total empieza con el primer día completo, con comida y cena.",
+"de": ". Die Bilanz beginnt mit dem ersten kompletten Tag, mit Mittag- und Abendessen.",
+"fr": ". Le total commence au premier jour complet, avec déjeuner et dîner."
+},
+"Al giorno": {
+"it": "Al giorno",
+"en": "Per day",
+"es": "Al día",
+"de": "Pro Tag",
+"fr": "Par jour"
+},
+"Totale": {
+"it": "Totale",
+"en": "Total",
+"es": "Total",
+"de": "Gesamt",
+"fr": "Total"
+},
+"Conta l’unico giorno completo": {
+"it": "Conta l’unico giorno completo",
+"en": "Counts the only complete day",
+"es": "Cuenta el único día completo",
+"de": "Zählt den einzigen kompletten Tag",
+"fr": "Compte le seul jour complet"
+},
+"Contano i {0} giorni completi": {
+"it": "Contano i {0} giorni completi",
+"en": "Counts the {0} complete days",
+"es": "Cuentan los {0} días completos",
+"de": "Gezählt werden die {0} kompletten Tage",
+"fr": "Comptent les {0} jours complets"
+},
+"La tacca è l’obiettivo degli stessi giorni.": {
+"it": "La tacca è l’obiettivo degli stessi giorni.",
+"en": "The mark is the target for the same days.",
+"es": "La marca es el objetivo de esos mismos días.",
+"de": "Die Marke ist das Ziel derselben Tage.",
+"fr": "Le repère est l’objectif des mêmes jours."
+},
+"kcal su {0}": {
+"it": "kcal su {0}",
+"en": "kcal of {0}",
+"es": "kcal de {0}",
+"de": "kcal von {0}",
+"fr": "kcal sur {0}"
+},
+"in linea con l’obiettivo": {
+"it": "in linea con l’obiettivo",
+"en": "in line with the target",
+"es": "en línea con el objetivo",
+"de": "im Rahmen des Ziels",
+"fr": "conforme à l’objectif"
+},
+"{0}% sopra l’obiettivo": {
+"it": "{0}% sopra l’obiettivo",
+"en": "{0}% above target",
+"es": "{0}% por encima del objetivo",
+"de": "{0}% über dem Ziel",
+"fr": "{0}% au-dessus de l’objectif"
+},
+"{0}% sotto l’obiettivo": {
+"it": "{0}% sotto l’obiettivo",
+"en": "{0}% below target",
+"es": "{0}% por debajo del objetivo",
+"de": "{0}% unter dem Ziel",
+"fr": "{0}% sous l’objectif"
+},
+"Al giorno, rispetto al periodo prima:": {
+"it": "Al giorno, rispetto al periodo prima:",
+"en": "Per day, compared with the period before:",
+"es": "Al día, respecto al periodo anterior:",
+"de": "Pro Tag, verglichen mit dem Zeitraum davor:",
+"fr": "Par jour, par rapport à la période précédente :"
+},
+"I giorni ballano, la media conta": {
+"it": "I giorni ballano, la media conta",
+"en": "Days swing, the average counts",
+"es": "Los días varían, la media cuenta",
+"de": "Tage schwanken, der Schnitt zählt",
+"fr": "Les jours varient, la moyenne compte"
+},
+"Si riempie con due settimane di giorni completi.": {
+"it": "Si riempie con due settimane di giorni completi.",
+"en": "Fills in with two weeks of complete days.",
+"es": "Se llena con dos semanas de días completos.",
+"de": "Füllt sich mit zwei Wochen kompletter Tage.",
+"fr": "Se remplit avec deux semaines de jours complets."
+},
+"Un puntino è un giorno completo, la tacca è la media.": {
+"it": "Un puntino è un giorno completo, la tacca è la media.",
+"en": "Each dot is a complete day, the mark is the average.",
+"es": "Cada punto es un día completo, la marca es la media.",
+"de": "Jeder Punkt ist ein kompletter Tag, die Marke ist der Schnitt.",
+"fr": "Chaque point est un jour complet, le repère est la moyenne."
+},
+"Un giorno si allontana dalla media di {0} {1}, un mese di {2}.": {
+"it": "Un giorno si allontana dalla media di {0} {1}, un mese di {2}.",
+"en": "A day strays from the average by {0} {1}, a month by {2}.",
+"es": "Un día se aleja de la media {0} {1}, un mes {2}.",
+"de": "Ein Tag weicht im Schnitt {0} {1} ab, ein Monat {2}.",
+"fr": "Un jour s’écarte de la moyenne de {0} {1}, un mois de {2}."
+},
+"Un giorno si allontana dalla media di {0} {1}, una settimana di {2}.": {
+"it": "Un giorno si allontana dalla media di {0} {1}, una settimana di {2}.",
+"en": "A day strays from the average by {0} {1}, a week by {2}.",
+"es": "Un día se aleja de la media {0} {1}, una semana {2}.",
+"de": "Ein Tag weicht im Schnitt {0} {1} ab, eine Woche {2}.",
+"fr": "Un jour s’écarte de la moyenne de {0} {1}, une semaine de {2}."
+},
+"Quanto mangi e il tuo peso": {
+"it": "Quanto mangi e il tuo peso",
+"en": "What you eat and your weight",
+"es": "Cuánto comes y tu peso",
+"de": "Was du isst und dein Gewicht",
+"fr": "Ce que tu manges et ton poids"
+},
+"Si riempie con tre settimane che hanno sia giorni completi sia una pesata.": {
+"it": "Si riempie con tre settimane che hanno sia giorni completi sia una pesata.",
+"en": "Fills in with three weeks that have both complete days and a weigh-in.",
+"es": "Se llena con tres semanas que tengan días completos y un pesaje.",
+"de": "Füllt sich mit drei Wochen, die komplette Tage und eine Wägung haben.",
+"fr": "Se remplit avec trois semaines ayant des jours complets et une pesée."
+},
+"Una settimana di peso è quasi tutta acqua: qui conta la direzione di un mese o più.": {
+"it": "Una settimana di peso è quasi tutta acqua: qui conta la direzione di un mese o più.",
+"en": "A week of weight change is almost all water: what counts here is the direction over a month or more.",
+"es": "Una semana de peso es casi todo agua: aquí cuenta la dirección de un mes o más.",
+"de": "Eine Woche Gewicht ist fast nur Wasser: Hier zählt die Richtung über einen Monat oder mehr.",
+"fr": "Une semaine de poids, c’est presque que de l’eau : ici compte la tendance sur un mois ou plus."
+},
+"Mangiato": {
+"it": "Mangiato",
+"en": "Eaten",
+"es": "Comido",
+"de": "Gegessen",
+"fr": "Mangé"
+},
+"Energia media al giorno": {
+"it": "Energia media al giorno",
+"en": "Average energy per day",
+"es": "Energía media al día",
+"de": "Mittlere Energie pro Tag",
+"fr": "Énergie moyenne par jour"
+},
+"dall’inizio": {
+"it": "dall’inizio",
+"en": "since the start",
+"es": "desde el inicio",
+"de": "seit Beginn",
+"fr": "depuis le début"
+},
+"Peso medio, senza i su e giù": {
+"it": "Peso medio, senza i su e giù",
+"en": "Average weight, smoothed",
+"es": "Peso medio, sin altibajos",
+"de": "Mittleres Gewicht, geglättet",
+"fr": "Poids moyen, lissé"
+},
+"obiettivo {0}": {
+"it": "obiettivo {0}",
+"en": "target {0}",
+"es": "objetivo {0}",
+"de": "Ziel {0}",
+"fr": "objectif {0}"
+},
+"3 mesi": {
+"it": "3 mesi",
+"en": "3 months",
+"es": "3 meses",
+"de": "3 Monate",
+"fr": "3 mois"
+},
+"stimate": {
+"it": "stimate",
+"en": "estimated",
+"es": "estimadas",
+"de": "geschätzt",
+"fr": "estimées"
 }
 }

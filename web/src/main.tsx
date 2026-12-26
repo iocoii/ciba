@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { BookOpen, ChartNoAxesColumn, Settings2, ShoppingBasket, Sun } from 'lucide-react';
@@ -61,6 +61,33 @@ const passa = (f: () => void) => {
     d.startViewTransition(() => flushSync(f));
   else f();
 };
+
+/** Un errore in una pagina non deve lasciare lo schermo bianco: un foglio rotto si chiude, il resto si riapre con un tocco. */
+class Riparo extends Component<{ children: ReactNode; chiudi?: () => void }, { rotto: boolean }> {
+  state = { rotto: false };
+  static getDerivedStateFromError() {
+    return { rotto: true };
+  }
+  componentDidCatch(e: Error) {
+    console.error(e);
+    if (!this.props.chiudi) return;
+    this.props.chiudi();
+    app.di('Qualcosa è andato storto qui. I tuoi dati sono al sicuro.', undefined, 'errore');
+  }
+  render() {
+    if (!this.state.rotto) return this.props.children;
+    if (this.props.chiudi) return null;
+    return (
+      <div className="rotto">
+        <h1>Qualcosa è andato storto</h1>
+        <p>I tuoi dati sono al sicuro. Riapri Ciba e riparti da dove eri.</p>
+        <button className="principale" onClick={() => location.reload()}>
+          Riapri
+        </button>
+      </div>
+    );
+  }
+}
 
 function Ciba() {
   const a = useApp();
@@ -240,20 +267,22 @@ function Ciba() {
     <div className={`app v-${vista} ${f ? 'con-foglio' : ''}`}>
       {esempio && <FasciaEsempio />}
       <main ref={scorre} className="scorri" key={vista}>
-        {vista === 'oggi' ? (
-          <>
-            <Testata giorno={giorno} setGiorno={setGiorno} apri={apri} />
-            <Oggi giorno={giorno} apri={apri} />
-          </>
-        ) : vista === 'diario' ? (
-          <Diario giorno={giorno} vaiGiorno={vaiGiorno} apri={apri} />
-        ) : vista === 'spesa' ? (
-          <Spesa apri={apri} vaiOggi={() => vaiGiorno(giornoDi(new Date()))} />
-        ) : vista === 'andamento' ? (
-          <Andamento vaiGiorno={vaiGiorno} apri={apri} />
-        ) : (
-          <Impostazioni apri={apri} />
-        )}
+        <Riparo>
+          {vista === 'oggi' ? (
+            <>
+              <Testata giorno={giorno} setGiorno={setGiorno} apri={apri} />
+              <Oggi giorno={giorno} apri={apri} />
+            </>
+          ) : vista === 'diario' ? (
+            <Diario giorno={giorno} vaiGiorno={vaiGiorno} apri={apri} />
+          ) : vista === 'spesa' ? (
+            <Spesa apri={apri} vaiOggi={() => vaiGiorno(giornoDi(new Date()))} />
+          ) : vista === 'andamento' ? (
+            <Andamento vaiGiorno={vaiGiorno} apri={apri} />
+          ) : (
+            <Impostazioni apri={apri} />
+          )}
+        </Riparo>
       </main>
       <div className="basso">
         {vista === 'oggi' && <Componi giorno={giorno} apri={apri} />}
@@ -269,21 +298,23 @@ function Ciba() {
           ))}
         </nav>
       </div>
-      {f?.tipo === 'pasto' && (
-        <FoglioPasto key={f.id} id={f.id} chiudi={chiudi} apriAlimento={id => apri({ tipo: 'alimento', id })} />
-      )}
-      {f?.tipo === 'nutrienti' && <FoglioNutrienti giorno={f.giorno} chiudi={chiudi} apri={apri} />}
-      {f?.tipo === 'corpo' && <FoglioCorpo giorno={f.giorno} chiudi={chiudi} />}
-      {f?.tipo === 'cervello' && <FoglioCervello key={f.id ?? 'nuovo'} id={f.id} chiudi={chiudi} />}
-      {f?.tipo === 'imp' && <FoglioImpostazioni key={f.k} k={f.k} chiudi={chiudi} apri={apri} />}
-      {f?.tipo === 'settimana' && <FoglioSettimana lun={f.lun} chiudi={chiudi} apri={apri} />}
-      {f?.tipo === 'peso' && <FoglioPeso chiudi={chiudi} />}
-      {f?.tipo === 'riguardo' && <FoglioRiguardo chiudi={chiudi} />}
-      {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} etichetta={f.etichetta} chiudi={chiudi} />}
-      {f?.tipo === 'bere' && <FoglioBere giorno={f.giorno} chiudi={chiudi} />}
-      {f?.tipo === 'json' && <FoglioJson iniziale={f.testo} perche={f.perche} spesa={f.spesa} chiudi={chiudi} />}
-      {f?.tipo === 'comprato' && <FoglioComprato key={f.id} id={f.id} chiudi={chiudi} />}
-      {f?.tipo === 'alimento' && <FoglioAlimento key={f.id} id={f.id} chiudi={chiudi} />}
+      <Riparo key={fogli.length} chiudi={chiudi}>
+        {f?.tipo === 'pasto' && (
+          <FoglioPasto key={f.id} id={f.id} chiudi={chiudi} apriAlimento={id => apri({ tipo: 'alimento', id })} />
+        )}
+        {f?.tipo === 'nutrienti' && <FoglioNutrienti giorno={f.giorno} chiudi={chiudi} apri={apri} />}
+        {f?.tipo === 'corpo' && <FoglioCorpo giorno={f.giorno} chiudi={chiudi} />}
+        {f?.tipo === 'cervello' && <FoglioCervello key={f.id ?? 'nuovo'} id={f.id} chiudi={chiudi} />}
+        {f?.tipo === 'imp' && <FoglioImpostazioni key={f.k} k={f.k} chiudi={chiudi} apri={apri} />}
+        {f?.tipo === 'settimana' && <FoglioSettimana lun={f.lun} chiudi={chiudi} apri={apri} />}
+        {f?.tipo === 'peso' && <FoglioPeso chiudi={chiudi} />}
+        {f?.tipo === 'riguardo' && <FoglioRiguardo chiudi={chiudi} />}
+        {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} etichetta={f.etichetta} chiudi={chiudi} />}
+        {f?.tipo === 'bere' && <FoglioBere giorno={f.giorno} chiudi={chiudi} />}
+        {f?.tipo === 'json' && <FoglioJson iniziale={f.testo} perche={f.perche} spesa={f.spesa} chiudi={chiudi} />}
+        {f?.tipo === 'comprato' && <FoglioComprato key={f.id} id={f.id} chiudi={chiudi} />}
+        {f?.tipo === 'alimento' && <FoglioAlimento key={f.id} id={f.id} chiudi={chiudi} />}
+      </Riparo>
       <Avviso />
     </div>
   );
@@ -303,7 +334,13 @@ else {
       .catch(() => nativo('sfondoFatto', { restano: 1 }));
   void app
     .avvia()
-    .then(() => createRoot(document.getElementById('app')!).render(<Ciba />))
+    .then(() =>
+      createRoot(document.getElementById('app')!).render(
+        <Riparo>
+          <Ciba />
+        </Riparo>,
+      ),
+    )
     .catch(e => {
       document.getElementById('app')!.textContent = `Ciba non riesce ad aprire i dati: ${(e as Error).message}`;
     });

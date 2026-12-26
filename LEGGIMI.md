@@ -49,6 +49,13 @@ Regola: un dato vecchio non deve sembrare di oggi. Sotto ogni grafico ci sono le
 - **Scontrino**: foto dalla pagina Spesa, o dalla casella con «È uno scontrino». Va al modello a piena leggibilità, tagliata in pezzi che si sovrappongono (`prendiScontrino`), con istruzioni sue (`SISTEMA_SPESA`). La foto non entra nel diario, non si sincronizza e si cancella appena è letta. Se un'altra app l'ha già letto si incolla il JSON: `{"ciba":2,"scontrino":{"giorno","ora","negozio"},"comprato":[{"nome","grammi","prezzo","dura_giorni"}]}`, ma vanno bene anche chiavi inglesi ed elenchi con i prezzi. Lo stesso scontrino (giorno e ora stampati) riletto sostituisce quello di prima.
 - **Prezzi**: solo quelli letti. Danno la spesa degli ultimi 30 giorni, l'ultimo prezzo nei consigli e quanto costano 25 g di proteine. «Finito» toglie una cosa da casa ma ne conserva il prezzo.
 
+## Settimane, mesi e anni (`nucleo/periodo.ts`, `web/src/periodi.tsx`)
+In Andamento si sceglie settimana, mese, tre mesi o anno; le colonne sono giorni, settimane o mesi. Ogni colonna è la media al giorno dei suoi giorni completi, chiara se sono meno di tre.
+- **Il conto**: totale mangiato contro la somma degli obiettivi degli stessi giorni, per energia e macro.
+- **I giorni ballano, la media conta**: una riga per settimana, un punto per giorno.
+- **Quanto mangi e il tuo peso**: due strisce con la loro scala, sulle stesse settimane.
+- Orari, notti e battito restano un giorno per colonna, al massimo novanta.
+
 ## Segnare in fretta
 - Mentre si scrive, `cercaPasti` propone i pasti già fatti: un tocco, senza modello e senza rete.
 - I soliti si pesano in giorni segnati e non di calendario, così dopo una pausa ci sono ancora.

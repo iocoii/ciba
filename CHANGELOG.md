@@ -7,6 +7,7 @@ First public release.
 - Log meals in one line, by voice, photo, barcode or nutrition label; or paste the answer from ChatGPT, Gemini, Claude, Grok or Meta AI, with no API key.
 - Every estimate shows its margin of error, and you can drag it.
 - A starting target, offered as advice and corrected by your own data. Three ways to get it: quick, detailed (work, steps and sport) or your own numbers. It uses the 2023 DRI energy equations from the US National Academies and shows how far off they can be.
+- Trends by week, month, three months or year: totals against your targets, average per day in every column, and how much single days swing around the average. Only complete days count.
 - Optional shopping list by aisle, with ideas from what you are missing.
 - Steps, sleep and heart rate from Health Connect.
 - Meal reminders that stay silent when the meal is already there.
