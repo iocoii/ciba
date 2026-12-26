@@ -10,7 +10,7 @@ import { n0 } from './pezzi.tsx';
 
 type Metti = (x: Partial<Profilo>) => void;
 const LIVELLI: { k: NonNullable<Profilo['livello']>; nome: string; dice: string }[] = [
-  { k: 'rapido', nome: 'Veloce, consigliato', dice: 'Cinque cose su di te, un minuto' },
+  { k: 'rapido', nome: 'Veloce, consigliato', dice: 'Basta una risposta' },
   { k: 'preciso', nome: 'Approfondito', dice: 'Anche lavoro, passi e sport' },
   { k: 'manuale', nome: 'A mano', dice: 'I numeri li ho già, miei o di chi mi segue' },
 ];

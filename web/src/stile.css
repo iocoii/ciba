@@ -5942,3 +5942,64 @@ a.copia-riga > svg {
 .rotto p {
   color: var(--ink2);
 }
+
+/* ---- benvenuto: tastiera aperta e dati che mancano ---- */
+.inizio > header {
+  padding-bottom: 20px;
+}
+.inizio.stretto > header {
+  padding: calc(var(--sat) + 10px) 20px 11px;
+  border-radius: 0 0 20px 20px;
+}
+.inizio.stretto .dove-sono {
+  margin-bottom: 8px;
+}
+.inizio.stretto h1 {
+  font-size: 19px;
+  animation: none;
+}
+.inizio.stretto header p {
+  display: none;
+}
+.inizio.stretto > main {
+  padding-top: 14px;
+  animation: none;
+}
+.inizio.stretto > footer {
+  padding: 6px 16px 8px;
+}
+.inizio.stretto footer :is(.principale, .tondo) {
+  min-height: 46px;
+  height: 46px;
+}
+.inizio > .manca {
+  flex: none;
+  margin: 0 16px 4px;
+  padding: 14px 16px;
+  animation: sale 0.3s var(--dolce);
+}
+.inizio .modulo.tre {
+  gap: 10px;
+}
+.inizio .modulo.tre + .pastiglie {
+  margin-top: 14px;
+}
+.inizio .manca .secondario {
+  padding-inline: 8px;
+  background: var(--carta);
+}
+.inizio .modulo.tre :is(.campo, input) {
+  outline-color: var(--m2);
+}
+.inizio .modulo.tre .campo:has([aria-invalid='true']) {
+  outline: 2px solid var(--m2);
+  outline-offset: 0;
+  border-radius: 14px;
+}
+@media (min-width: 760px) {
+  .inizio > .manca {
+    width: calc(100% - 40px);
+    max-width: 600px;
+    margin-inline: auto;
+  }
+}

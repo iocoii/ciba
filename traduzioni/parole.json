@@ -64,9 +64,13 @@
   "web/src/pasto.tsx"
  ],
  "l’altezza": [
+  "web/src/inizio.tsx",
   "web/src/piano.tsx"
  ],
  "stimate": [
   "web/src/grafici.tsx"
+ ],
+ "l’energia": [
+  "web/src/inizio.tsx"
  ]
 }

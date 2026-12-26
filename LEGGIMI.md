@@ -114,7 +114,7 @@ Lo stima il modello, caso per caso e senza percentuali fisse; la persona può ri
 - **Valori che l'etichetta non dice**: il modello li stima nella stessa risposta con cui legge l'etichetta, e dopo un codice a barre con una domanda a parte (`stimati`), così vitamine e minerali non sembrano mancare. Quelli scritti non si toccano.
 
 ## Chi sei (`nucleo/persona.ts`)
-Benvenuto in sette passi (`web/src/inizio.tsx`), solo se non c'è ancora niente. Fabbisogno con le equazioni DRI 2023, mai sotto il riposo e mai per i minorenni; riferimenti LARN per sesso ed età; allergie cercate nei nomi e nelle etichette.
+Benvenuto in otto passi (`web/src/inizio.tsx`), solo se non c'è ancora niente. Se manca un dato lo dice e lascia andare avanti; con la tastiera aperta la testata si stringe. Fabbisogno con le equazioni DRI 2023, mai sotto il riposo e mai per i minorenni; riferimenti LARN per sesso ed età; allergie cercate nei nomi e nelle etichette.
 
 ## Valori controllati
 `nucleo/tabella.json` è la tabella CIQUAL 2020 (Anses, Licence Ouverte; si rigenera con `strumenti/tabella.ts`). Un alimento stimato si confronta per nome e per calorie: se torna si usano i valori ufficiali, se il nome torna ma i numeri no lo si segnala nella sua scheda. Etichette e correzioni non si toccano. Il codice a barre (`nucleo/ean.ts`, `web/src/barre.tsx`) prende i valori da Open Food Facts: esce solo il numero del prodotto. Se non c'è, si fotografa l'etichetta e il codice la ricorda.

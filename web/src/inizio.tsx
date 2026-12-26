@@ -53,10 +53,13 @@ const Scelte = <T,>({
   </div>
 );
 
+type Passo = 'ciao' | 'delicata' | 'tu' | 'muovi' | 'meta' | 'stima' | 'spesa' | 'promemoria';
+const PASSI: Passo[] = ['ciao', 'delicata', 'tu', 'muovi', 'meta', 'stima', 'spesa', 'promemoria'];
+
 export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }) {
   const a = useApp();
   const [passo, setPasso] = useState(0);
-  const [p, setP] = useState<Profilo>({ ritmo_kg: 0, attivita: 1.55 });
+  const [p, setP] = useState<Profilo>({ ritmo_kg: 0 });
   const [anno, setAnno] = useState(''),
     [alt, setAlt] = useState(''),
     [kg, setKg] = useState('');
@@ -65,9 +68,31 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   const [delicato, setDelicato] = useState<'no' | 'si' | 'boh' | undefined>(undefined);
   const [salta, setSalta] = useState(false);
   /** il corpo che ha confermato: cambiando un numero si richiede */ const [giusto, setGiusto] = useState('');
+  /** il passo in cui ha detto di andare avanti anche se manca qualcosa */ const [chiedi, setChiedi] = useState(false);
   const [conSpesa, setConSpesa] = useState<boolean | undefined>(undefined);
   const [meta, setMeta] = useState('');
   const [mio, setMio] = useState<{ energia?: number; proteine?: number }>({});
+  // Con la tastiera aperta la testata si stringe e la casella che si sta scrivendo resta in vista.
+  const [alta, setAlta] = useState<number | null>(null);
+  useEffect(() => {
+    const v = window.visualViewport;
+    let piena = innerHeight,
+      larga = innerWidth;
+    const misura = () => {
+      if (innerWidth !== larga) [piena, larga] = [innerHeight, innerWidth];
+      piena = Math.max(piena, innerHeight);
+      const h = Math.min(innerHeight, v?.height ?? innerHeight);
+      const scrive = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? '');
+      setAlta(scrive && piena - h > 140 ? h : null);
+      if (scrive) setTimeout(() => document.activeElement?.scrollIntoView({ block: 'nearest' }), 60);
+    };
+    v?.addEventListener('resize', misura);
+    addEventListener('resize', misura);
+    return () => {
+      v?.removeEventListener('resize', misura);
+      removeEventListener('resize', misura);
+    };
+  }, []);
   useEffect(() => {
     if (telefono)
       void nativo<{ c_e: boolean }>('salute', { azione: 'stato' })
@@ -139,6 +164,12 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       a.di((e as Error).message, undefined, 'errore');
     }
   };
+  const dopo = (id: string) => {
+    const x = document.getElementById(`in-${{ anno: 'alt', alt: 'kg' }[id]}`) as HTMLInputElement | null;
+    if (x && !x.value) x.focus();
+    else if (x) x.select();
+    else (document.activeElement as HTMLElement | null)?.blur();
+  };
   const campo = (id: string, nome: string, u: string, v: string, set: (t: string) => void, ph: string) => (
     <label>
       {nome}
@@ -148,12 +179,49 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           inputMode="decimal"
           value={v}
           placeholder={ph}
-          onChange={e => setV(set, e.target.value)}
+          enterKeyHint={id === 'kg' || id === 'meta' ? 'done' : 'next'}
+          aria-invalid={chiedi && manca.some(m => m.id === `in-${id}`)}
+          onChange={e => {
+            const t = pulisci(e.target.value);
+            set(t);
+            // Scritto tutto l'anno o l'altezza si passa da soli alla casella dopo: a tastiera aperta è scomodo cercarla.
+            if (t.length > v.length && t.length === { anno: 4, alt: 3 }[id]) dopo(id);
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter') dopo(id);
+          }}
         />
-        <small>{u}</small>
+        {u && <small>{u}</small>}
       </span>
     </label>
   );
+  const niente = senzaPiano(intero, undefined, peso);
+  const qui = PASSI[passo];
+  /** Quello che serve per il consiglio e non c'è ancora. Non obbliga nessuno: si dice, e si può andare avanti. */
+  const manca: { id?: string; nome: string }[] = (
+    qui === 'tu'
+      ? [
+          !p.sesso && { nome: 'il sesso' },
+          !num(anno) && { id: 'in-anno', nome: 'l’anno di nascita' },
+          !num(alt) && { id: 'in-alt', nome: 'l’altezza' },
+          !num(kg) && { id: 'in-kg', nome: 'il peso' },
+        ]
+      : qui !== 'muovi' || niente
+        ? []
+        : p.livello === 'preciso'
+          ? [
+              !p.lavoro && { nome: 'il lavoro o lo studio' },
+              !!p.lavoro && p.lavoro !== 'nessuno' && !p.lavoro_ore && { id: 'l-ore', nome: 'le ore di lavoro' },
+              !p.sport && { nome: 'lo sport' },
+              !!p.sport && p.sport !== 'nessuno' && !p.sport_ore && { id: 'l-sport', nome: 'le ore di sport' },
+            ]
+          : aMano
+            ? [
+                !p.energia_kcal && { id: 'l-energia', nome: 'l’energia' },
+                !p.proteine_g && { id: 'l-proteine', nome: 'le proteine' },
+              ]
+            : [p.attivita == null && { nome: 'quanto ti muovi' }]
+  ).filter(m => !!m);
   const Riga = ({ I, t, s, fai, ok }: { I: typeof Watch; t: string; s: string; fai: () => void; ok?: boolean }) => (
     <button type="button" className="copia-riga" onClick={fai}>
       <I size={21} />
@@ -164,8 +232,9 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       <i className={ok ? 'fatto' : ''}>{ok ? <Check size={18} /> : <ArrowRight size={18} />}</i>
     </button>
   );
-  const passi: { t: string; s: string; c: ReactNode; avanti: string }[] = [
+  const passi: { k: Passo; t: string; s: string; c: ReactNode; avanti: string }[] = [
     {
+      k: 'ciao',
       t: 'Scrivi che cosa mangi. Ai numeri pensa Ciba.',
       s: 'Una frase, una foto o la voce. Le quantità le stima da sola, e tutto resta sui tuoi dispositivi: niente account.',
       avanti: 'Comincia',
@@ -179,6 +248,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      k: 'delicata',
       t: 'Prima, una domanda delicata',
       s: 'Contare quello che si mangia ad alcune persone fa male. Meglio saperlo adesso.',
       avanti: delicato === 'si' ? 'Continua lo stesso' : 'Avanti',
@@ -221,13 +291,12 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
-      t: 'Per partire da un numero sensato',
-      s: 'Serve a proporti quanto mangiare. È tutto facoltativo, e resta qui.',
+      k: 'tu',
+      t: 'Qualcosa su di te',
+      s: 'Serve a proporti quanto mangiare. Resta sui tuoi dispositivi.',
       avanti: 'Avanti',
       c: (
         <>
-          <ScegliLivello p={p} metti={livello => setP({ ...p, livello })} />
-          <h2>Tu</h2>
           <Scelte
             nome="Sesso"
             l={[
@@ -235,7 +304,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
               { k: 'm' as const, nome: 'Uomo' },
             ]}
             v={p.sesso}
-            metti={x => setP({ ...p, sesso: x })}
+            metti={x => setP({ ...p, sesso: x, ...(x === 'm' ? { gravidanza: undefined } : {}) })}
           />
           <div className="modulo tre">
             {campo('anno', 'Nato nel', '', anno, setAnno, '2000')}
@@ -252,15 +321,24 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
               </button>
             </div>
           )}
+        </>
+      ),
+    },
+    {
+      k: 'muovi',
+      t: 'Quanto ti muovi',
+      s: 'È quello che sposta di più il numero. Scegli quanto vuoi raccontare.',
+      avanti: 'Avanti',
+      c: (
+        <>
+          <ScegliLivello p={p} metti={livello => setP({ ...p, livello })} />
           {p.livello === 'preciso' ? (
             <Approfondito p={p} peso={peso} metti={x => setP(y => ({ ...y, ...x }))} />
           ) : aMano ? (
-            <p className="nota-g">
-              I tuoi numeri li scrivi nella prossima pagina. Questi dati servono solo per vitamine e minerali.
-            </p>
+            <AMano p={p} metti={x => setP(y => ({ ...y, ...x }))} />
           ) : (
             <>
-              <h2>Quanto ti muovi</h2>
+              <h2>Una giornata normale</h2>
               <Scelte
                 nome="Quanto ti muovi"
                 l={ATTIVITA.map(x => ({ ...x, k: x.k as number }))}
@@ -273,18 +351,17 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      k: 'meta',
       t: senzaPiano(intero, undefined, peso)
         ? 'Prima di cominciare'
         : aMano
-          ? 'I tuoi numeri'
+          ? 'Ultima cosa sul cibo'
           : 'Che cosa vuoi che succeda',
       s: senzaPiano(intero, undefined, peso) ? '' : 'Puoi cambiarlo quando vuoi.',
       avanti: 'Avanti',
       c: (
         <>
-          {aMano && !['grave', 'delicato'].includes(senzaPiano(intero, undefined, peso) ?? '') ? (
-            <AMano p={p} metti={x => setP(y => ({ ...y, ...x }))} />
-          ) : (
+          {aMano && !['grave', 'delicato'].includes(senzaPiano(intero, undefined, peso) ?? '') ? null : (
             <>
               <Mete
                 p={intero}
@@ -333,6 +410,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      k: 'stima',
       t: 'Chi stima i pasti',
       s: 'Cibi, calorie e margine d’errore li stima un’intelligenza artificiale. Scegli quale: ne basta una, e puoi averle tutte e due.',
       avanti: 'Avanti',
@@ -349,6 +427,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      k: 'spesa',
       t: 'Vuoi anche la spesa?',
       s: 'Una pagina in più, solo se ti serve. Si cambia quando vuoi in Impostazioni, Consigli e funzioni.',
       avanti: 'Avanti',
@@ -369,6 +448,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       ),
     },
     {
+      k: 'promemoria',
       t: 'Segnare un pasto è facile, ricordarsene meno',
       s: telefono
         ? 'Un promemoria all’ora giusta, che tace se quel pasto c’è già. Cambia gli orari, o spegnili.'
@@ -402,15 +482,24 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   ];
   const x = passi[passo];
   const ultimo = passo === passi.length - 1;
-  const scelta = passo === 4;
+  const posto = (k: Passo) => passi.findIndex(y => y.k === k);
+  const scelta = x.k === 'stima';
+  const vai = (n: number) => {
+    setChiedi(false);
+    setPasso(n);
+  };
+  const avanti = () => vai(salta && x.k === 'delicata' ? posto('stima') : passo + 1);
   const strano =
-    passo === 2 &&
+    x.k === 'tu' &&
     ((num(anno) != null && (eta! < 5 || eta! > 110)) ||
       (num(alt) != null && (num(alt)! < 80 || num(alt)! > 250)) ||
       (num(kg) != null && (num(kg)! < 20 || num(kg)! > 300)));
-  const chiede = passo === 2 && !strano && !!dubbio && giusto !== corpo;
+  const chiede = x.k === 'tu' && !strano && !!dubbio && giusto !== corpo;
   return (
-    <div className="inizio" key={passo}>
+    <div
+      className={`inizio ${alta ? 'stretto' : ''}`}
+      key={passo}
+      style={alta ? { height: alta, bottom: 'auto' } : undefined}>
       <header>
         <div className="dove-sono" role="img" aria-label={`Passo ${passo + 1} di ${passi.length}`}>
           {passi.map((_, i) => (
@@ -483,12 +572,40 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
         )}
         {strano && <p className="esito male">Uno di questi numeri non torna: ricontrollalo.</p>}
       </main>
+      {chiedi && manca.length > 0 && (
+        <div className="perche-no manca" role="alert">
+          <p>
+            <b>{`Manca ancora: ${manca.map(m => m.nome).join(', ')}.`}</b>{' '}
+            {qui === 'tu'
+              ? 'Senza, Ciba tiene il diario ma non può proporti quanto mangiare.'
+              : aMano
+                ? 'Senza, vedi quanto mangi ma non un obiettivo.'
+                : 'Senza, il consiglio è più approssimativo.'}
+          </p>
+          <div className="due-tasti">
+            <button type="button" className="secondario" onClick={avanti}>
+              Avanti così
+            </button>
+            <button
+              type="button"
+              className="secondario"
+              onClick={() => {
+                setChiedi(false);
+                const e = manca.find(m => m.id);
+                if (e && manca[0] === e) document.getElementById(e.id!)?.focus();
+                else document.querySelector('.inizio > main')?.scrollTo({ top: 0, behavior: 'smooth' });
+              }}>
+              Completo
+            </button>
+          </div>
+        </div>
+      )}
       <footer>
         {passo > 0 ? (
           <button
             className="tondo"
             aria-label="Indietro"
-            onClick={() => setPasso(salta && passo === 4 ? 1 : passo - 1)}>
+            onClick={() => vai(salta && scelta ? posto('delicata') : passo - 1)}>
             <ArrowLeft size={21} />
           </button>
         ) : (
@@ -504,7 +621,10 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
         <button
           className="principale"
           disabled={
-            strano || (passo === 1 && !delicato) || (scelta && !haScelto()) || (passo === 5 && conSpesa == null)
+            strano ||
+            (x.k === 'delicata' && !delicato) ||
+            (scelta && !haScelto()) ||
+            (x.k === 'spesa' && conSpesa == null)
           }
           onClick={() => {
             vibra(8);
@@ -513,7 +633,11 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
             else if (!passo) {
               setSalta(false);
               setPasso(1);
-            } else setPasso(salta && passo === 1 ? 4 : passo + 1);
+            } else if (manca.length && !chiedi) {
+              // La tastiera si chiude, così si vede che cosa manca.
+              (document.activeElement as HTMLElement | null)?.blur();
+              setChiedi(true);
+            } else if (!manca.length) avanti();
           }}>
           {x.avanti}
         </button>
@@ -521,4 +645,4 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     </div>
   );
 }
-const setV = (f: (t: string) => void, t: string) => f(t.replace(/[^\d.,]/g, '').slice(0, 6));
+const pulisci = (t: string) => t.replace(/[^\d.,]/g, '').slice(0, 6);

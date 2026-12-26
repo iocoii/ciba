@@ -14145,5 +14145,138 @@
 "es": "estimadas",
 "de": "geschätzt",
 "fr": "estimées"
+},
+"Qualcosa su di te": {
+"it": "Qualcosa su di te",
+"en": "A little about you",
+"es": "Algo sobre ti",
+"de": "Etwas über dich",
+"fr": "Quelques mots sur toi"
+},
+"Serve a proporti quanto mangiare. Resta sui tuoi dispositivi.": {
+"it": "Serve a proporti quanto mangiare. Resta sui tuoi dispositivi.",
+"en": "It helps suggest how much to eat. It stays on your devices.",
+"es": "Sirve para proponerte cuánto comer. Se queda en tus dispositivos.",
+"de": "Damit Ciba dir vorschlagen kann, wie viel du isst. Es bleibt auf deinen Geräten.",
+"fr": "Cela sert à te proposer combien manger. Tout reste sur tes appareils."
+},
+"È quello che sposta di più il numero. Scegli quanto vuoi raccontare.": {
+"it": "È quello che sposta di più il numero. Scegli quanto vuoi raccontare.",
+"en": "This moves the number the most. Choose how much you want to tell.",
+"es": "Es lo que más mueve el número. Elige cuánto quieres contar.",
+"de": "Das verschiebt die Zahl am meisten. Wähle, wie viel du erzählen willst.",
+"fr": "C’est ce qui change le plus le chiffre. Choisis ce que tu veux raconter."
+},
+"Una giornata normale": {
+"it": "Una giornata normale",
+"en": "A normal day",
+"es": "Un día normal",
+"de": "Ein normaler Tag",
+"fr": "Une journée normale"
+},
+"Ultima cosa sul cibo": {
+"it": "Ultima cosa sul cibo",
+"en": "One last thing about food",
+"es": "Una última cosa sobre la comida",
+"de": "Noch eine Sache zum Essen",
+"fr": "Une dernière chose sur la nourriture"
+},
+"Basta una risposta": {
+"it": "Basta una risposta",
+"en": "One answer is enough",
+"es": "Basta una respuesta",
+"de": "Eine Antwort genügt",
+"fr": "Une réponse suffit"
+},
+"il lavoro o lo studio": {
+"it": "il lavoro o lo studio",
+"en": "work or study",
+"es": "el trabajo o los estudios",
+"de": "Arbeit oder Studium",
+"fr": "le travail ou les études"
+},
+"le ore di lavoro": {
+"it": "le ore di lavoro",
+"en": "working hours",
+"es": "las horas de trabajo",
+"de": "die Arbeitsstunden",
+"fr": "les heures de travail"
+},
+"lo sport": {
+"it": "lo sport",
+"en": "sport",
+"es": "el deporte",
+"de": "der Sport",
+"fr": "le sport"
+},
+"le ore di sport": {
+"it": "le ore di sport",
+"en": "hours of sport",
+"es": "las horas de deporte",
+"de": "die Sportstunden",
+"fr": "les heures de sport"
+},
+"l’energia": {
+"it": "l’energia",
+"en": "energy",
+"es": "la energía",
+"de": "die Energie",
+"fr": "l’énergie"
+},
+"le proteine": {
+"it": "le proteine",
+"en": "protein",
+"es": "las proteínas",
+"de": "das Eiweiß",
+"fr": "les protéines"
+},
+"quanto ti muovi": {
+"it": "quanto ti muovi",
+"en": "how much you move",
+"es": "cuánto te mueves",
+"de": "wie viel du dich bewegst",
+"fr": "à quel point tu bouges"
+},
+"Manca ancora: {0}.": {
+"it": "Manca ancora: {0}.",
+"en": "Still missing: {0}.",
+"es": "Falta todavía: {0}.",
+"de": "Es fehlt noch: {0}.",
+"fr": "Il manque encore : {0}."
+},
+"Senza, Ciba tiene il diario ma non può proporti quanto mangiare.": {
+"it": "Senza, Ciba tiene il diario ma non può proporti quanto mangiare.",
+"en": "Without it, Ciba keeps the diary but can’t suggest how much to eat.",
+"es": "Sin eso, Ciba lleva el diario pero no puede proponerte cuánto comer.",
+"de": "Ohne das führt Ciba das Tagebuch, kann dir aber keine Menge vorschlagen.",
+"fr": "Sans cela, Ciba tient le journal mais ne peut pas te proposer combien manger."
+},
+"Senza, vedi quanto mangi ma non un obiettivo.": {
+"it": "Senza, vedi quanto mangi ma non un obiettivo.",
+"en": "Without it, you see what you eat but no target.",
+"es": "Sin eso, ves cuánto comes pero no un objetivo.",
+"de": "Ohne das siehst du, was du isst, aber kein Ziel.",
+"fr": "Sans cela, tu vois ce que tu manges mais pas d’objectif."
+},
+"Senza, il consiglio è più approssimativo.": {
+"it": "Senza, il consiglio è più approssimativo.",
+"en": "Without it, the suggestion is rougher.",
+"es": "Sin eso, el consejo es más aproximado.",
+"de": "Ohne das ist der Vorschlag ungenauer.",
+"fr": "Sans cela, le conseil est plus approximatif."
+},
+"Completo": {
+"it": "Completo",
+"en": "Fill it in",
+"es": "Completar",
+"de": "Ergänzen",
+"fr": "Compléter"
+},
+"Avanti così": {
+"it": "Avanti così",
+"en": "Continue anyway",
+"es": "Seguir así",
+"de": "Trotzdem weiter",
+"fr": "Continuer ainsi"
 }
 }
