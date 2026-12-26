@@ -105,7 +105,7 @@ Si disegna sempre uguale: pieno fino al minimo, trasparente fino al massimo, una
 Lo stima il modello, caso per caso e senza percentuali fisse; la persona può ritoccarlo, l'app non lo inventa mai. Per un pasto sta nel JSON (`kcal_min`, `kcal_max`, sul pasto intero); se il modello è certo lo lascia fuori, e non si disegna niente. Sulla barra ci sono tre cose da prendere col dito (`tre-mani.ts`): il minimo, il massimo e la linea della stima. La linea cambia la quantità e il margine la segue in proporzione (`conGrammi`); gli estremi cambiano solo il margine, si fermano sulla linea e quando ci arrivano tutti e due sparisce (`conEstremo`). La barra del pasto fa lo stesso per tutto il piatto (`pastoConEstremo`, `margineDopo`). Per il consumo si manda al modello il numero ricavato dai dati, con giorni e pesate, e torna `{"consumo":{"min","max","perche"}}`; un margine che non contiene il numero si scarta.
 
 ## Funzioni in più
-**Spesa** si sceglie al primo avvio; chi usava già Ciba la tiene. Spente di partenza, spiegate nelle Impostazioni: **piatto sulla bilancia** (una foto per ingrediente, pesi per differenza) e **copia i pasti di un giorno**.
+**Spesa**, **quanto bevi** e **caffè** si scelgono al primo avvio; chi usava già Ciba li tiene. Spenti spariscono da Oggi, Andamento e segnali, i dati restano. Spente di partenza, spiegate nelle Impostazioni: **piatto sulla bilancia** (una foto per ingrediente, pesi per differenza) e **copia i pasti di un giorno**.
 
 ## Peso, consumo ed etichette
 - **Peso** (`web/src/peso.tsx`): punti, linea senza i su e giù (`pesoLiscio`, col ritardo tolto), meta facoltativa e data con il suo intervallo (`previsione`). Nessuna previsione verso un peso sotto la soglia di sottopeso.

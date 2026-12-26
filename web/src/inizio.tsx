@@ -1,6 +1,6 @@
 // La prima volta: pochi passi, quasi tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Eye, Laptop, Watch } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Coffee, Droplet, Eye, Laptop, ShoppingBasket, Watch } from 'lucide-react';
 import { ALLERGENI, ATTIVITA, daRicontrollare, etaDi, senzaPiano } from '../../nucleo/persona.ts';
 import { piano, ritmoDa } from '../../nucleo/piano.ts';
 import { ConChi, Consiglio, metaDi, Mete } from './piano.tsx';
@@ -69,7 +69,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
   const [salta, setSalta] = useState(false);
   /** il corpo che ha confermato: cambiando un numero si richiede */ const [giusto, setGiusto] = useState('');
   /** il passo in cui ha detto di andare avanti anche se manca qualcosa */ const [chiedi, setChiedi] = useState(false);
-  const [conSpesa, setConSpesa] = useState<boolean | undefined>(undefined);
+  const [extra, setExtra] = useState<{ acqua?: boolean; caffe?: boolean; spesa?: boolean }>({});
   const [meta, setMeta] = useState('');
   const [mio, setMio] = useState<{ energia?: number; proteine?: number }>({});
   // Con la tastiera aperta la testata si stringe e la casella che si sta scrivendo resta in vista.
@@ -149,7 +149,12 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       iniziato: true,
     });
     // Ha visto la domanda: non gliela si rifà in Oggi.
-    await a.preferenze({ spesa: !!conSpesa, ...(a.pref.promemoria ? {} : { promemoria: [] }) });
+    await a.preferenze({
+      spesa: !!extra.spesa,
+      segnaAcqua: !!extra.acqua,
+      segnaCaffe: !!extra.caffe,
+      ...(a.pref.promemoria ? {} : { promemoria: [] }),
+    });
     vibra(14);
     fatto();
   };
@@ -428,23 +433,41 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     },
     {
       k: 'spesa',
-      t: 'Vuoi anche la spesa?',
-      s: 'Una pagina in più, solo se ti serve. Si cambia quando vuoi in Impostazioni, Consigli e funzioni.',
+      t: 'Oltre al cibo, che cosa vuoi seguire?',
+      s: 'Scegli quello che ti serve, anche niente. Il resto non si vede, e si cambia in Impostazioni, Consigli e funzioni.',
       avanti: 'Avanti',
       c: (
-        <Scelte
-          nome="Vuoi anche la spesa?"
-          l={[
-            {
-              k: true,
-              nome: 'Sì, anche la spesa',
-              dice: 'Una lista per reparti, con idee da quello che ti manca e quello che hai in casa',
-            },
-            { k: false, nome: 'No, solo i pasti', dice: 'La pagina Spesa non si vede, e Ciba non ne parla' },
-          ]}
-          v={conSpesa}
-          metti={setConSpesa}
-        />
+        <div className="scelte lunghe una" role="group" aria-label="Oltre al cibo, che cosa vuoi seguire?">
+          {(
+            [
+              ['acqua', Droplet, 'Quanto bevi', 'Un tocco per ogni bicchiere, e vedi se basta'],
+              ['caffe', Coffee, 'Caffè e caffeina', 'Quanta ne prendi, e fino a che ora non ti toglie sonno'],
+              [
+                'spesa',
+                ShoppingBasket,
+                'La spesa',
+                'Una lista per reparti, con idee da quello che ti manca e quello che hai in casa',
+              ],
+            ] as const
+          ).map(([k, I, nome, dice]) => (
+            <button
+              key={k}
+              type="button"
+              role="checkbox"
+              aria-checked={!!extra[k]}
+              onClick={() => {
+                vibra(5);
+                setExtra({ ...extra, [k]: !extra[k] });
+              }}>
+              <I size={22} />
+              <span>
+                <b>{nome}</b>
+                <small>{dice}</small>
+              </span>
+              <i>{extra[k] && <Check size={16} strokeWidth={3} />}</i>
+            </button>
+          ))}
+        </div>
       ),
     },
     {
@@ -620,12 +643,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
         )}
         <button
           className="principale"
-          disabled={
-            strano ||
-            (x.k === 'delicata' && !delicato) ||
-            (scelta && !haScelto()) ||
-            (x.k === 'spesa' && conSpesa == null)
-          }
+          disabled={strano || (x.k === 'delicata' && !delicato) || (scelta && !haScelto())}
           onClick={() => {
             vibra(8);
             if (chiede) document.querySelector('.perche-no')?.scrollIntoView({ block: 'center' });

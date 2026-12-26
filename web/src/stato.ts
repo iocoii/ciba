@@ -114,6 +114,8 @@ export interface Preferenze {
   /** false: niente segnali in Oggi */ segnali?: boolean;
   /** usa anche ChatGPT o un'altra chat, con copia e incolla. Se non c'è un provider API, i messaggi vanno lì */ chat?: boolean;
   /** la pagina Spesa. Assente: chi usava già Ciba la tiene */ spesa?: boolean;
+  /** acqua e caffè in Oggi e in Andamento. Assenti: chi usava già Ciba li tiene */ segnaAcqua?: boolean;
+  segnaCaffe?: boolean;
   /** facoltative, spente di partenza */ bilancia?: boolean;
   copiaGiorno?: boolean;
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
@@ -612,6 +614,18 @@ export class App {
   conSpesa() {
     return this.pref.spesa !== false;
   }
+  conAcqua() {
+    return this.pref.segnaAcqua !== false;
+  }
+  conCaffe() {
+    return this.pref.segnaCaffe !== false;
+  }
+  /** Quello che si nota, senza le cose che ha scelto di non seguire. */
+  segnali() {
+    return segnali(this.a).filter(
+      s => (this.conAcqua() || !/^acqua/.test(s.id)) && (this.conCaffe() || !/caffe/.test(s.id)),
+    );
+  }
   /** Una band o un orologio ci sono: collegati adesso, oppure hanno già lasciato dei dati. */
   conBand() {
     return !!this.pref.salute || this.a.tutte('band').length > 0;
@@ -649,7 +663,7 @@ export class App {
     if (this.pref.interpreta !== true || !this.puoChiedere() || this.invii.length) return;
     const u = (await leggiCosa<number>('interpretato')) ?? 0;
     if (Date.now() - u < 3 * 864e5) return;
-    const s = daMostrare(this.a, segnali(this.a)).find(x => !x.certo);
+    const s = daMostrare(this.a, this.segnali()).find(x => !x.certo);
     if (!s) return;
     await salvaCosa('interpretato', Date.now());
     await this.interpreta(s);
@@ -972,6 +986,9 @@ export class App {
     this.mostra(e.pasti, sempre);
     const soloBere = !e.pasti.length ? e.righe.find((r): r is Riga<'sorso'> => r.t === 'sorso' && !r.via) : undefined;
     if (soloBere && sempre) {
+      // Chi segna una bevanda la vuole vedere, anche se aveva detto di no.
+      const k = soloBere.d.caffeina_mg ? 'segnaCaffe' : 'segnaAcqua';
+      if (this.pref[k] === false) await this.preferenze({ [k]: true });
       this.arrivo = { id: 'bere', giorno: soloBere.d.giorno, sempre };
       this.cambia();
     }

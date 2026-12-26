@@ -13,7 +13,7 @@ export function useSegnali() {
   const a = useApp();
   const v = a.versione();
   const ora = Math.floor(Date.now() / 6e5);
-  return useMemo(() => segnali(a.a), [v, ora]);
+  return useMemo(() => a.segnali(), [v, ora, a.pref.segnaAcqua, a.pref.segnaCaffe]);
 }
 function Azione({ s, apri }: { s: Segnale; apri: Vai['apri'] }) {
   const a = useApp();

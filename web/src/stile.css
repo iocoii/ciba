@@ -2678,7 +2678,7 @@ nav [aria-current] {
 .sezioni {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--n, 5), 1fr);
   border-radius: 22px;
   background: var(--carta2);
   padding: 3px;
@@ -2686,7 +2686,7 @@ nav [aria-current] {
 .sezioni .cursore {
   position: absolute;
   inset: 3px auto 3px 3px;
-  width: calc((100% - 6px) / 5);
+  width: calc((100% - 6px) / var(--n, 5));
   border-radius: 19px;
   background: var(--ink);
   transform: translateX(calc(var(--qui) * 100%));
@@ -6002,4 +6002,41 @@ a.copia-riga > svg {
     max-width: 600px;
     margin-inline: auto;
   }
+}
+
+/* ---- che cosa seguire oltre al cibo ---- */
+.contatori.uno {
+  grid-template-columns: 1fr;
+}
+.scelte.una {
+  grid-template-columns: 1fr;
+}
+.scelte.una button {
+  grid-template-columns: auto 1fr auto;
+  place-content: center stretch;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 12px 16px;
+}
+.scelte.una svg {
+  color: var(--blu);
+}
+.scelte.una span {
+  display: grid;
+}
+.scelte.una i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  border: 2px solid var(--carta3);
+}
+.scelte.una [aria-checked='true'] i {
+  background: var(--blu);
+  border-color: var(--blu);
+}
+.scelte.una i svg {
+  color: var(--carta);
 }

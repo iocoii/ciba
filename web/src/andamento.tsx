@@ -67,7 +67,7 @@ const DICE = 'Chiari: giorni a metà, fuori dalla media.';
 export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void; apri: Vai['apri'] }) {
   const a = useApp();
   const ver = a.versione();
-  const [sez, setSez] = useState<Sezione>(ultima);
+  const [scelta, setSez] = useState<Sezione>(ultima);
   const oggi = giornoDi(new Date());
   const [qui, setQui] = useState<number | null>(null);
   const [quiG, setQuiG] = useState<number | null>(null);
@@ -156,6 +156,9 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
       : vista === 'anno'
         ? `${CORTO.format(dataDi(P.da))} – ${CORTO.format(dataDi(P.a))}`
         : intervallo(P.da, P.a);
+  const conBere = a.conAcqua() || a.conCaffe();
+  const sezioni = SEZIONI.filter(x => x[0] !== 'bere' || conBere);
+  const sez = scelta === 'bere' && !conBere ? 'sintesi' : scelta;
   const cambia = (s: Sezione) => {
     vibra(6);
     ultima = s;
@@ -211,9 +214,9 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
           className="sezioni"
           role="tablist"
           aria-label="Sezioni"
-          style={{ '--qui': SEZIONI.findIndex(x => x[0] === sez) } as React.CSSProperties}>
+          style={{ '--qui': sezioni.findIndex(x => x[0] === sez), '--n': sezioni.length } as React.CSSProperties}>
           <i className="cursore" />
-          {SEZIONI.map(([s, t]) => (
+          {sezioni.map(([s, t]) => (
             <button key={s} role="tab" aria-selected={sez === s} onClick={() => cambia(s)}>
               {t}
             </button>
@@ -419,32 +422,38 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
         )}
         {sez === 'bere' && (
           <>
-            <Giorni
-              nome="Quanto bevi"
-              u="l"
-              tinta="acqua"
-              v={D.acqua.map(x => (x == null ? null : x / 1000))}
-              rif={(p.acqua_ml ?? rifAcqua(p)) / 1000}
-              f={n1}
-              vuoto="Si riempie col primo bicchiere"
-              larga
-              {...seg}
-            />
-            <Giorni
-              nome="Caffeina"
-              u="mg"
-              tinta="caffe"
-              v={D.caffeina}
-              rif={p.caffeina_mg ?? RIF_CAFFEINA}
-              rifNome="soglia EFSA"
-              vuoto="Si riempie col primo caffè"
-              larga
-              {...seg}
-            />
-            <div className="larga">
-              <Circolo giorno={quiG != null ? G.giorni[quiG] : fino} />
-            </div>
-            <Orari D={G} mira={miraG} cosa="caffe" />
+            {a.conAcqua() && (
+              <Giorni
+                nome="Quanto bevi"
+                u="l"
+                tinta="acqua"
+                v={D.acqua.map(x => (x == null ? null : x / 1000))}
+                rif={(p.acqua_ml ?? rifAcqua(p)) / 1000}
+                f={n1}
+                vuoto="Si riempie col primo bicchiere"
+                larga
+                {...seg}
+              />
+            )}
+            {a.conCaffe() && (
+              <>
+                <Giorni
+                  nome="Caffeina"
+                  u="mg"
+                  tinta="caffe"
+                  v={D.caffeina}
+                  rif={p.caffeina_mg ?? RIF_CAFFEINA}
+                  rifNome="soglia EFSA"
+                  vuoto="Si riempie col primo caffè"
+                  larga
+                  {...seg}
+                />
+                <div className="larga">
+                  <Circolo giorno={quiG != null ? G.giorni[quiG] : fino} />
+                </div>
+                <Orari D={G} mira={miraG} cosa="caffe" />
+              </>
+            )}
             <button className="secondario larga" onClick={() => apri({ tipo: 'bere', giorno: oggi })}>
               Segna qualcosa da bere
             </button>

@@ -69,8 +69,8 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
   };
   const fatti = [
     [String(s.diversi), s.diversiPrima ? `cibi diversi, ${s.diversiPrima} la settimana prima` : 'cibi diversi'],
-    s.acqua != null && [`${n1(s.acqua / 1000)} l`, 'bevuti al giorno'],
-    s.caffeina != null && s.caffeina > 0 && [`${n0(s.caffeina)} mg`, 'di caffeina al giorno'],
+    a.conAcqua() && s.acqua != null && [`${n1(s.acqua / 1000)} l`, 'bevuti al giorno'],
+    a.conCaffe() && s.caffeina != null && s.caffeina > 0 && [`${n0(s.caffeina)} mg`, 'di caffeina al giorno'],
     s.sonno != null && [inOre(s.sonno), 'di sonno a notte'],
     s.passi != null && [n0(s.passi), 'passi al giorno'],
     s.allenamenti > 0 && [String(s.allenamenti), s.allenamenti === 1 ? 'allenamento' : 'allenamenti'],

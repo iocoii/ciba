@@ -27,6 +27,9 @@ export function Contatori({ giorno, apri }: { giorno: string; apri: Vai['apri'] 
   const foglio = () => apri({ tipo: 'bere', giorno });
   const oggi = giorno === giornoDi(new Date());
   const lim = limiteCaffe(a.a, giorno, caffe.caffeina_mg ?? 63);
+  const acq = a.conAcqua(),
+    caf = a.conCaffe();
+  if (!acq && !caf) return null;
   const meno = (caffeina: boolean) => {
     const u = ultimoSorso(a.a, giorno, caffeina);
     return (
@@ -44,27 +47,31 @@ export function Contatori({ giorno, apri }: { giorno: string; apri: Vai['apri'] 
     );
   };
   return (
-    <div className="contatori" data-id="bere">
-      <Conta
-        c="acqua"
-        giorno={giorno}
-        pieno={ra}
-        apri={foglio}
-        meno={meno(false)}
-        dice={`su ${litri(ra)}`}
-        piu={`Aggiungi ${a.pref.acqua} ml di acqua`}
-        aggiungi={() => void a.bevi({ nome: 'Acqua', ml: a.pref.acqua }, giorno)}
-      />
-      <Conta
-        c="caffe"
-        giorno={giorno}
-        pieno={rc}
-        apri={foglio}
-        meno={meno(true)}
-        dice={oggi && lim.noto ? dettoCaffe(lim) : 'caffeina'}
-        piu={`Aggiungi ${tn(caffe.nome)}`}
-        aggiungi={() => void a.bevi(caffe, giorno)}
-      />
+    <div className={`contatori ${acq && caf ? '' : 'uno'}`} data-id="bere">
+      {acq && (
+        <Conta
+          c="acqua"
+          giorno={giorno}
+          pieno={ra}
+          apri={foglio}
+          meno={meno(false)}
+          dice={`su ${litri(ra)}`}
+          piu={`Aggiungi ${a.pref.acqua} ml di acqua`}
+          aggiungi={() => void a.bevi({ nome: 'Acqua', ml: a.pref.acqua }, giorno)}
+        />
+      )}
+      {caf && (
+        <Conta
+          c="caffe"
+          giorno={giorno}
+          pieno={rc}
+          apri={foglio}
+          meno={meno(true)}
+          dice={oggi && lim.noto ? dettoCaffe(lim) : 'caffeina'}
+          piu={`Aggiungi ${tn(caffe.nome)}`}
+          aggiungi={() => void a.bevi(caffe, giorno)}
+        />
+      )}
     </div>
   );
 }
@@ -370,52 +377,56 @@ export function FoglioBere({ giorno, chiudi }: { giorno: string; chiudi: () => v
   );
   return (
     <Foglio titolo="Da bere" chiudi={chiudi} alto>
-      <section className="bevi acqua">
-        <h3>
-          <Droplet size={20} />
-          Acqua e altro
-          {b.ml > solo && solo > 0 && <small>di cui acqua {litri(solo)}</small>}
-        </h3>
-        <Regola c="acqua" giorno={giorno} pieno={acquaDi(a.a, giorno).ml} />
-        <div className="tocchi">
-          {ACQUA.map(q => (
-            <button key={q} onClick={() => void a.bevi({ nome: 'Acqua', ml: q }, giorno)}>
-              <Droplet size={14 + ACQUA.indexOf(q) * 3} />
-              <b>{q}</b>
-              <small>ml</small>
-            </button>
-          ))}
-        </div>
-        <Segnati voci={b.voci.filter(v => !v.caffeina)} />
-      </section>
-      <section className="bevi caffe">
-        <h3>
-          <Coffee size={20} />
-          Caffeina
-        </h3>
-        <Regola c="caffe" giorno={giorno} pieno={p.caffeina_mg ?? RIF_CAFFEINA} />
-        <div className="tocchi">
-          {bevandeRapide(a.a).map(q => (
-            <button key={q.nome} onClick={() => void a.bevi(q, giorno)}>
-              <b className="n">{tn(q.nome)}</b>
-              <small>{q.caffeina_mg} mg</small>
-            </button>
-          ))}
-        </div>
-        {a.conModello() && (
-          <p className="nota-g">
-            Per qualsiasi altra cosa scrivila nella casella, per esempio «un ginseng»: ml e caffeina li stima l’IA, e
-            poi la trovi qui.
-          </p>
-        )}
-        <Segnati caffe voci={b.voci.filter(v => v.caffeina > 0)} />
-        <Circolo giorno={giorno} />
-      </section>
+      {a.conAcqua() && (
+        <section className="bevi acqua">
+          <h3>
+            <Droplet size={20} />
+            Acqua e altro
+            {b.ml > solo && solo > 0 && <small>di cui acqua {litri(solo)}</small>}
+          </h3>
+          <Regola c="acqua" giorno={giorno} pieno={acquaDi(a.a, giorno).ml} />
+          <div className="tocchi">
+            {ACQUA.map(q => (
+              <button key={q} onClick={() => void a.bevi({ nome: 'Acqua', ml: q }, giorno)}>
+                <Droplet size={14 + ACQUA.indexOf(q) * 3} />
+                <b>{q}</b>
+                <small>ml</small>
+              </button>
+            ))}
+          </div>
+          <Segnati voci={b.voci.filter(v => !v.caffeina)} />
+        </section>
+      )}
+      {a.conCaffe() && (
+        <section className="bevi caffe">
+          <h3>
+            <Coffee size={20} />
+            Caffeina
+          </h3>
+          <Regola c="caffe" giorno={giorno} pieno={p.caffeina_mg ?? RIF_CAFFEINA} />
+          <div className="tocchi">
+            {bevandeRapide(a.a).map(q => (
+              <button key={q.nome} onClick={() => void a.bevi(q, giorno)}>
+                <b className="n">{tn(q.nome)}</b>
+                <small>{q.caffeina_mg} mg</small>
+              </button>
+            ))}
+          </div>
+          {a.conModello() && (
+            <p className="nota-g">
+              Per qualsiasi altra cosa scrivila nella casella, per esempio «un ginseng»: ml e caffeina li stima l’IA, e
+              poi la trovi qui.
+            </p>
+          )}
+          <Segnati caffe voci={b.voci.filter(v => v.caffeina > 0)} />
+          <Circolo giorno={giorno} />
+        </section>
+      )}
       <details className="altro">
         <summary>Riferimenti</summary>
         <div className="modulo griglia">
-          {rif('acqua_ml', rifAcqua(p), 'ml', 'Da bere al giorno')}
-          {rif('caffeina_mg', RIF_CAFFEINA, 'mg', 'Caffeina al giorno')}
+          {a.conAcqua() && rif('acqua_ml', rifAcqua(p), 'ml', 'Da bere al giorno')}
+          {a.conCaffe() && rif('caffeina_mg', RIF_CAFFEINA, 'mg', 'Caffeina al giorno')}
         </div>
         <p className="nota-g">
           Due litri bevuti sono la parte da bere dei 2,5 l d’acqua al giorno che EFSA indica per un uomo adulto. 400 mg

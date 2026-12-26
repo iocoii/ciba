@@ -90,6 +90,20 @@ function InPiu() {
         si={a.conSpesa()}
         metti={spesa => void a.preferenze({ spesa })}
       />
+      <Interruttore
+        id="segna-acqua"
+        t="Quanto bevi"
+        s="L’acqua in Oggi, con un tocco, e il suo grafico. Spenta sparisce: i dati restano."
+        si={a.conAcqua()}
+        metti={segnaAcqua => void a.preferenze({ segnaAcqua })}
+      />
+      <Interruttore
+        id="segna-caffe"
+        t="Caffè e caffeina"
+        s="Quanta ne prendi, quanta è ancora in circolo e fino a che ora non ti toglie sonno. Spenta sparisce: i dati restano."
+        si={a.conCaffe()}
+        metti={segnaCaffe => void a.preferenze({ segnaCaffe })}
+      />
       {a.conModello() && (
         <Interruttore
           id="bilancia"

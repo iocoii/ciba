@@ -14278,5 +14278,61 @@
 "es": "Seguir así",
 "de": "Trotzdem weiter",
 "fr": "Continuer ainsi"
+},
+"Oltre al cibo, che cosa vuoi seguire?": {
+"it": "Oltre al cibo, che cosa vuoi seguire?",
+"en": "Besides food, what do you want to track?",
+"es": "Además de la comida, ¿qué quieres seguir?",
+"de": "Was willst du außer dem Essen verfolgen?",
+"fr": "À part la nourriture, que veux-tu suivre ?"
+},
+"Scegli quello che ti serve, anche niente. Il resto non si vede, e si cambia in Impostazioni, Consigli e funzioni.": {
+"it": "Scegli quello che ti serve, anche niente. Il resto non si vede, e si cambia in Impostazioni, Consigli e funzioni.",
+"en": "Pick what you need, or nothing. The rest stays hidden, and you can change it in Settings, Tips and features.",
+"es": "Elige lo que necesites, o nada. El resto no se ve, y se cambia en Ajustes, Consejos y funciones.",
+"de": "Wähle, was du brauchst, oder nichts. Der Rest bleibt unsichtbar und lässt sich in den Einstellungen ändern.",
+"fr": "Choisis ce qu’il te faut, ou rien. Le reste ne se voit pas, et ça se change dans les Réglages."
+},
+"Un tocco per ogni bicchiere, e vedi se basta": {
+"it": "Un tocco per ogni bicchiere, e vedi se basta",
+"en": "One tap per glass, and you see if it’s enough",
+"es": "Un toque por vaso, y ves si basta",
+"de": "Ein Tippen pro Glas, und du siehst, ob es reicht",
+"fr": "Une touche par verre, et tu vois si ça suffit"
+},
+"Caffè e caffeina": {
+"it": "Caffè e caffeina",
+"en": "Coffee and caffeine",
+"es": "Café y cafeína",
+"de": "Kaffee und Koffein",
+"fr": "Café et caféine"
+},
+"Quanta ne prendi, e fino a che ora non ti toglie sonno": {
+"it": "Quanta ne prendi, e fino a che ora non ti toglie sonno",
+"en": "How much you have, and how late it won’t cost you sleep",
+"es": "Cuánta tomas, y hasta qué hora no te quita el sueño",
+"de": "Wie viel du nimmst und bis wann es dich keinen Schlaf kostet",
+"fr": "Combien tu en prends, et jusqu’à quelle heure ça ne gêne pas ton sommeil"
+},
+"La spesa": {
+"it": "La spesa",
+"en": "Shopping",
+"es": "La compra",
+"de": "Der Einkauf",
+"fr": "Les courses"
+},
+"L’acqua in Oggi, con un tocco, e il suo grafico. Spenta sparisce: i dati restano.": {
+"it": "L’acqua in Oggi, con un tocco, e il suo grafico. Spenta sparisce: i dati restano.",
+"en": "Water in Today, with one tap, and its chart. Turned off it disappears: the data stays.",
+"es": "El agua en Hoy, con un toque, y su gráfico. Apagada desaparece: los datos quedan.",
+"de": "Wasser unter Heute, mit einem Tippen, und das Diagramm dazu. Ausgeschaltet verschwindet es: Die Daten bleiben.",
+"fr": "L’eau dans Aujourd’hui, d’une touche, et son graphique. Désactivée, elle disparaît : les données restent."
+},
+"Quanta ne prendi, quanta è ancora in circolo e fino a che ora non ti toglie sonno. Spenta sparisce: i dati restano.": {
+"it": "Quanta ne prendi, quanta è ancora in circolo e fino a che ora non ti toglie sonno. Spenta sparisce: i dati restano.",
+"en": "How much you have, how much is still in your system and how late it won’t cost you sleep. Turned off it disappears: the data stays.",
+"es": "Cuánta tomas, cuánta sigue en tu cuerpo y hasta qué hora no te quita el sueño. Apagada desaparece: los datos quedan.",
+"de": "Wie viel du nimmst, wie viel noch wirkt und bis wann es dich keinen Schlaf kostet. Ausgeschaltet verschwindet es: Die Daten bleiben.",
+"fr": "Combien tu en prends, combien il en reste dans le corps et jusqu’à quelle heure ça ne gêne pas ton sommeil. Désactivée, elle disparaît : les données restent."
 }
 }

@@ -315,40 +315,43 @@ export function FoglioCorpo({ giorno, chiudi }: { giorno: string; chiudi: () => 
           </p>
         </section>
       )}
-      <section className="blocco-c t-caffe">
-        <h3>
-          <Moon size={18} />
-          Caffeina e sonno
-        </h3>
-        <p>
-          {q.caffe.noto ? (
-            <>
-              Di solito ti addormenti alle <b>{hm(q.caffe.letto)}</b>.
-            </>
-          ) : (
-            <>
-              Non so ancora a che ora dormi: conto <b>mezzanotte</b>.
-            </>
-          )}{' '}
-          A quell’ora {oggi ? 'ti restano' : 'ti restavano'} in circolo <b>{n0(q.caffe.aLetto)} mg</b>
-          {q.caffe.aLetto > SOGLIA_LETTO ? (
-            <>
-              , più dei {SOGLIA_LETTO} con cui si dorme bene{oggi ? ': per oggi meglio basta.' : '.'}
-            </>
-          ) : q.caffe.entro == null && oggi ? (
-            <>
-              . Un altro caffè adesso ti farebbe superare i {SOGLIA_LETTO} con cui si dorme bene: per oggi meglio basta.
-            </>
-          ) : oggi && q.caffe.entro != null ? (
-            <>
-              . Un espresso va bene <b>fino alle {hm(q.caffe.entro)}</b>.
-            </>
-          ) : (
-            '.'
-          )}
-        </p>
-      </section>
-      {q.acqua.extra > 0 && (
+      {a.conCaffe() && (
+        <section className="blocco-c t-caffe">
+          <h3>
+            <Moon size={18} />
+            Caffeina e sonno
+          </h3>
+          <p>
+            {q.caffe.noto ? (
+              <>
+                Di solito ti addormenti alle <b>{hm(q.caffe.letto)}</b>.
+              </>
+            ) : (
+              <>
+                Non so ancora a che ora dormi: conto <b>mezzanotte</b>.
+              </>
+            )}{' '}
+            A quell’ora {oggi ? 'ti restano' : 'ti restavano'} in circolo <b>{n0(q.caffe.aLetto)} mg</b>
+            {q.caffe.aLetto > SOGLIA_LETTO ? (
+              <>
+                , più dei {SOGLIA_LETTO} con cui si dorme bene{oggi ? ': per oggi meglio basta.' : '.'}
+              </>
+            ) : q.caffe.entro == null && oggi ? (
+              <>
+                . Un altro caffè adesso ti farebbe superare i {SOGLIA_LETTO} con cui si dorme bene: per oggi meglio
+                basta.
+              </>
+            ) : oggi && q.caffe.entro != null ? (
+              <>
+                . Un espresso va bene <b>fino alle {hm(q.caffe.entro)}</b>.
+              </>
+            ) : (
+              '.'
+            )}
+          </p>
+        </section>
+      )}
+      {a.conAcqua() && q.acqua.extra > 0 && (
         <p className="detto-da">
           Per quanto ti sei mosso conviene bere {n0(q.acqua.extra)} ml in più: {virgola(q.acqua.ml / 1000)} litri.
         </p>

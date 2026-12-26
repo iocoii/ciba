@@ -15,6 +15,7 @@ import { dataBreve, dataMedia, kcal, maiusc, n0, n1, useLarghezza } from './pezz
 import { bandDi, leggiFasi, pocoPortata } from '../../nucleo/band.ts';
 import { completo, confronti, obiettivo } from '../../nucleo/corpo.ts';
 import { finesettimana, media, raggruppa, type Periodo, type Secchio } from '../../nucleo/periodo.ts';
+import { app } from './stato.ts';
 import { vibra } from './guscio.ts';
 
 export interface Dati {
@@ -1716,27 +1717,29 @@ export function Confronti({ a, giorni }: { a: Archivio; giorni: string[] }) {
     u === 'kcal' ? `${kcal(v)} kcal` : `${Math.floor(v)} h ${String(Math.round((v % 1) * 60)).padStart(2, '0')}`;
   return (
     <Scheda larga t="Si influenzano?">
-      {l.map(c => (
-        <div key={c.nome} className="confronto">
-          <h4>{c.nome}</h4>
-          {c.lati ? (
-            c.lati.map((x, i) => (
-              <div className="striscia" key={x.dice}>
-                <span>
-                  {x.dice}
-                  <small> {x.n} giorni</small>
-                </span>
-                <span className={`barra ${i ? '' : 'forte'}`} aria-hidden>
-                  <i style={{ transform: `scaleX(${x.v / Math.max(...c.lati!.map(y => y.v))})` }} />
-                </span>
-                <b>{dice(x.v, c.u)}</b>
-              </div>
-            ))
-          ) : (
-            <p className="dettaglio">{c.manca}</p>
-          )}
-        </div>
-      ))}
+      {l
+        .filter(c => app.conCaffe() || !/caff|caf[eé]|koffein/i.test(c.nome))
+        .map(c => (
+          <div key={c.nome} className="confronto">
+            <h4>{c.nome}</h4>
+            {c.lati ? (
+              c.lati.map((x, i) => (
+                <div className="striscia" key={x.dice}>
+                  <span>
+                    {x.dice}
+                    <small> {x.n} giorni</small>
+                  </span>
+                  <span className={`barra ${i ? '' : 'forte'}`} aria-hidden>
+                    <i style={{ transform: `scaleX(${x.v / Math.max(...c.lati!.map(y => y.v))})` }} />
+                  </span>
+                  <b>{dice(x.v, c.u)}</b>
+                </div>
+              ))
+            ) : (
+              <p className="dettaglio">{c.manca}</p>
+            )}
+          </div>
+        ))}
     </Scheda>
   );
 }
