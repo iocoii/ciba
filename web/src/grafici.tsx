@@ -11,7 +11,7 @@ import {
   type Archivio,
 } from '../../nucleo/calcoli.ts';
 import { MOMENTI, NUTRIENTI, type Band, type Pasto, type Valori, type Voce } from '../../nucleo/tipi.ts';
-import { dataBreve, dataMedia, kcal, maiusc, n0, n1, useLarghezza } from './pezzi.tsx';
+import { dataBreve, dataMedia, kcal, maiusc, n0, n1, useLarghezza, stima } from './pezzi.tsx';
 import { bandDi, leggiFasi, pocoPortata } from '../../nucleo/band.ts';
 import { completo, confronti, obiettivo } from '../../nucleo/corpo.ts';
 import { finesettimana, media, raggruppa, type Periodo, type Secchio } from '../../nucleo/periodo.ts';
@@ -970,7 +970,7 @@ export function Trama({ D, prot }: { D: Dati; prot: number }) {
       dice={
         c ? (
           <>
-            {n1(c.v)} {c.n.u}
+            {stima(c.n.k, c.v)} {c.n.u}
             <small>
               {' '}
               {c.n.nome}, {nomeSecchio(c.g, D.grana)}
@@ -1005,7 +1005,7 @@ export function Trama({ D, prot }: { D: Dati; prot: number }) {
                     vibra(4);
                     setS([i, j]);
                   }}
-                  aria-label={`${n.nome}, ${nomeSecchio(d.g, D.grana)}: ${v == null ? 'non noto' : `${n1(v)} di ${n0(n.rif)} ${n.u}`}`}
+                  aria-label={`${n.nome}, ${nomeSecchio(d.g, D.grana)}: ${v == null ? 'non noto' : `${stima(n.k, v)} di ${n0(n.rif)} ${n.u}`}`}
                 />
               );
             })}

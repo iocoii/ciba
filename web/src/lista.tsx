@@ -7,7 +7,7 @@ import { lista, listaDaCopiare } from '../../nucleo/lista.ts';
 import type { Riga } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
 import { n0 } from './pezzi.tsx';
-import { copia, telefono, vibra } from './guscio.ts';
+import { copia, telefono } from './guscio.ts';
 
 const quanto = (g?: number) =>
   !g ? '' : g >= 1000 ? `${String(Math.round(g / 100) / 10).replace('.', ',')} kg` : `${n0(g)} g`;

@@ -27,7 +27,7 @@ import type { Momento } from '../../nucleo/tipi.ts';
 import type { Vai } from './main.tsx';
 import { SchedaInvio } from './oggi.tsx';
 import { incollaSubito } from './json.tsx';
-import { Barra, dataBreve, dataMedia, Foglio, kcal, n0, n1 } from './pezzi.tsx';
+import { Barra, dataBreve, dataMedia, Foglio, kcal, n0, stima } from './pezzi.tsx';
 import { Scheda } from './grafici.tsx';
 import { vibra } from './guscio.ts';
 
@@ -273,7 +273,7 @@ export const Strisce = ({ l }: { l: Pick<Mancanza, 'k' | 'nome' | 'v' | 'rif' | 
         <span>{m.nome}</span>
         <Barra v={m.v} max={m.rif} />
         <b>
-          {m.k === 'energia_kcal' ? kcal(m.v) : n1(m.v)}
+          {stima(m.k, m.v)}
           <small>
             {' '}
             di {n0(m.rif)} {m.u}
@@ -308,7 +308,7 @@ export function Troppo({ d }: { d: Dieta }) {
           <span>{m.nome}</span>
           <Barra v={m.rif} max={m.v} />
           <b>
-            {n1(m.v)}
+            {stima(m.k, m.v)}
             <small>
               {' '}
               max {n0(m.rif)} {m.u}

@@ -1,3 +1,5 @@
+import { aSpanne, incerto } from '../../nucleo/margine.ts';
+import type { Nutriente } from '../../nucleo/tipi.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { app, useApp } from './stato.ts';
@@ -10,6 +12,20 @@ export const n1 = (x: number | null | undefined) => (x == null ? '–' : x >= 10
 /** Le calorie stimate non hanno senso all'unità: si leggono alla decina. */
 export const kcal = (x: number | null | undefined) =>
   x == null ? '–' : NF.format(x < 100 ? x : Math.round(x / 10) * 10);
+
+/** Un totale stimato: le calorie alla decina, i grammi interi, vitamine e minerali solo a spanne. */
+export const stima = (k: Nutriente, x: number | null | undefined) =>
+  x == null
+    ? '–'
+    : k === 'energia_kcal'
+      ? kcal(x)
+      : incerto(k)
+        ? x > 0
+          ? `~${n1(aSpanne(x))}`
+          : '0'
+        : x >= 10
+          ? n0(x)
+          : n1(x);
 
 export function Foto({ id, className, onClick }: { id: string; className?: string; onClick?: () => void }) {
   const [u, setU] = useState<string | null>(null);

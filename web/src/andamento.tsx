@@ -1,3 +1,4 @@
+import { SOTTO } from '../../nucleo/margine.ts';
 import { useMemo, useState } from 'react';
 import { CalendarCheck, ChevronLeft, ChevronRight, Scale, ScanText, Watch } from 'lucide-react';
 import { dataDi, giornoDi, spostaGiorno, valoreVoce } from '../../nucleo/calcoli.ts';
@@ -8,7 +9,7 @@ import { macroDi } from '../../nucleo/piano.ts';
 import { lunediDi } from '../../nucleo/settimana.ts';
 import { media as mediaDi, periodo, raggruppa, sposta, type Vista } from '../../nucleo/periodo.ts';
 import { app, useApp } from './stato.ts';
-import { Barra, dataBreve, dataMedia, kcal, maiusc, n0, n1 } from './pezzi.tsx';
+import { Barra, dataBreve, dataMedia, kcal, maiusc, n0, n1, stima } from './pezzi.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
 import { GraficoPeso } from './peso.tsx';
 import { TuttiSegnali } from './segnali.tsx';
@@ -118,7 +119,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
     for (const v of D.voci) m.set(v.nome, (m.get(v.nome) ?? 0) + (valoreVoce(v, 'proteine_g') ?? 0));
     return [...m].sort((x, y) => y[1] - x[1]).slice(0, 6);
   }, [D]);
-  const pochi = micro.filter(x => x.m! < x.rif! * 0.97).slice(0, 5);
+  const pochi = micro.filter(x => x.m! < x.rif! * (1 - SOTTO(x.k))).slice(0, 5);
   const inv = a.invii.find(i => i.periodo && !i.segnale);
   const nota = a.a
     .tutte('nota')
@@ -286,7 +287,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
                       <span>{x.nome}</span>
                       <Barra v={x.m!} max={x.rif!} />
                       <b>
-                        {n1(x.m)}
+                        {stima(x.k, x.m)}
                         <small>
                           {' '}
                           di {n0(x.rif)} {x.u}

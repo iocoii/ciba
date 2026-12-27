@@ -2,14 +2,15 @@
 // Che cosa comprare lo decide menu.ts, partendo dai tuoi piatti.
 import { minuscolo } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
-import { dataDi, giornoDi, somma, spostaGiorno } from './calcoli.ts';
+import { giornoDi, somma, spostaGiorno } from './calcoli.ts';
 import { completo, obiettivo } from './corpo.ts';
 import { comeComprato, inCasa, stessaCosa, type InCasa } from './dispensa.ts';
 import { allergieIn, rifDi } from './persona.ts';
+import { aSpanne, incerto, SOTTO } from './margine.ts';
 import { menu } from './menu.ts';
 import { avanzi, daSola } from './ripete.ts';
 import { GRUPPI, gruppoDi, suScaffale, valoriDi, type Gruppo, type Prodotto } from './scaffale.ts';
-import { NUTRIENTI, type Comprato, type Nutriente } from './tipi.ts';
+import { NUTRIENTI, type Nutriente } from './tipi.ts';
 
 // ---- che cosa mangi ----
 /** Parole che da sole non dicono che cibo è: «petto» può essere di pollo o di tacchino. */
@@ -153,7 +154,7 @@ export function dieta(a: Archivio, fino = giornoDi(new Date()), da?: string, qua
     const quota = Math.max(0, 1 - v / rif);
     return [{ k: n.k, nome: n.nome, u: n.u, v, rif, quota }];
   });
-  const mancano = tutti_.filter(m => m.quota > 0.1).sort((x, y) => y.quota * PESO[y.k]! - x.quota * PESO[x.k]!);
+  const mancano = tutti_.filter(m => m.quota > SOTTO(m.k)).sort((x, y) => y.quota * PESO[y.k]! - x.quota * PESO[x.k]!);
   // I tetti: 2 g di sodio al giorno, 10% di energia dai grassi saturi, 15% dagli zuccheri (LARN). Il sale aggiunto a mano spesso non è segnato, quindi il sodio vero è di più.
   const TETTI: [Nutriente, number][] = [
     ['sodio_mg', 2000],
@@ -251,6 +252,7 @@ export function escluso(a: Archivio, p: Cibi): boolean {
 
 const nf = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
 const num = (x: number) => nf.format(x >= 10 ? Math.round(x) : x);
+const quasi = (m: Mancanza) => (incerto(m.k) ? `~${num(aSpanne(m.v))}` : num(m.v));
 /** Quello che non mangia, a partire dal nome che ha nel diario. */
 export function vietato(a: Archivio, nome: string): boolean {
   const p = suScaffale(nome);
@@ -319,9 +321,9 @@ export function spesaParole(a: Archivio, adesso = new Date()): string {
   return [
     s.dieta.giorni.length &&
       s.dieta.mancano.length &&
-      `Gli manca di più: ${lista(s.dieta.mancano.slice(0, 5).map(m => `${minuscolo(m.nome)} ${num(m.v)} di ${num(m.rif)} ${m.u}`))}, contando ${s.dieta.giorni.length} giorni segnati${vecchio}.`,
+      `Gli manca di più: ${lista(s.dieta.mancano.slice(0, 5).map(m => `${minuscolo(m.nome)} ${quasi(m)} di ${num(m.rif)} ${m.u}`))}, contando ${s.dieta.giorni.length} giorni segnati${vecchio}.`,
     s.dieta.troppo.length &&
-      `Supera il consigliato: ${lista(s.dieta.troppo.map(m => `${minuscolo(m.nome)} ${num(m.v)} ${m.u} con un tetto di ${num(m.rif)}, soprattutto da ${lista(m.da)}`))}.`,
+      `Supera il consigliato: ${lista(s.dieta.troppo.map(m => `${minuscolo(m.nome)} ${quasi(m)} ${m.u} con un tetto di ${num(m.rif)}, soprattutto da ${lista(m.da)}`))}.`,
     avanzi(a, giornoDi(adesso)).length &&
       `Avanzi già pronti, da proporre per primi: ${lista(avanzi(a, giornoDi(adesso)).map(x => `${x.d.titolo} (${x.d.porzioni} ${x.d.porzioni === 1 ? 'porzione' : 'porzioni'})`))}.`,
     s.ripetuti.length &&

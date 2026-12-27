@@ -19,7 +19,7 @@ import { macroDi } from '../../nucleo/piano.ts';
 import { daTabella } from '../../nucleo/tabella.ts';
 import type { Vai } from './main.tsx';
 import { app, useApp } from './stato.ts';
-import { Barra, Foglio, Foto, kcal, maiusc, n0, n1 } from './pezzi.tsx';
+import { Barra, Foglio, Foto, kcal, maiusc, n0, n1, stima } from './pezzi.tsx';
 import { copia, vibra } from './guscio.ts';
 import {
   conEstremo,
@@ -282,7 +282,7 @@ export function Nutrienti({
             <span>{n.nome}</span>
             {r ? <Barra v={(v ?? 0) / giorni} max={r} /> : <span />}
             <b>
-              {n1(v == null ? null : v / giorni)}{' '}
+              {stima(n.k, v == null ? null : v / giorni)}{' '}
               <small>
                 {n.u}
                 {r ? ` di ${n0(r)}` : ''}
@@ -561,7 +561,7 @@ export function FoglioNutrienti({ giorno, chiudi, apri }: { giorno: string; chiu
       <Nutrienti voci={ps.flatMap(p => p.d.voci)} rif energia={ob.energia} />
       <p className="detto-da">
         I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata,
-        non un traguardo.
+        non un traguardo. Vitamine e minerali sono a spanne: nello stesso cibo cambiano molto.
       </p>
     </Foglio>
   );

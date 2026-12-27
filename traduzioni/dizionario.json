@@ -3352,13 +3352,6 @@
 "de": "Die Punkte sind die Wiegungen, die Linie ist die, die zählt.",
 "fr": "Les points sont les pesées, la ligne est celle à regarder."
 },
-"I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata, non un traguardo.": {
-"it": "I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata, non un traguardo.",
-"en": "The references are the LARN for an adult, your goals for energy and protein. Sodium is an adequate intake, not a target.",
-"es": "Las referencias son los LARN para un adulto, tus objetivos para energía y proteína. El sodio es una cantidad adecuada, no una meta.",
-"de": "Die Referenzen sind die LARN für Erwachsene, deine Ziele für Energie und Eiweiß. Natrium ist eine angemessene Zufuhr, kein Ziel.",
-"fr": "Les références sont les LARN pour un adulte, tes objectifs pour l’énergie et les protéines. Le sodium est un apport adéquat, pas un but."
-},
 "I tuoi dispositivi": {
 "it": "I tuoi dispositivi",
 "en": "Your devices",
@@ -14558,5 +14551,12 @@
 "es": "en la cena",
 "de": "zum Abendessen",
 "fr": "au dîner"
+},
+"I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata, non un traguardo. Vitamine e minerali sono a spanne: nello stesso cibo cambiano molto.": {
+"it": "I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata, non un traguardo. Vitamine e minerali sono a spanne: nello stesso cibo cambiano molto.",
+"en": "The references are the LARN for an adult, your goals for energy and protein. Sodium is an adequate intake, not a target. Vitamins and minerals are rough: they vary a lot within the same food.",
+"es": "Las referencias son los LARN para un adulto, tus objetivos para energía y proteína. El sodio es una cantidad adecuada, no una meta. Las vitaminas y los minerales son aproximados: varían mucho en un mismo alimento.",
+"de": "Die Referenzen sind die LARN für Erwachsene, deine Ziele für Energie und Eiweiß. Natrium ist eine angemessene Zufuhr, kein Ziel. Vitamine und Mineralstoffe sind grobe Werte: Sie schwanken im selben Lebensmittel stark.",
+"fr": "Les références sont les LARN pour un adulte, tes objectifs pour l’énergie et les protéines. Le sodium est un apport adéquat, pas un but. Les vitamines et minéraux sont approximatifs : ils varient beaucoup dans un même aliment."
 }
 }

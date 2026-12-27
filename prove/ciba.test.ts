@@ -2865,3 +2865,12 @@ test('i dati per un’IA: chi sei, medie già fatte sui giorni completi e margin
     [2, 1, 800],
   );
 });
+
+test('vitamine e minerali si dicono a spanne', async () => {
+  const { aSpanne, incerto } = await import('../nucleo/margine.ts');
+  assert.deepEqual([437, 0, 2.31, 0.083, 96, 1180, 3900].map(aSpanne), [450, 0, 2.5, 0.08, 100, 1000, 4000]);
+  assert.deepEqual(
+    [incerto('zinco_mg'), incerto('folato_ug'), incerto('proteine_g'), incerto('caffeina_mg')],
+    [true, true, false, false],
+  );
+});

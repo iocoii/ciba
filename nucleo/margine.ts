@@ -110,3 +110,16 @@ export function fasciaGiorno(pasti: Pick<Pasto, 'voci' | 'margine'>[], n: Nutrie
   });
   return s;
 }
+
+/** Vitamine e minerali: cambiano molto da un campione all'altro dello stesso cibo, e su questo nessuno ha stimato un margine. */
+export const incerto = (n: Nutriente) => /_[mu]g$/.test(n) && n !== 'caffeina_mg';
+const SCATTI = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10];
+/** A scatti larghi quanto il dubbio: 437 è «circa 450», non 437. */
+export function aSpanne(x: number): number {
+  if (x <= 0) return 0;
+  const d = 10 ** Math.floor(Math.log10(x));
+  const q = x / d;
+  return Number((SCATTI.reduce((b, s) => (Math.abs(s - q) < Math.abs(b - q) ? s : b)) * d).toPrecision(3));
+}
+/** Da quanto in giù si può dire che manca: per una vitamina il 10% in meno non vuol dire niente. */
+export const SOTTO = (n: Nutriente) => (incerto(n) ? 0.25 : 0.1);
