@@ -10,12 +10,12 @@ First public release.
 - Trends by week, month, three months or year: totals against your targets, average per day in every column, and how much single days swing around the average. Only complete days count.
 - Optional shopping list by aisle. “What should I buy?” writes a prompt from your diary: how much of each food you use in a week, what you bought and at what price, what is at home or probably finished. A model answers with a list, not a menu, and one tap puts it in the app.
 - Use a provider for some things and your chat for others: meals, receipts, shopping and questions each have their own choice, and you can switch just once.
-- Allergies: tap the common ones or write your own, at the start or later. Ciba tells the model and puts a warning next to anything that names them.
+- Allergies: tap the common ones or write your own, at the start or later. They are never suggested, and you get a warning when they show up in a meal.
 - Export your data for analysis: 7, 30, 90 days or everything, saved as a file or copied, with weekly averages, margins and the fields explained.
 - Steps, sleep and heart rate from Health Connect.
 - Meal reminders that stay silent when the meal is already there.
 - A careful notice, with helplines by country, when completed days show very little food for most of a week, or very large amounts again and again.
-- One question at the start about eating disorders. If the answer is yes, no calorie target and no suggestion to lose weight.
+- One question at the start about eating disorders. It is a notice, with helplines: the answer is not saved and changes nothing in the app.
 - Unlikely heights and weights are checked with you. When the weight is already low, “lose weight” is not offered; when it is dangerously low, Ciba gives no numbers and points to a doctor.
 - Targets for carbs, fat and fibre too, which follow the day’s energy, plus reference values for vitamins and minerals.
 - A declared allergen always warns, whatever the product name says. Lactose-free milk still counts as milk.

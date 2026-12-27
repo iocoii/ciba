@@ -147,15 +147,11 @@ export function magrezza(p: Profilo, kg?: number, oggi = new Date()): 'grave' | 
  * Quando non si danno numeri, e perché. Con una magrezza grave nemmeno per salire: ricominciare a mangiare va seguito da un medico,
  * perché farlo in fretta è pericoloso (sindrome da rialimentazione).
  */
-export function senzaPiano(
-  p: Profilo,
-  oggi = new Date(),
-  kg?: number,
-): 'minore' | 'gravidanza' | 'grave' | 'delicato' | null {
+export function senzaPiano(p: Profilo, oggi = new Date(), kg?: number): 'minore' | 'gravidanza' | 'grave' | null {
   const eta = etaDi(p, oggi);
   if (eta != null && eta < 18) return 'minore';
   if (p.gravidanza) return 'gravidanza';
-  return magrezza(p, kg, oggi) === 'grave' ? 'grave' : p.delicato ? 'delicato' : null;
+  return magrezza(p, kg, oggi) === 'grave' ? 'grave' : null;
 }
 /** A chi non si propone di scendere di peso, qualunque cosa ci sia scritta nel profilo. */
 export const nonScende = (p: Profilo, kg?: number, oggi = new Date()) =>
@@ -166,7 +162,7 @@ export const ritmoSano = (p: Profilo, kg?: number, oggi = new Date()) => {
 };
 /** L'energia scritta nel profilo. A chi non si danno numeri resta solo quella messa a mano, per esempio dal medico. */
 export const energiaScelta = (p: Profilo, kg?: number, oggi = new Date()) =>
-  !p.obiettivo_fisso && ['grave', 'delicato'].includes(senzaPiano(p, oggi, kg) ?? '') ? undefined : p.energia_kcal;
+  !p.obiettivo_fisso && senzaPiano(p, oggi, kg) === 'grave' ? undefined : p.energia_kcal;
 /**
  * Un corpo possibile ma raro: di solito è un errore di battitura, a volte è una persona che sta male. Non si decide da soli: si chiede.
  * Per i minorenni il BMI degli adulti non vale, e si chiede solo ai valori estremi a ogni età.

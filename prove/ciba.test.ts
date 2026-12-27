@@ -1984,8 +1984,6 @@ test('dati improbabili, sottopeso e chi ha detto che contare gli fa male', async
   assert.equal(piano(u, 50, ora)!.ritmo, 0);
   assert.equal(ritmoSano(u, 50, ora), 0);
   assert.equal(ritmoSano(u, 65, ora), -0.3);
-  assert.equal(ritmoSano({ ...u, delicato: true }, 65, ora), 0);
-  assert.equal(piano({ ...u, delicato: true }, 65, ora), null);
   // Resta il numero messo a mano, per esempio dal medico.
   assert.equal(energiaScelta({ ...u, energia_kcal: 1500 }, 34, ora), undefined);
   assert.equal(energiaScelta({ ...u, energia_kcal: 1500, obiettivo_fisso: true }, 34, ora), 1500);
@@ -2022,14 +2020,6 @@ test('dati improbabili, sottopeso e chi ha detto che contare gli fa male', async
       g,
       ora,
     ).adattato,
-  );
-  assert.equal(
-    obiettivo(
-      fa({ delicato: true }, () => 65),
-      g,
-      ora,
-    ).energia,
-    null,
   );
   assert.equal(
     obiettivo(
@@ -2878,17 +2868,16 @@ test('i dati per un’IA: chi sei, medie già fatte sui giorni completi e margin
   );
 });
 
-test('gravidanza, allergie e «contare può farmi male» arrivano al modello che dà consigli', async () => {
+test('gravidanza e allergie arrivano al modello che dà consigli', async () => {
   const { messaggio } = await import('../nucleo/prompt.ts');
   const a = conPasti([
     ['2026-12-22', '13:00', [['pane', 200]]],
     ['2026-12-22', '20:00', [['uova', 200]]],
   ]);
-  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { gravidanza: true, delicato: true, allergie: ['uova'] } });
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { gravidanza: true, allergie: ['uova'] } });
   const t = promptSpesa(a, { giorni: 5 }, 'chat', ora);
   assert.match(t, /Sono incinta o allatto/);
   assert.match(t, /Allergie: uova/);
-  assert.doesNotMatch(t, /\d kcal/, 'nessuna caloria a chi ha detto che gli fa male');
   const c = { testo: 'Che cosa mangio stasera?', giornoMostrato: '2026-12-23', adesso: ora };
   assert.match(messaggio(a, c), /incinta o in allattamento/);
   assert.match(messaggio(a, { ...c, testo: '', oraFoto: [null] }), /È incinta o allatta/);

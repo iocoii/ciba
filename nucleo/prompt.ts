@@ -282,7 +282,6 @@ export function messaggio(a: Archivio, c: Contesto): string {
         etaDi(p, adesso) && `${etaDi(p, adesso)} anni`,
         allergie,
         p.gravidanza && 'incinta o in allattamento',
-        p.delicato && 'leggere calorie può farle male: nella risposta non scriverle',
         p.altezza_cm && `${p.altezza_cm} cm`,
         peso && `${peso.kg} kg (${peso.giorno})`,
         energiaScelta(p, peso?.kg, adesso) && `riferimento ${energiaScelta(p, peso?.kg, adesso)} kcal`,

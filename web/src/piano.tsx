@@ -147,9 +147,7 @@ export function Consiglio({
       <p className="detto-da">
         {no === 'minore'
           ? 'Sotto i 18 anni il fabbisogno cambia in fretta con la crescita e queste formule non valgono. Ciba tiene il diario senza darti un obiettivo di calorie.'
-          : no === 'gravidanza'
-            ? 'In gravidanza e in allattamento serve di più, e quanto lo decide chi ti segue. Ciba tiene il diario senza darti un obiettivo di calorie.'
-            : 'Come hai chiesto, Ciba tiene il diario senza darti un obiettivo di calorie e senza proporti di dimagrire. Si cambia in Impostazioni, Su di te.'}
+          : 'In gravidanza e in allattamento serve di più, e quanto lo decide chi ti segue. Ciba tiene il diario senza darti un obiettivo di calorie.'}
       </p>
     );
   if (!x)

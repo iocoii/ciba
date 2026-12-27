@@ -9141,13 +9141,6 @@
 "de": "LEBENSMITTEL, DIE ICH OFT ESSE Wenn ein Lebensmittel eines davon ist, im selben Zustand, schreib den gleichen Namen und lass per_100g weg: Die Werte hat meine App schon. Wenn ich nicht sage, wie viel, nimm meine übliche Portion und setz \"come\":\"abituale\". {0}",
 "fr": "ALIMENTS QUE J’UTILISE SOUVENT Si un aliment est l’un de ceux-là, dans le même état, écris le nom identique et laisse per_100g de côté : mon app a déjà les valeurs. Si je ne dis pas combien, pars de ma portion habituelle et mets \"come\":\"abituale\". {0}"
 },
-"Attenzione: dopo il {0} ({1}) non ho registrato altri pasti, quindi parlano di allora e non di adesso.": {
-"it": "Attenzione: dopo il {0} ({1}) non ho registrato altri pasti, quindi parlano di allora e non di adesso.",
-"en": "Careful: after {0} ({1}) I haven’t logged any more meals, so they speak of back then and not of now.",
-"es": "Atención: después del {0} ({1}) no he registrado más comidas, así que hablan de entonces y no de ahora.",
-"de": "Achtung: Nach dem {0} ({1}) habe ich keine weiteren Mahlzeiten erfasst, sie sprechen also von damals und nicht von jetzt.",
-"fr": "Attention : après le {0} ({1}) je n’ai enregistré aucun autre repas, ils parlent donc de l’époque et pas de maintenant."
-},
 "Basta una delle parti: pasti, bere, attivita, peso_kg o comprato. I dati parziali vanno bene, ma stima tutto quello che si può stimare.": {
 "it": "Basta una delle parti: pasti, bere, attivita, peso_kg o comprato. I dati parziali vanno bene, ma stima tutto quello che si può stimare.",
 "en": "One of the parts is enough: pasti, bere, attivita, peso_kg or comprato. Partial data is fine, but estimate everything that can be estimated.",
@@ -13117,20 +13110,6 @@
 "de": "Von hier geht es nicht nach unten: Bei deinem Gewicht, deinem Alter oder dem, was du unter „Über dich“ angegeben hast, gehört Abnehmen in ärztliche Hände.",
 "fr": "D’ici, on ne descend pas : vu ton poids, ton âge ou ce que tu as dit dans « Sur toi », maigrir se décide avec un médecin."
 },
-"Contare può farmi male": {
-"it": "Contare può farmi male",
-"en": "Counting can be bad for me",
-"es": "Contar puede hacerme daño",
-"de": "Zählen kann mir schaden",
-"fr": "Compter peut me faire du mal"
-},
-"Per chi ha, o ha avuto, un disturbo alimentare: niente obiettivo di calorie e nessuna proposta di dimagrire.": {
-"it": "Per chi ha, o ha avuto, un disturbo alimentare: niente obiettivo di calorie e nessuna proposta di dimagrire.",
-"en": "For anyone who has, or has had, an eating disorder: no calorie target and no suggestion to lose weight.",
-"es": "Para quien tiene, o ha tenido, un trastorno alimentario: sin objetivo de calorías y sin propuestas de adelgazar.",
-"de": "Für alle, die eine Essstörung haben oder hatten: kein Kalorienziel und kein Vorschlag abzunehmen.",
-"fr": "Pour qui a, ou a eu, un trouble alimentaire : pas d’objectif de calories et aucune proposition de maigrir."
-},
 "Prima, una domanda delicata": {
 "it": "Prima, una domanda delicata",
 "en": "First, a sensitive question",
@@ -13179,27 +13158,6 @@
 "es": "Un diario como este puede traer de vuelta el pensamiento fijo en la comida, la culpa y las ganas de bajar más, incluso cuando llevas tiempo mejor. Si alguien te trata, háblalo antes con esa persona. Si no te trata nadie, puedes empezar por aquí.",
 "de": "Ein Tagebuch wie dieses kann das ständige Denken ans Essen, Schuldgefühle und den Wunsch, noch weiter abzunehmen, zurückbringen, auch wenn es dir schon lange besser geht. Wenn du in Behandlung bist, sprich zuerst dort darüber. Wenn nicht, kannst du hier anfangen.",
 "fr": "Un journal comme celui-ci peut ramener l’obsession de la nourriture, la culpabilité et l’envie de descendre encore, même quand tu vas mieux depuis longtemps. Si quelqu’un te suit, parles-en d’abord avec cette personne. Si personne ne te suit, tu peux commencer ici."
-},
-"Se continui, Ciba non ti dà un obiettivo di calorie e non ti propone di dimagrire. Puoi cambiarlo in Impostazioni, Su di te.": {
-"it": "Se continui, Ciba non ti dà un obiettivo di calorie e non ti propone di dimagrire. Puoi cambiarlo in Impostazioni, Su di te.",
-"en": "If you continue, Ciba gives you no calorie target and won’t suggest losing weight. You can change this in Settings, About you.",
-"es": "Si continúas, Ciba no te da un objetivo de calorías ni te propone adelgazar. Puedes cambiarlo en Ajustes, Sobre ti.",
-"de": "Wenn du weitermachst, gibt dir Ciba kein Kalorienziel und schlägt dir nicht vor abzunehmen. Ändern kannst du das in den Einstellungen unter Über dich.",
-"fr": "Si tu continues, Ciba ne te donne pas d’objectif de calories et ne te propose pas de maigrir. Tu peux le changer dans Réglages, Sur toi."
-},
-"Va bene. In fondo alle Impostazioni trovi sempre con chi parlarne.": {
-"it": "Va bene. In fondo alle Impostazioni trovi sempre con chi parlarne.",
-"en": "That’s fine. At the bottom of Settings you can always find who to talk to.",
-"es": "Está bien. Al final de Ajustes siempre encuentras con quién hablar.",
-"de": "In Ordnung. Ganz unten in den Einstellungen findest du immer, mit wem du reden kannst.",
-"fr": "D’accord. En bas des Réglages, tu trouves toujours à qui en parler."
-},
-"La risposta resta sui tuoi dispositivi. A chi stima i pasti arriva al massimo la richiesta di non proporti diete.": {
-"it": "La risposta resta sui tuoi dispositivi. A chi stima i pasti arriva al massimo la richiesta di non proporti diete.",
-"en": "The answer stays on your devices. At most, whoever estimates your meals is asked not to suggest diets.",
-"es": "La respuesta se queda en tus dispositivos. A quien estima las comidas le llega, como mucho, la petición de no proponerte dietas.",
-"de": "Die Antwort bleibt auf deinen Geräten. Wer deine Mahlzeiten schätzt, bekommt höchstens die Bitte, dir keine Diäten vorzuschlagen.",
-"fr": "La réponse reste sur tes appareils. Qui estime tes repas reçoit tout au plus la demande de ne pas te proposer de régimes."
 },
 "Prima di cominciare": {
 "it": "Prima di cominciare",
@@ -13263,13 +13221,6 @@
 "es": "El diario funciona igual, y puedes enseñárselo a quien te trata.",
 "de": "Das Tagebuch funktioniert trotzdem, und du kannst es deiner Ärztin oder deinem Arzt zeigen.",
 "fr": "Le journal fonctionne quand même, et tu peux le montrer à qui te suit."
-},
-"Come hai chiesto, Ciba tiene il diario senza darti un obiettivo di calorie e senza proporti di dimagrire. Si cambia in Impostazioni, Su di te.": {
-"it": "Come hai chiesto, Ciba tiene il diario senza darti un obiettivo di calorie e senza proporti di dimagrire. Si cambia in Impostazioni, Su di te.",
-"en": "As you asked, Ciba keeps the diary without giving you a calorie target or suggesting you lose weight. Change it in Settings, About you.",
-"es": "Como has pedido, Ciba lleva el diario sin darte un objetivo de calorías ni proponerte adelgazar. Se cambia en Ajustes, Sobre ti.",
-"de": "Wie gewünscht führt Ciba das Tagebuch ohne Kalorienziel und schlägt dir nicht vor abzunehmen. Ändern kannst du das in den Einstellungen unter Über dich.",
-"fr": "Comme tu l’as demandé, Ciba tient le journal sans te donner d’objectif de calories ni te proposer de maigrir. Ça se change dans Réglages, Sur toi."
 },
 "Per proporti calorie, proteine, carboidrati e grassi mi manca ancora": {
 "it": "Per proporti calorie, proteine, carboidrati e grassi mi manca ancora",
@@ -14692,26 +14643,12 @@
 "de": "Hier fragen",
 "fr": "Demander ici"
 },
-"Attenzione:": {
-"it": "Attenzione:",
-"en": "Careful:",
-"es": "Cuidado:",
-"de": "Achtung:",
-"fr": "Attention :"
-},
 "incinta o in allattamento": {
 "it": "incinta o in allattamento",
 "en": "pregnant or breastfeeding",
 "es": "embarazada o en lactancia",
 "de": "schwanger oder stillend",
 "fr": "enceinte ou allaitante"
-},
-"leggere calorie può farle male: nella risposta non scriverle": {
-"it": "leggere calorie può farle male: nella risposta non scriverle",
-"en": "reading calories can harm this person: don’t write them in the answer",
-"es": "leer calorías puede hacerle daño: no las escribas en la respuesta",
-"de": "Kalorien zu lesen kann dieser Person schaden: Schreib sie nicht in die Antwort",
-"fr": "lire des calories peut lui faire du mal : ne les écris pas dans la réponse"
 },
 "È incinta o allatta": {
 "it": "È incinta o allatta",
@@ -14909,18 +14846,39 @@
 "de": "Allergie hinzufügen",
 "fr": "Ajouter une allergie"
 },
-"Lo dice a chi ti dà i consigli e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.": {
-"it": "Lo dice a chi ti dà i consigli e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.",
-"en": "It tells whoever gives you advice and warns you if they show up. It’s a help, not a check: for an allergy the label always rules.",
-"es": "Se lo dice a quien te da los consejos y te avisa si aparecen. Es una ayuda, no un control: para una alergia vale siempre la etiqueta.",
-"de": "Ciba sagt es dem, der dir Rat gibt, und warnt dich, wenn sie auftauchen. Es ist eine Hilfe, keine Kontrolle: Bei einer Allergie gilt immer das Etikett.",
-"fr": "Ciba le dit à celui qui te conseille et t’avertit s’ils apparaissent. C’est une aide, pas un contrôle : pour une allergie l’étiquette prime toujours."
+"Va bene. Se un giorno ti serve, qui c’è con chi parlarne.": {
+"it": "Va bene. Se un giorno ti serve, qui c’è con chi parlarne.",
+"en": "That’s fine. If you ever need it, here is who you can talk to.",
+"es": "Está bien. Si algún día lo necesitas, aquí tienes con quién hablar.",
+"de": "In Ordnung. Falls du es einmal brauchst, findest du hier Ansprechpartner.",
+"fr": "D’accord. Si un jour tu en as besoin, voici à qui parler."
 },
-"Fra le tue allergie:": {
-"it": "Fra le tue allergie:",
-"en": "One of your allergies:",
-"es": "Entre tus alergias:",
-"de": "Eine deiner Allergien:",
-"fr": "Parmi tes allergies :"
+"La risposta non viene salvata e non cambia niente in Ciba.": {
+"it": "La risposta non viene salvata e non cambia niente in Ciba.",
+"en": "Your answer isn’t saved and changes nothing in Ciba.",
+"es": "La respuesta no se guarda y no cambia nada en Ciba.",
+"de": "Deine Antwort wird nicht gespeichert und ändert nichts in Ciba.",
+"fr": "Ta réponse n’est pas enregistrée et ne change rien dans Ciba."
+},
+"Tolto dalla proposta, è fra le tue allergie:": {
+"it": "Tolto dalla proposta, è fra le tue allergie:",
+"en": "Left out, it’s one of your allergies:",
+"es": "Quitado de la propuesta, está entre tus alergias:",
+"de": "Weggelassen, gehört zu deinen Allergien:",
+"fr": "Retiré de la proposition, c’est dans tes allergies :"
+},
+"Non te li consiglia, e ti avvisa se compaiono in un pasto. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.": {
+"it": "Non te li consiglia, e ti avvisa se compaiono in un pasto. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.",
+"en": "It doesn’t suggest them, and warns you if they show up in a meal. It’s a help, not a check: for an allergy the label always rules.",
+"es": "No te los aconseja, y te avisa si aparecen en una comida. Es una ayuda, no un control: para una alergia vale siempre la etiqueta.",
+"de": "Ciba empfiehlt sie nicht und warnt dich, wenn sie in einer Mahlzeit auftauchen. Es ist eine Hilfe, keine Kontrolle: Bei einer Allergie gilt immer das Etikett.",
+"fr": "Ciba ne te les conseille pas, et t’avertit s’ils apparaissent dans un repas. C’est une aide, pas un contrôle : pour une allergie l’étiquette prime toujours."
+},
+"Attenzione: dopo il {0} ({1}) non ho registrato altri pasti, quindi parlano di allora e non di adesso.": {
+"it": "Attenzione: dopo il {0} ({1}) non ho registrato altri pasti, quindi parlano di allora e non di adesso.",
+"en": "Careful: after {0} ({1}) I haven’t logged any more meals, so they speak of back then and not of now.",
+"es": "Atención: después del {0} ({1}) no he registrado más comidas, así que hablan de entonces y no de ahora.",
+"de": "Achtung: Nach dem {0} ({1}) habe ich keine weiteren Mahlzeiten erfasst, sie sprechen also von damals und nicht von jetzt.",
+"fr": "Attention : après le {0} ({1}) je n’ai enregistré aucun autre repas, ils parlent donc de l’époque et pas de maintenant."
 }
 }

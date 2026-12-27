@@ -110,9 +110,8 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       anno_nascita: num(anno),
       altezza_cm: num(alt),
       peso_meta: num(meta),
-      delicato: delicato === 'si' || undefined,
     }),
-    [p, anno, alt, meta, delicato],
+    [p, anno, alt, meta],
   );
   const eta = etaDi(intero);
   const peso = num(kg);
@@ -280,19 +279,15 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
                 lei. Se non ti segue nessuno, puoi cominciare da qui.
               </p>
               <ConChi apri={apri} />
-              <p>
-                Se continui, Ciba non ti dà un obiettivo di calorie e non ti propone di dimagrire. Puoi cambiarlo in
-                Impostazioni, Su di te.
-              </p>
             </div>
           )}
           {delicato === 'boh' && (
-            <p className="nota-g">Va bene. In fondo alle Impostazioni trovi sempre con chi parlarne.</p>
+            <div className="perche-no">
+              <p>Va bene. Se un giorno ti serve, qui c’è con chi parlarne.</p>
+              <ConChi apri={apri} />
+            </div>
           )}
-          <p className="nota-g">
-            La risposta resta sui tuoi dispositivi. A chi stima i pasti arriva al massimo la richiesta di non proporti
-            diete.
-          </p>
+          <p className="nota-g">La risposta non viene salvata e non cambia niente in Ciba.</p>
         </>
       ),
     },
@@ -367,7 +362,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
       avanti: 'Avanti',
       c: (
         <>
-          {aMano && !['grave', 'delicato'].includes(senzaPiano(intero, undefined, peso) ?? '') ? null : (
+          {aMano && senzaPiano(intero, undefined, peso) !== 'grave' ? null : (
             <>
               <Mete
                 p={intero}
@@ -392,7 +387,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           <ScegliAllergie p={p} metti={x => setP({ ...p, ...x })} />
           {(!!p.allergie?.length || !!p.allergie_mie?.length) && (
             <p className="nota-g">
-              Lo dice a chi ti dà i consigli e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia
+              Non te li consiglia, e ti avvisa se compaiono in un pasto. È un aiuto, non un controllo: per un’allergia
               vale sempre l’etichetta.
             </p>
           )}

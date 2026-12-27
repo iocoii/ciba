@@ -324,6 +324,11 @@ export function RigaPasto({ r, apri, n }: { r: Riga<'pasto'>; apri: Vai['apri'];
 
 export function SchedaNota({ r }: { r: Riga<'nota'> }) {
   const oggi = giornoDi(new Date());
+  // Un consiglio con dentro una sua allergia non si dà. In un pasto già mangiato invece si avvisa e basta.
+  const proposte = (r.d.proposte ?? []).filter(
+    p =>
+      !p.voci.some(v => allergieIn(app.a.profilo(), v.nome, app.a.prendi('alimento', v.alimento)?.d.allergeni).length),
+  );
   return (
     <article className="nota">
       <header>
@@ -333,20 +338,14 @@ export function SchedaNota({ r }: { r: Riga<'nota'> }) {
         </button>
       </header>
       {r.d.risposta && <p>{r.d.risposta}</p>}
-      {r.d.proposte?.map((p, i) => {
+      {proposte.map((p, i) => {
         const s = sommaPasti([{ voci: p.voci } as never]).valori;
-        const no = [
-          ...new Set(
-            p.voci.flatMap(v => allergieIn(app.a.profilo(), v.nome, app.a.prendi('alimento', v.alimento)?.d.allergeni)),
-          ),
-        ];
         return (
           <div className="proposta" key={i}>
             <div>
               <b>{p.titolo}</b>
               <small>{p.voci.map(v => `${n0(v.grammi)} g ${v.nome.split(',')[0].toLowerCase()}`).join(', ')}</small>
               {p.perche && <em>{p.perche}</em>}
-              {no.length > 0 && <small className="no-allergia">Fra le tue allergie: {no.join(', ')}</small>}
             </div>
             <div className="num">
               <b>{kcal(s.energia_kcal)}</b>

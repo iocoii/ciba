@@ -328,7 +328,6 @@ function personaPerAnalisi(a: Archivio, oggi: string) {
     peso_che_vorrei_kg: p.peso_meta,
     kg_a_settimana_voluti: p.ritmo_kg,
     gravidanza_o_allattamento: p.gravidanza,
-    contare_puo_farmi_male: p.delicato,
     lavoro: p.lavoro && LAVORI[p.lavoro],
     passi_in_un_giorno_normale: p.passi_solito,
     sport: p.sport,

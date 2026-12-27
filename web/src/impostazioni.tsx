@@ -275,8 +275,8 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
           );
         })}
       </div>
-      {/* Solo a chi può servire: l'ha detto lui, o lo dicono i suoi giorni. Agli altri sarebbe solo un'ombra. */}
-      {(a.a.profilo().delicato || riguardo(a.a)) && (
+      {/* Solo a chi può servire, quando lo dicono i suoi giorni. Agli altri sarebbe solo un'ombra. */}
+      {riguardo(a.a) && (
         <button className="riguardo piano" onClick={() => apri({ tipo: 'riguardo' })}>
           <HeartHandshake size={24} />
           <span>
@@ -868,35 +868,6 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
             />
           </label>
         )}
-        <label className="interruttore tutto">
-          <span>
-            <b>Contare può farmi male</b>
-            <small>
-              Per chi ha, o ha avuto, un disturbo alimentare: niente obiettivo di calorie e nessuna proposta di
-              dimagrire.
-            </small>
-          </span>
-          <input
-            id="p-delicato"
-            type="checkbox"
-            role="switch"
-            checked={!!p.delicato}
-            onChange={e =>
-              metti(
-                e.target.checked
-                  ? {
-                      delicato: true,
-                      livello: undefined,
-                      ritmo_kg: 0,
-                      energia_kcal: undefined,
-                      obiettivo_fisso: undefined,
-                      peso_meta: undefined,
-                    }
-                  : { delicato: undefined },
-              )
-            }
-          />
-        </label>
         {livello === 'rapido' && (
           <label className="tutto">
             Quanto ti muovi
