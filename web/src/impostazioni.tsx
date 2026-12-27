@@ -30,6 +30,7 @@ import { giornoDi, nuovoId, dataDi, oraDi, ultimoPeso } from '../../nucleo/calco
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
 import { ALLERGENI, ATTIVITA, energiaScelta } from '../../nucleo/persona.ts';
 import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
+import { riguardo } from '../../nucleo/riguardo.ts';
 import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
 import { promptScontrino } from '../../nucleo/prompt.ts';
 import type { Profilo, Riga } from '../../nucleo/tipi.ts';
@@ -273,14 +274,17 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
           );
         })}
       </div>
-      <button className="riguardo piano" onClick={() => apri({ tipo: 'riguardo' })}>
-        <HeartHandshake size={24} />
-        <span>
-          <b>Se il cibo diventa un peso</b>
-          <small>Con chi puoi parlarne</small>
-        </span>
-        <ChevronRight size={18} />
-      </button>
+      {/* Solo a chi può servire: l'ha detto lui, o lo dicono i suoi giorni. Agli altri sarebbe solo un'ombra. */}
+      {(a.a.profilo().delicato || riguardo(a.a)) && (
+        <button className="riguardo piano" onClick={() => apri({ tipo: 'riguardo' })}>
+          <HeartHandshake size={24} />
+          <span>
+            <b>Se il cibo diventa un peso</b>
+            <small>Con chi puoi parlarne</small>
+          </span>
+          <ChevronRight size={18} />
+        </button>
+      )}
     </div>
   );
 }
@@ -608,8 +612,8 @@ function Formato() {
         />
         <Riga
           id="dati"
-          nome="I miei dati da analizzare"
-          dice={`Pasti, totali, movimento e regole per leggerli, ultimi ${g} giorni`}
+          nome="I miei dati per un nutrizionista o un trainer IA"
+          dice={`Chi sei, obiettivi, medie per settimana e ogni giorno con i suoi margini, ultimi ${g} giorni. Sono dati di salute: vanno alla chat in cui li incolli`}
           testo={() => datiPerAnalisi(a.a, g)}
         />
       </div>

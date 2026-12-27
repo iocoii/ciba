@@ -1,13 +1,14 @@
-// Che cosa conviene comprare: parte da quello che manca, da quello che mangi già e da quello che ripeti troppo.
-// Tutto calcolato qui, senza modello: c'è sempre, anche senza rete, e a parità di dati dice sempre la stessa cosa.
+// Che cosa dice il diario di come mangi: gruppi, ripetizioni, quello che scarseggia e quello che supera. Tutto calcolato, senza modello.
+// Che cosa comprare lo decide menu.ts, partendo dai tuoi piatti.
 import { minuscolo } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
 import { dataDi, giornoDi, somma, spostaGiorno } from './calcoli.ts';
 import { completo, obiettivo } from './corpo.ts';
 import { comeComprato, inCasa, stessaCosa, type InCasa } from './dispensa.ts';
 import { allergieIn, rifDi } from './persona.ts';
+import { menu } from './menu.ts';
 import { avanzi, daSola } from './ripete.ts';
-import { GRUPPI, gruppoDi, SCAFFALE, suScaffale, valoriDi, type Gruppo, type Prodotto } from './scaffale.ts';
+import { GRUPPI, gruppoDi, suScaffale, valoriDi, type Gruppo, type Prodotto } from './scaffale.ts';
 import { NUTRIENTI, type Comprato, type Nutriente } from './tipi.ts';
 
 // ---- che cosa mangi ----
@@ -214,14 +215,18 @@ export const ripetuti = (d: Dieta, quota = 0.4) =>
 
 // ---- che cosa non va proposto ----
 /** Da «non mangia pesce» o «è allergico alle noci» scritto fra i ricordi: vale più di qualunque carenza. */
-const DIETE: [RegExp, (p: Prodotto) => boolean][] = [
+const DIETE: [RegExp, (p: Cibi) => boolean][] = [
   [/vegan/, p => ['pesce', 'carne', 'uova', 'latticini'].includes(p.gruppo)],
   [/vegetarian/, p => ['pesce', 'carne'].includes(p.gruppo)],
-  [/celiac|glutine/, p => ['avena', 'pane-integrale', 'pasta-integrale', 'farro', 'couscous'].includes(p.id)],
+  [
+    /celiac|glutine/,
+    p => /avena|\bpan[ei]\b|\bpasta|farro|cous|orzo|\bpizz/i.test(p.nome) && !/senza glutine/i.test(p.nome),
+  ],
 ];
 const NEGA =
   /\bnon (?:mi |gli |le |ci )?(?:piac|mangi|bev|vuol|voglio|toller|sopport|pu[òo]|posso|digeri|am[ao]\b)|(?<!non (?:è|sono|ha|ho) )(?:allerg|intoller)|\bodi[ao]\b|\bevit|schif|detest/;
-export function escluso(a: Archivio, p: Prodotto): boolean {
+type Cibi = Pick<Prodotto, 'id' | 'nome' | 'gruppo' | 'e'>;
+export function escluso(a: Archivio, p: Cibi): boolean {
   if (a.prendi('scarto', p.id) || allergieIn(a.profilo(), p.nome).length) return true;
   for (const r of a.tutte('ricordo')) {
     const t = r.d.testo.toLowerCase();
@@ -244,167 +249,17 @@ export function escluso(a: Archivio, p: Prodotto): boolean {
   return false;
 }
 
-// ---- i consigli ----
-export interface Consiglio {
-  p: Prodotto;
-  punti: number;
-  /** quello che porta di più fra le cose che mancano, per una porzione */ porta: {
-    k: Nutriente;
-    nome: string;
-    q: number;
-    u: string;
-    quota: number;
-  }[];
-  come: string;
-  /** l'ultima volta che è nel diario */ ultima?: string;
-  perche: string;
-}
-/** Quanti giorni su sette conviene trovare ogni gruppo: serve solo a pesare la varietà. */
-const SPESSO: Partial<Record<Gruppo, number>> = {
-  cereali: 7,
-  verdura: 7,
-  frutta: 7,
-  legumi: 3,
-  pesce: 2.5,
-  latticini: 6,
-  uova: 3,
-  carne: 3,
-  noci: 4,
-};
-const seme = (s: string) => {
-  let h = 2166136261;
-  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return ((h >>> 0) % 1000) / 1000;
-};
 const nf = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
 const num = (x: number) => nf.format(x >= 10 ? Math.round(x) : x);
-const lunedi = (g: string) => spostaGiorno(g, -((dataDi(g).getDay() + 6) % 7));
-
-/**
- * Sceglie uno alla volta: dopo ogni scelta quella mancanza pesa meno e il suo gruppo pure, così la lista copre cose diverse
- * invece di proporre sei tipi di legumi. Stessa lista per tutta la settimana, poi cambia un po' anche a parità di dati.
- */
-export function consigli(
-  a: Archivio,
-  adesso = new Date(),
-  quanti = 8,
-  d = dieta(a, giornoDi(adesso)),
-  casa: InCasa[] = inCasa(a, adesso),
-): Consiglio[] {
-  const oggi = giornoDi(adesso),
-    mese = adesso.getMonth() + 1,
-    sett = lunedi(oggi);
-  const n = d.giorni.length;
-  const abituali = d.cibi.map(c => c.nome).join(' | ');
-  const voci: { nome: string; g: string }[] = [];
-  for (const p of a.tutte('pasto'))
-    if (p.d.giorno <= oggi) for (const v of p.d.voci) voci.push({ nome: v.nome.toLowerCase(), g: p.d.giorno });
-  const resta = new Map(d.mancano.map(m => [m.k, m.quota]));
-  const fame = d.energia ? Math.max(0, 1 - d.energia.v / d.energia.rif) : 0;
-  const presi = new Map<Gruppo, number>();
-  const cand = SCAFFALE.filter(
-    p =>
-      !escluso(a, p) &&
-      !casa.some(
-        c =>
-          c.certo >= 0.32 &&
-          (stessaCosa(c.d.nome, p.nome) || (p.e.test(c.d.nome.toLowerCase()) && gruppoDi(c.d.nome) === p.gruppo)),
-      ),
-  ).map(p => {
-    const suoi = voci
-      .filter(v => p.e.test(v.nome) && gruppoDi(v.nome) === p.gruppo)
-      .map(v => v.g)
-      .sort();
-    const recenti = new Set(suoi.filter(g => d.giorni.includes(g))).size;
-    const g = d.gruppi.find(x => x.k === p.gruppo);
-    const freq = n ? (g?.volte ?? 0) / n : 0;
-    const voluto = (SPESSO[p.gruppo] ?? 3) / 7;
-    // Un gruppo che manca sale, uno che c'è già abbastanza scende; lo stesso cibo di sempre scende ancora.
-    const varieta = 0.65 + 0.85 * Math.max(0, Math.min(1, 1 - freq / voluto));
-    const nuovo = 1 - 0.65 * Math.min(1, n ? recenti / Math.min(n, 5) : 0);
-    const stagione = p.mesi && !p.mesi.includes(mese) ? 0.45 : 1;
-    const fatica = p.min <= 5 ? 1 : p.min <= 12 ? 0.94 : p.min <= 25 ? 0.86 : 0.78;
-    return {
-      p,
-      v: valoriDi(p),
-      ultima: suoi.at(-1),
-      m: varieta * nuovo * stagione * fatica * [1, 0.92, 0.78][p.costo - 1] * (0.94 + 0.12 * seme(sett + p.id)),
-    };
-  });
-  const vale = (c: (typeof cand)[number]) => {
-    let s = 0.16;
-    const porta: Consiglio['porta'] = [];
-    for (const m of d.mancano) {
-      const q = ((c.v[m.k] ?? 0) * c.p.g) / 100;
-      const quota = q / m.rif;
-      const r = resta.get(m.k) ?? 0;
-      if (quota <= 0) continue;
-      const utile = Math.min(quota, m.quota) * Math.max(r, 0) * PESO[m.k]!;
-      s += Math.min(utile, 0.32);
-      if (quota >= 0.08)
-        porta.push({
-          k: m.k,
-          nome: minuscolo(m.nome),
-          q,
-          u: m.u,
-          quota: Math.min(quota, 1) * PESO[m.k]! * (0.4 + m.quota),
-        });
-    }
-    const kc = ((c.v.energia_kcal ?? 0) * c.p.g) / 100;
-    s += fame * Math.min(kc / 700, 0.35);
-    return {
-      punti: s * c.m * Math.pow(0.52, presi.get(c.p.gruppo) ?? 0),
-      porta: porta.sort((x, y) => y.quota - x.quota),
-    };
-  };
-  const out: Consiglio[] = [];
-  const liberi = [...cand];
-  while (out.length < quanti && liberi.length) {
-    let i = 0,
-      best = { punti: -1, porta: [] as Consiglio['porta'] };
-    liberi.forEach((c, k) => {
-      const x = vale(c);
-      if (x.punti > best.punti) {
-        best = x;
-        i = k;
-      }
-    });
-    const [c] = liberi.splice(i, 1);
-    presi.set(c.p.gruppo, (presi.get(c.p.gruppo) ?? 0) + 1);
-    for (const m of d.mancano) {
-      const q = ((c.v[m.k] ?? 0) * c.p.g) / 100 / m.rif;
-      resta.set(m.k, Math.max(0, (resta.get(m.k) ?? 0) - q * 0.4));
-    }
-    out.push({
-      p: c.p,
-      punti: best.punti,
-      porta: best.porta.slice(0, 2),
-      ultima: c.ultima,
-      come: (c.p.usi.find(([r]) => !r || r.test(abituali)) ?? c.p.usi.at(-1)!)[1],
-      perche: best.porta.length
-        ? best.porta
-            .slice(0, 2)
-            .map(x => `${num(x.q)} ${x.u} di ${x.nome}`)
-            .join(' e ')
-        : [
-            ((c.v.proteine_g ?? 0) * c.p.g) / 100 >= 8 && `${num(((c.v.proteine_g ?? 0) * c.p.g) / 100)} g di proteine`,
-            `${num(((c.v.energia_kcal ?? 0) * c.p.g) / 100)} kcal`,
-          ]
-            .filter(Boolean)
-            .join(' e '),
-    });
-  }
-  return out;
+/** Quello che non mangia, a partire dal nome che ha nel diario. */
+export function vietato(a: Archivio, nome: string): boolean {
+  const p = suScaffale(nome);
+  if (p) return escluso(a, p);
+  const gruppo = gruppoDi(nome);
+  return escluso(a, { id: '', nome, gruppo, e: /(?!)/ });
 }
 
 // ---- quanto costa ----
-/** L'ultima volta che questo cibo è stato comprato con un prezzo leggibile. */
-export const ultimoPrezzo = (a: Archivio, p: Prodotto): Comprato | undefined =>
-  a
-    .tutte('dispensa')
-    .map(r => r.d)
-    .filter(d => d.prezzo && p.e.test(d.nome.toLowerCase()) && gruppoDi(d.nome) === p.gruppo)
-    .sort((x, y) => (y.giorno + y.ora).localeCompare(x.giorno + x.ora))[0];
 export interface Soldi {
   totale: number;
   volte: number;
@@ -443,20 +298,21 @@ export function soldi(a: Archivio, adesso = new Date()): Soldi | null {
 
 export interface Spesa {
   dieta: Dieta;
-  consigli: Consiglio[];
   casa: InCasa[];
   ripetuti: Cibo[];
 }
-export function spesa(a: Archivio, adesso = new Date(), quanti = 8): Spesa {
+export function spesa(a: Archivio, adesso = new Date()): Spesa {
   const d = dieta(a, giornoDi(adesso));
-  const casa = inCasa(a, adesso);
-  return { dieta: d, casa, ripetuti: ripetuti(d), consigli: consigli(a, adesso, quanti, d, casa) };
+  return { dieta: d, casa: inCasa(a, adesso), ripetuti: ripetuti(d) };
 }
 
+/** I gruppi di cui vale la pena dire che mancano. */
+const SANI = new Set<Gruppo>(['cereali', 'verdura', 'frutta', 'legumi', 'pesce', 'latticini', 'uova', 'carne', 'noci']);
 const lista = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`);
 /** Per il cervello e per gli agenti: poche righe, con scritto quanto fidarsi. */
 export function spesaParole(a: Archivio, adesso = new Date()): string {
-  const s = spesa(a, adesso, 6);
+  const s = spesa(a, adesso);
+  const m = menu(a, adesso);
   // Chi ha appena fatto la spesa e non ha ancora segnato un pasto ha già qualcosa in casa di cui parlare.
   if (!s.dieta.giorni.length && !s.casa.length) return '';
   const vecchio = s.dieta.vecchia ? ` (ma l'ultimo giorno segnato è il ${s.dieta.giorni.at(-1)})` : '';
@@ -471,11 +327,10 @@ export function spesaParole(a: Archivio, adesso = new Date()): string {
     s.ripetuti.length &&
       `Ripete molto: ${lista(s.ripetuti.slice(0, 6).map(c => `${c.nome} (${c.giorni} giorni su ${s.dieta.giorni.length})`))}.`,
     s.dieta.giorni.length &&
-      s.dieta.gruppi.some(g => !g.volte && SPESSO[g.k]) &&
-      `Mai segnati in questi giorni: ${lista(s.dieta.gruppi.filter(g => !g.volte && SPESSO[g.k]).map(g => g.nome.toLowerCase()))}.`,
-    s.dieta.giorni.length &&
-      s.consigli.length &&
-      `Da comprare l'app consiglia: ${lista(s.consigli.map(c => c.p.nome.toLowerCase()))}.`,
+      s.dieta.gruppi.some(g => !g.volte && SANI.has(g.k)) &&
+      `Mai segnati in questi giorni: ${lista(s.dieta.gruppi.filter(g => !g.volte && SANI.has(g.k)).map(g => g.nome.toLowerCase()))}.`,
+    m &&
+      `Per i prossimi ${m.giorni} giorni l'app ha composto questi suoi piatti: ${lista(m.piatti.map(x => `${x.p.titolo}${x.volte > 1 ? ` (${x.volte} volte)` : ''}`))}. Da comprare: ${lista(m.compra.map(c => `${c.nome.toLowerCase()} ${c.grammi} g`))}.`,
     s.casa.length &&
       `Forse in casa (indicativo, può essere già finito): ${lista(s.casa.map(c => `${c.d.nome.toLowerCase()}${c.dice === 'c’è' ? '' : ` (${c.dice})`}`))}.`,
     s.casa.some(c => c.presto) &&

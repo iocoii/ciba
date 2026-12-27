@@ -9,7 +9,7 @@ import { dataBreve, Foglio, kcal, n0, n1 } from './pezzi.tsx';
 import { Giorni, MacroGiorni, raccogli, Scheda, type Mira } from './grafici.tsx';
 import { Conto } from './periodi.tsx';
 import { periodo } from '../../nucleo/periodo.ts';
-import { Idee, Strisce, Troppo, Varieta } from './spesa.tsx';
+import { Strisce, Troppo, Varieta } from './spesa.tsx';
 import { SchedaInvio, SchedaNota } from './oggi.tsx';
 import { vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
@@ -182,12 +182,6 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
               </Scheda>
             )}
           </div>
-          {a.conSpesa() && s.consigli.length > 0 && (
-            <section className="gruppo">
-              <h2>Per la prossima</h2>
-              <Idee l={s.consigli} />
-            </section>
-          )}
         </>
       )}
     </Foglio>

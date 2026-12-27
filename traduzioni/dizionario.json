@@ -13362,13 +13362,6 @@
 "de": "Man verliert Muskeln, auch am Herzen. Die Knochen werden schwächer, die Abwehr lässt nach, die Periode kann ausbleiben, man friert ständig und der Kopf kreist ums Essen. Es ist heilbar, und je früher man anfängt, desto besser. Iss nicht plötzlich wieder sehr viel: Nach einer Hungerphase gehört das in ärztliche Begleitung.",
 "fr": "On perd du muscle, même celui du cœur. Les os s’affaiblissent, les défenses baissent, les règles peuvent s’arrêter, on a toujours froid et la tête tourne autour de la nourriture. On peut guérir, et plus tôt on commence, mieux c’est. Ne te remets pas à manger beaucoup d’un coup : après une période de jeûne, ça se fait avec un médecin."
 },
-"Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Analizzali.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6}{7} CHE COSA VOGLIO Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano. ```json {8} ```": {
-"it": "Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Analizzali.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6}{7} CHE COSA VOGLIO Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano. ```json {8} ```",
-"en": "These are my food and movement data from {0} to {1}, exported by my Ciba app on {2}. Analyse them.{3} HOW TO READ THEM - Missing days, or days with meals \"nessuno registrato\", have no data: they aren’t fasts and don’t enter the averages. - \"completo\": false means that day is missing some meal: it says what I ate, not how much. Averages are only over complete days. - \"obiettivo_kcal\" changes with that day’s movement. - Many amounts are estimates: where there is a range, the true value is in there. Don’t draw conclusions from differences smaller than the uncertainty. - \"totali_incompleti\" lists the values that are unknown for some food: the real total is higher. - \"bevuto_ml\" and \"caffeina\" are only on the days I logged them. - \"band\" comes from a smart band: steps, movement kcal, sleep in minutes and times, heart rate. With few \"ore_al_polso\" steps and kcal are lower than real.{4} - My goals: {5} a day.{6}{7} WHAT I WANT What is really visible in the numbers, what is missing most often and which foods it depends on, whether food, movement and sleep move together, and two or three concrete, cheap and quick changes. No judgement, and tell me when the data isn’t enough. ```json {8} ```",
-"es": "Estos son mis datos alimentarios y de movimiento del {0} al {1}, exportados por mi app Ciba el {2}. Analízalos.{3} CÓMO LEERLOS - Los días que faltan, o con comidas \"ninguno registrado\", no tienen datos: no son ayunos y no entran en las medias. - \"completo\": false quiere decir que ese día falta alguna comida: dice qué he comido, no cuánto. Las medias se hacen solo con los días completos. - \"obiettivo_kcal\" cambia con el movimiento de ese día. - Muchas cantidades son estimaciones: donde hay un intervalo, el valor real está ahí dentro. No saques conclusiones de diferencias más pequeñas que la incertidumbre. - \"totali_incompleti\" enumera los valores que para algún alimento no se conocen: el total real es más alto. - \"bevuto_ml\" y \"caffeina\" solo están en los días en que los registré. - \"band\" viene de una smart band: pasos, kcal de movimiento, sueño en minutos y horarios, pulso. Con pocas \"ore_al_polso\" los pasos y las kcal son más bajos que el real.{4} - Mis objetivos: {5} al día.{6}{7} QUÉ QUIERO Qué se ve de verdad en los números, qué falta más a menudo y de qué alimentos depende, si comida, movimiento y sueño se mueven juntos, y dos o tres cambios concretos, económicos y rápidos. Sin juicios, y dime cuándo los datos no bastan. ```json {8} ```",
-"de": "Das sind meine Ernährungs- und Bewegungsdaten vom {0} bis {1}, exportiert von meiner Ciba-App am {2}. Analysiere sie.{3} WIE MAN SIE LIEST - Fehlende Tage oder Tage mit Mahlzeiten \"keiner erfasst\" haben keine Daten: Sie sind keine Fastentage und gehen nicht in die Durchschnitte ein. - \"completo\": false bedeutet, dass an dem Tag eine Mahlzeit fehlt: Es sagt, was ich gegessen habe, nicht wie viel. Durchschnitte gibt es nur über komplette Tage. - \"obiettivo_kcal\" ändert sich mit der Bewegung jenes Tages. - Viele Mengen sind Schätzungen: Wo es einen Bereich gibt, liegt der wahre Wert darin. Ziehe keine Schlüsse aus Unterschieden, die kleiner als die Unsicherheit sind. - \"totali_incompleti\" listet die Werte, die für ein Lebensmittel nicht bekannt sind: Die wahre Summe ist höher. - \"bevuto_ml\" und \"caffeina\" gibt es nur an den Tagen, an denen ich sie erfasst habe. - \"band\" kommt von einem Smartband: Schritte, Bewegungskcal, Schlaf in Minuten und Uhrzeiten, Puls. Bei wenigen \"ore_al_polso\" sind Schritte und kcal niedriger als echt.{4} - Meine Ziele: {5} am Tag.{6}{7} WAS ICH WILL Was in den Zahlen wirklich zu sehen ist, was am häufigsten fehlt und von welchen Lebensmitteln es abhängt, ob Essen, Bewegung und Schlaf sich zusammen bewegen, und zwei oder drei konkrete, günstige und schnelle Änderungen. Ohne Wertung, und sag mir, wann die Daten nicht reichen. ```json {8} ```",
-"fr": "Voici mes données alimentaires et de mouvement du {0} au {1}, exportées par mon app Ciba le {2}. Analyse-les.{3} COMMENT LES LIRE - Les jours manquants, ou avec des repas « aucun enregistré », sont sans données : ce ne sont pas des jeûnes et ils n’entrent pas dans les moyennes. - \"completo\": false veut dire que ce jour-là il manque un repas : ça dit ce que j’ai mangé, pas combien. Les moyennes se font seulement sur les jours complets. - \"obiettivo_kcal\" change avec le mouvement de ce jour-là. - Beaucoup de quantités sont des estimations : là où il y a un intervalle, la valeur vraie est dedans. Ne tire pas de conclusions de différences plus petites que l’incertitude. - \"totali_incompleti\" liste les valeurs qui ne sont pas connues pour un aliment : le total vrai est plus élevé. - \"bevuto_ml\" et \"caffeina\" ne sont que les jours où je les ai notés. - \"band\" vient d’un bracelet connecté : pas, kcal de mouvement, sommeil en minutes et horaires, pouls. Avec peu de \"ore_al_polso\" les pas et les kcal sont plus bas que le vrai.{4} - Mes objectifs : {5} par jour.{6}{7} CE QUE JE VEUX Ce qu’on voit vraiment dans les chiffres, ce qui manque le plus souvent et de quels aliments ça dépend, si nourriture, mouvement et sommeil bougent ensemble, et deux ou trois changements concrets, économiques et rapides. Sans jugement, et dis-moi quand les données ne suffisent pas. ```json {8} ```"
-},
 "Non propormi di dimagrire, tagliare calorie o saltare pasti.": {
 "it": "Non propormi di dimagrire, tagliare calorie o saltare pasti.",
 "en": "Don’t suggest that I lose weight, cut calories or skip meals.",
@@ -14334,5 +14327,236 @@
 "es": "Cuánta tomas, cuánta sigue en tu cuerpo y hasta qué hora no te quita el sueño. Apagada desaparece: los datos quedan.",
 "de": "Wie viel du nimmst, wie viel noch wirkt und bis wann es dich keinen Schlaf kostet. Ausgeschaltet verschwindet es: Die Daten bleiben.",
 "fr": "Combien tu en prends, combien il en reste dans le corps et jusqu’à quelle heure ça ne gêne pas ton sommeil. Désactivée, elle disparaît : les données restent."
+},
+"I miei dati per un nutrizionista o un trainer IA": {
+"it": "I miei dati per un nutrizionista o un trainer IA",
+"en": "My data for an AI nutritionist or trainer",
+"es": "Mis datos para un nutricionista o entrenador IA",
+"de": "Meine Daten für KI-Ernährungsberatung oder -Training",
+"fr": "Mes données pour un nutritionniste ou un coach IA"
+},
+"Chi sei, obiettivi, medie per settimana e ogni giorno con i suoi margini, ultimi {0} giorni. Sono dati di salute: vanno alla chat in cui li incolli": {
+"it": "Chi sei, obiettivi, medie per settimana e ogni giorno con i suoi margini, ultimi {0} giorni. Sono dati di salute: vanno alla chat in cui li incolli",
+"en": "Who you are, goals, weekly averages and each day with its margins, last {0} days. This is health data: it goes to the chat you paste it into",
+"es": "Quién eres, objetivos, medias por semana y cada día con sus márgenes, últimos {0} días. Son datos de salud: van al chat donde los pegues",
+"de": "Wer du bist, Ziele, Wochendurchschnitte und jeder Tag mit seinen Spannen, letzte {0} Tage. Das sind Gesundheitsdaten: Sie gehen an den Chat, in den du sie einfügst",
+"fr": "Qui tu es, objectifs, moyennes par semaine et chaque jour avec ses marges, {0} derniers jours. Ce sont des données de santé : elles vont au chat où tu les colles"
+},
+"Scrivi che cosa ti serve, oppure falla scrivere ai tuoi piatti, qui sotto.": {
+"it": "Scrivi che cosa ti serve, oppure falla scrivere ai tuoi piatti, qui sotto.",
+"en": "Write what you need, or let your own meals write it, below.",
+"es": "Escribe lo que necesitas, o deja que la escriban tus platos, aquí abajo.",
+"de": "Schreib auf, was du brauchst, oder lass es deine Gerichte unten schreiben.",
+"fr": "Écris ce qu’il te faut, ou laisse tes plats l’écrire, ci-dessous."
+},
+"come spuntino": {
+"it": "come spuntino",
+"en": "as a snack",
+"es": "como tentempié",
+"de": "als Snack",
+"fr": "en collation"
+},
+"La spesa dai tuoi piatti": {
+"it": "La spesa dai tuoi piatti",
+"en": "Shopping from your own meals",
+"es": "La compra a partir de tus platos",
+"de": "Einkauf aus deinen Gerichten",
+"fr": "Les courses d’après tes plats"
+},
+"Hai tolto tutti i piatti che potevo usare.": {
+"it": "Hai tolto tutti i piatti che potevo usare.",
+"en": "You removed every meal I could use.",
+"es": "Has quitado todos los platos que podía usar.",
+"de": "Du hast alle Gerichte entfernt, die ich nutzen konnte.",
+"fr": "Tu as retiré tous les plats que je pouvais utiliser."
+},
+"Segna almeno tre pranzi o cene diversi. Da lì Ciba compone i prossimi giorni con quello che mangi davvero, e scrive la lista con le quantità.": {
+"it": "Segna almeno tre pranzi o cene diversi. Da lì Ciba compone i prossimi giorni con quello che mangi davvero, e scrive la lista con le quantità.",
+"en": "Log at least three different lunches or dinners. From there Ciba puts together the next few days with what you really eat, and writes the list with the amounts.",
+"es": "Registra al menos tres comidas o cenas distintas. A partir de ahí Ciba compone los próximos días con lo que comes de verdad y escribe la lista con las cantidades.",
+"de": "Erfasse mindestens drei verschiedene Mittag- oder Abendessen. Daraus stellt Ciba die nächsten Tage mit dem zusammen, was du wirklich isst, und schreibt die Liste mit den Mengen.",
+"fr": "Note au moins trois déjeuners ou dîners différents. À partir de là, Ciba compose les prochains jours avec ce que tu manges vraiment, et écrit la liste avec les quantités."
+},
+"Ricomincia": {
+"it": "Ricomincia",
+"en": "Start over",
+"es": "Empezar de nuevo",
+"de": "Neu anfangen",
+"fr": "Recommencer"
+},
+"Piatti che hai già mangiato, combinati per avvicinarsi ai tuoi obiettivi.": {
+"it": "Piatti che hai già mangiato, combinati per avvicinarsi ai tuoi obiettivi.",
+"en": "Meals you have already eaten, combined to get closer to your goals.",
+"es": "Platos que ya has comido, combinados para acercarse a tus objetivos.",
+"de": "Gerichte, die du schon gegessen hast, so kombiniert, dass sie deinen Zielen näher kommen.",
+"fr": "Des plats que tu as déjà mangés, combinés pour se rapprocher de tes objectifs."
+},
+"Piatti che hai già mangiato, combinati per variare e per non farti mancare proteine e fibra.": {
+"it": "Piatti che hai già mangiato, combinati per variare e per non farti mancare proteine e fibra.",
+"en": "Meals you have already eaten, combined for variety and enough protein and fibre.",
+"es": "Platos que ya has comido, combinados para variar y para que no te falten proteínas ni fibra.",
+"de": "Gerichte, die du schon gegessen hast, kombiniert für Abwechslung und genug Protein und Ballaststoffe.",
+"fr": "Des plats que tu as déjà mangés, combinés pour varier et ne pas manquer de protéines ni de fibres."
+},
+"Al giorno: {0} kcal, {1} g di proteine, {2} g di fibra": {
+"it": "Al giorno: {0} kcal, {1} g di proteine, {2} g di fibra",
+"en": "Per day: {0} kcal, {1} g protein, {2} g fibre",
+"es": "Al día: {0} kcal, {1} g de proteínas, {2} g de fibra",
+"de": "Pro Tag: {0} kcal, {1} g Protein, {2} g Ballaststoffe",
+"fr": "Par jour : {0} kcal, {1} g de protéines, {2} g de fibres"
+},
+"Al giorno: {0} g di proteine, {1} g di fibra": {
+"it": "Al giorno: {0} g di proteine, {1} g di fibra",
+"en": "Per day: {0} g protein, {1} g fibre",
+"es": "Al día: {0} g de proteínas, {1} g de fibra",
+"de": "Pro Tag: {0} g Protein, {1} g Ballaststoffe",
+"fr": "Par jour : {0} g de protéines, {1} g de fibres"
+},
+"Mettine un altro": {
+"it": "Mettine un altro",
+"en": "Swap it",
+"es": "Pon otro",
+"de": "Austauschen",
+"fr": "En mettre un autre"
+},
+"Non usarlo più": {
+"it": "Non usarlo più",
+"en": "Don’t use it again",
+"es": "No usarlo más",
+"de": "Nicht mehr verwenden",
+"fr": "Ne plus l’utiliser"
+},
+"Con i tuoi piatti la fibra arriva a {0} g su {1}.": {
+"it": "Con i tuoi piatti la fibra arriva a {0} g su {1}.",
+"en": "With your meals fibre gets to {0} g out of {1}.",
+"es": "Con tus platos la fibra llega a {0} g de {1}.",
+"de": "Mit deinen Gerichten kommst du auf {0} g Ballaststoffe von {1}.",
+"fr": "Avec tes plats, les fibres arrivent à {0} g sur {1}."
+},
+"Con i tuoi piatti le proteine arrivano a {0} g su {1}.": {
+"it": "Con i tuoi piatti le proteine arrivano a {0} g su {1}.",
+"en": "With your meals protein gets to {0} g out of {1}.",
+"es": "Con tus platos las proteínas llegan a {0} g de {1}.",
+"de": "Mit deinen Gerichten kommst du auf {0} g Protein von {1}.",
+"fr": "Avec tes plats, les protéines arrivent à {0} g sur {1}."
+},
+"Fra le cose che mangi già, quella che aiuta di più è {0}: {1} g ogni {2} g.": {
+"it": "Fra le cose che mangi già, quella che aiuta di più è {0}: {1} g ogni {2} g.",
+"en": "Of the things you already eat, the one that helps most is {0}: {1} g in every {2} g.",
+"es": "De lo que ya comes, lo que más ayuda es {0}: {1} g por cada {2} g.",
+"de": "Von dem, was du schon isst, hilft am meisten {0}: {1} g je {2} g.",
+"fr": "Parmi ce que tu manges déjà, ce qui aide le plus : {0}, {1} g pour {2} g."
+},
+"Fra le cose che mangi non ce n’è una che ne porti molta: di solito sta in legumi, verdura e cereali integrali.": {
+"it": "Fra le cose che mangi non ce n’è una che ne porti molta: di solito sta in legumi, verdura e cereali integrali.",
+"en": "None of the things you eat has much of it: it is usually in pulses, vegetables and whole grains.",
+"es": "Nada de lo que comes aporta mucha: suele estar en legumbres, verdura y cereales integrales.",
+"de": "Nichts von dem, was du isst, liefert viel davon: Meist stecken sie in Hülsenfrüchten, Gemüse und Vollkorn.",
+"fr": "Rien de ce que tu manges n’en apporte beaucoup : il y en a surtout dans les légumineuses, les légumes et les céréales complètes."
+},
+"Fra le cose che mangi non ce n’è una che ne porti molte: di solito stanno in uova, pesce, carne, legumi e yogurt.": {
+"it": "Fra le cose che mangi non ce n’è una che ne porti molte: di solito stanno in uova, pesce, carne, legumi e yogurt.",
+"en": "None of the things you eat has much of it: it is usually in eggs, fish, meat, pulses and yogurt.",
+"es": "Nada de lo que comes aporta muchas: suelen estar en huevos, pescado, carne, legumbres y yogur.",
+"de": "Nichts von dem, was du isst, liefert viel davon: Meist steckt es in Eiern, Fisch, Fleisch, Hülsenfrüchten und Joghurt.",
+"fr": "Rien de ce que tu manges n’en apporte beaucoup : il y en a surtout dans les œufs, le poisson, la viande, les légumineuses et le yaourt."
+},
+"Mettilo in lista": {
+"it": "Mettilo in lista",
+"en": "Add to list",
+"es": "Ponlo en la lista",
+"de": "Auf die Liste",
+"fr": "Mettre sur la liste"
+},
+"È tutto in lista": {
+"it": "È tutto in lista",
+"en": "It’s all on the list",
+"es": "Está todo en la lista",
+"de": "Alles steht auf der Liste",
+"fr": "Tout est sur la liste"
+},
+"Metti in lista una cosa": {
+"it": "Metti in lista una cosa",
+"en": "Add one item to the list",
+"es": "Poner una cosa en la lista",
+"de": "Eine Sache auf die Liste",
+"fr": "Mettre une chose sur la liste"
+},
+"Metti in lista {0} cose": {
+"it": "Metti in lista {0} cose",
+"en": "Add {0} items to the list",
+"es": "Poner {0} cosas en la lista",
+"de": "{0} Sachen auf die Liste",
+"fr": "Mettre {0} choses sur la liste"
+},
+"Forse in casa hai già: {0}.": {
+"it": "Forse in casa hai già: {0}.",
+"en": "You may already have at home: {0}.",
+"es": "Quizá ya tienes en casa: {0}.",
+"de": "Vielleicht schon zu Hause: {0}.",
+"fr": "Tu as peut-être déjà chez toi : {0}."
+},
+"Controlla di avere: {0}.": {
+"it": "Controlla di avere: {0}.",
+"en": "Check you have: {0}.",
+"es": "Comprueba que tienes: {0}.",
+"de": "Prüf, ob du das hast: {0}.",
+"fr": "Vérifie que tu as : {0}."
+},
+"Ricomponi da capo": {
+"it": "Ricomponi da capo",
+"en": "Put it together again",
+"es": "Volver a componer",
+"de": "Neu zusammenstellen",
+"fr": "Recomposer depuis le début"
+},
+"Piatti che non uso": {
+"it": "Piatti che non uso",
+"en": "Meals I don’t use",
+"es": "Platos que no uso",
+"de": "Gerichte, die ich nicht verwende",
+"fr": "Plats que je n’utilise pas"
+},
+"in piedi": {
+"it": "in piedi",
+"en": "standing",
+"es": "de pie",
+"de": "im Stehen",
+"fr": "debout"
+},
+"Per i prossimi {0} giorni l'app ha composto questi suoi piatti: {1}. Da comprare: {2}.": {
+"it": "Per i prossimi {0} giorni l'app ha composto questi suoi piatti: {1}. Da comprare: {2}.",
+"en": "For the next {0} days the app put together these meals of theirs: {1}. To buy: {2}.",
+"es": "Para los próximos {0} días la app ha compuesto estos platos suyos: {1}. Para comprar: {2}.",
+"de": "Für die nächsten {0} Tage hat die App diese eigenen Gerichte zusammengestellt: {1}. Einzukaufen: {2}.",
+"fr": "Pour les {0} prochains jours, l’app a composé ces plats à elle ou lui : {1}. À acheter : {2}."
+},
+"Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Usali per farmi da nutrizionista e da personal trainer.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"persona\" dice chi sono e che cosa voglio. \"consumo_misurato\", se c'è, viene da quanto ho mangiato e da come si è mosso il peso: per me vale più di una formula. - \"settimane\" ha le medie già calcolate, solo sui giorni completi: parti da lì e non rifare le somme a mente. I giorni servono per capire il perché. - \"margini\" dice fra quanto e quanto può stare il totale del giorno, per calorie e macronutrienti. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6}{7} CHE COSA VOGLIO 1. Che cosa si vede davvero nei numeri: che cosa manca più spesso, da quali alimenti dipende, e se cibo, movimento, sonno e peso si muovono insieme. 2. Due o tre cambiamenti a tavola, concreti, economici e veloci, partendo dai piatti che mangio già. 3. Come allenarmi la prossima settimana, partendo da quello che faccio adesso e da come mangio e dormo. Distingui quello che i dati mostrano da quello che supponi. Se per un consiglio ti manca qualcosa, come un infortunio, una malattia, un farmaco, il tempo che ho o gli attrezzi, chiedimelo prima. Dimmi quando i dati non bastano, e quando la cosa è da medico o da dietista. Senza giudizi. Dopo la prima risposta continuo a farti domande. ```json {8} ```": {
+"it": "Questi sono i miei dati alimentari e di movimento dal {0} al {1}, esportati dalla mia app Ciba il {2}. Usali per farmi da nutrizionista e da personal trainer.{3} COME LEGGERLI - I giorni che mancano, o con pasti \"nessuno registrato\", sono senza dati: non sono digiuni e non entrano nelle medie. - \"completo\": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi. - \"persona\" dice chi sono e che cosa voglio. \"consumo_misurato\", se c'è, viene da quanto ho mangiato e da come si è mosso il peso: per me vale più di una formula. - \"settimane\" ha le medie già calcolate, solo sui giorni completi: parti da lì e non rifare le somme a mente. I giorni servono per capire il perché. - \"margini\" dice fra quanto e quanto può stare il totale del giorno, per calorie e macronutrienti. - \"obiettivo_kcal\" cambia con il movimento di quel giorno. - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza. - \"totali_incompleti\" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto. - \"bevuto_ml\" e \"caffeina\" ci sono solo nei giorni in cui li ho segnati. - \"band\" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche \"ore_al_polso\" passi e kcal sono più bassi del vero.{4} - I miei obiettivi: {5} al giorno.{6}{7} CHE COSA VOGLIO 1. Che cosa si vede davvero nei numeri: che cosa manca più spesso, da quali alimenti dipende, e se cibo, movimento, sonno e peso si muovono insieme. 2. Due o tre cambiamenti a tavola, concreti, economici e veloci, partendo dai piatti che mangio già. 3. Come allenarmi la prossima settimana, partendo da quello che faccio adesso e da come mangio e dormo. Distingui quello che i dati mostrano da quello che supponi. Se per un consiglio ti manca qualcosa, come un infortunio, una malattia, un farmaco, il tempo che ho o gli attrezzi, chiedimelo prima. Dimmi quando i dati non bastano, e quando la cosa è da medico o da dietista. Senza giudizi. Dopo la prima risposta continuo a farti domande. ```json {8} ```",
+"en": "These are my food and movement data from {0} to {1}, exported by my Ciba app on {2}. Use them to be my nutritionist and personal trainer.{3} HOW TO READ THEM - Missing days, or days with meals \"nessuno registrato\", have no data: they aren’t fasts and don’t enter the averages. - \"completo\": false means that day is missing some meal: it says what I ate, not how much. Averages are only over complete days. - \"persona\" says who I am and what I want. \"consumo_misurato\", if present, comes from how much I ate and how my weight moved: for me it is worth more than a formula. - \"settimane\" has the averages already worked out, over complete days only: start there and don’t redo the sums in your head. The days are there to understand why. - \"margini\" says between which values the day’s total can be, for calories and macronutrients. - \"obiettivo_kcal\" changes with that day’s movement. - Many amounts are estimates: where there is a range, the true value is in there. Don’t draw conclusions from differences smaller than the uncertainty. - \"totali_incompleti\" lists the values that are unknown for some food: the real total is higher. - \"bevuto_ml\" and \"caffeina\" are only on the days I logged them. - \"band\" comes from a smart band: steps, movement kcal, sleep in minutes and times, heart rate. With few \"ore_al_polso\" steps and kcal are lower than real.{4} - My goals: {5} a day.{6}{7} WHAT I WANT 1. What is really visible in the numbers: what is missing most often, which foods it depends on, and whether food, movement, sleep and weight move together. 2. Two or three concrete, cheap and quick changes at the table, starting from the meals I already eat. 3. How to train next week, starting from what I do now and from how I eat and sleep. Separate what the data shows from what you assume. If you need something for a piece of advice, such as an injury, an illness, a medicine, the time I have or the equipment, ask me first. Tell me when the data isn’t enough, and when it is a matter for a doctor or a dietitian. No judgement. After the first answer I will keep asking you questions. ```json {8} ```",
+"es": "Estos son mis datos alimentarios y de movimiento del {0} al {1}, exportados por mi app Ciba el {2}. Úsalos para ser mi nutricionista y mi entrenador personal.{3} CÓMO LEERLOS - Los días que faltan, o con comidas \"ninguno registrado\", no tienen datos: no son ayunos y no entran en las medias. - \"completo\": false quiere decir que ese día falta alguna comida: dice qué he comido, no cuánto. Las medias se hacen solo con los días completos. - \"persona\" dice quién soy y qué quiero. \"consumo_misurato\", si está, sale de cuánto he comido y de cómo se ha movido el peso: para mí vale más que una fórmula. - \"settimane\" tiene las medias ya calculadas, solo con los días completos: parte de ahí y no rehagas las sumas de cabeza. Los días sirven para entender el porqué. - \"margini\" dice entre qué valores puede estar el total del día, en calorías y macronutrientes. - \"obiettivo_kcal\" cambia con el movimiento de ese día. - Muchas cantidades son estimaciones: donde hay un intervalo, el valor real está ahí dentro. No saques conclusiones de diferencias más pequeñas que la incertidumbre. - \"totali_incompleti\" enumera los valores que para algún alimento no se conocen: el total real es más alto. - \"bevuto_ml\" y \"caffeina\" solo están en los días en que los registré. - \"band\" viene de una smart band: pasos, kcal de movimiento, sueño en minutos y horarios, pulso. Con pocas \"ore_al_polso\" los pasos y las kcal son más bajos que el real.{4} - Mis objetivos: {5} al día.{6}{7} QUÉ QUIERO 1. Qué se ve de verdad en los números: qué falta más a menudo, de qué alimentos depende y si comida, movimiento, sueño y peso se mueven juntos. 2. Dos o tres cambios en la mesa, concretos, económicos y rápidos, partiendo de los platos que ya como. 3. Cómo entrenar la próxima semana, partiendo de lo que hago ahora y de cómo como y duermo. Distingue lo que muestran los datos de lo que supones. Si para un consejo te falta algo, como una lesión, una enfermedad, un medicamento, el tiempo que tengo o el material, pregúntamelo antes. Dime cuándo los datos no bastan y cuándo es cosa de un médico o de un dietista. Sin juicios. Después de la primera respuesta seguiré haciéndote preguntas. ```json {8} ```",
+"de": "Das sind meine Ernährungs- und Bewegungsdaten vom {0} bis {1}, exportiert von meiner Ciba-App am {2}. Nutze sie, um mich bei Ernährung und Training zu beraten.{3} WIE MAN SIE LIEST - Fehlende Tage oder Tage mit Mahlzeiten \"keiner erfasst\" haben keine Daten: Sie sind keine Fastentage und gehen nicht in die Durchschnitte ein. - \"completo\": false bedeutet, dass an dem Tag eine Mahlzeit fehlt: Es sagt, was ich gegessen habe, nicht wie viel. Durchschnitte gibt es nur über komplette Tage. - \"persona\" sagt, wer ich bin und was ich will. \"consumo_misurato\", falls vorhanden, kommt aus dem, was ich gegessen habe, und dem Verlauf des Gewichts: Für mich zählt das mehr als eine Formel. - \"settimane\" enthält die fertigen Durchschnitte, nur über komplette Tage: Geh davon aus und rechne die Summen nicht im Kopf nach. Die Tage helfen, das Warum zu verstehen. - \"margini\" sagt, zwischen welchen Werten die Tagessumme liegen kann, für Kalorien und Makronährstoffe. - \"obiettivo_kcal\" ändert sich mit der Bewegung jenes Tages. - Viele Mengen sind Schätzungen: Wo es einen Bereich gibt, liegt der wahre Wert darin. Ziehe keine Schlüsse aus Unterschieden, die kleiner als die Unsicherheit sind. - \"totali_incompleti\" listet die Werte, die für ein Lebensmittel nicht bekannt sind: Die wahre Summe ist höher. - \"bevuto_ml\" und \"caffeina\" gibt es nur an den Tagen, an denen ich sie erfasst habe. - \"band\" kommt von einem Smartband: Schritte, Bewegungskcal, Schlaf in Minuten und Uhrzeiten, Puls. Bei wenigen \"ore_al_polso\" sind Schritte und kcal niedriger als echt.{4} - Meine Ziele: {5} am Tag.{6}{7} WAS ICH WILL 1. Was in den Zahlen wirklich zu sehen ist: was am häufigsten fehlt, von welchen Lebensmitteln es abhängt und ob sich Essen, Bewegung, Schlaf und Gewicht gemeinsam verändern. 2. Zwei oder drei konkrete, günstige und schnelle Änderungen beim Essen, ausgehend von den Gerichten, die ich schon esse. 3. Wie ich nächste Woche trainieren soll, ausgehend davon, was ich jetzt mache und wie ich esse und schlafe. Trenne, was die Daten zeigen, von dem, was du vermutest. Wenn dir für einen Rat etwas fehlt, etwa eine Verletzung, eine Krankheit, ein Medikament, meine Zeit oder die Geräte, frag mich vorher. Sag mir, wann die Daten nicht reichen und wann es Sache einer Arztpraxis oder Ernährungsberatung ist. Ohne Wertung. Nach der ersten Antwort stelle ich weitere Fragen. ```json {8} ```",
+"fr": "Voici mes données alimentaires et de mouvement du {0} au {1}, exportées par mon app Ciba le {2}. Sers-t’en pour être mon nutritionniste et mon coach sportif.{3} COMMENT LES LIRE - Les jours manquants, ou avec des repas « aucun enregistré », sont sans données : ce ne sont pas des jeûnes et ils n’entrent pas dans les moyennes. - \"completo\": false veut dire que ce jour-là il manque un repas : ça dit ce que j’ai mangé, pas combien. Les moyennes se font seulement sur les jours complets. - \"persona\" dit qui je suis et ce que je veux. \"consumo_misurato\", s’il est là, vient de ce que j’ai mangé et de l’évolution du poids : pour moi ça vaut plus qu’une formule. - \"settimane\" contient les moyennes déjà calculées, seulement sur les jours complets : pars de là et ne refais pas les sommes de tête. Les jours servent à comprendre pourquoi. - \"margini\" dit entre quelles valeurs peut se trouver le total du jour, pour les calories et les macronutriments. - \"obiettivo_kcal\" change avec le mouvement de ce jour-là. - Beaucoup de quantités sont des estimations : là où il y a un intervalle, la valeur vraie est dedans. Ne tire pas de conclusions de différences plus petites que l’incertitude. - \"totali_incompleti\" liste les valeurs qui ne sont pas connues pour un aliment : le total vrai est plus élevé. - \"bevuto_ml\" et \"caffeina\" ne sont que les jours où je les ai notés. - \"band\" vient d’un bracelet connecté : pas, kcal de mouvement, sommeil en minutes et horaires, pouls. Avec peu de \"ore_al_polso\" les pas et les kcal sont plus bas que le vrai.{4} - Mes objectifs : {5} par jour.{6}{7} CE QUE JE VEUX 1. Ce qu’on voit vraiment dans les chiffres : ce qui manque le plus souvent, de quels aliments ça dépend, et si nourriture, mouvement, sommeil et poids bougent ensemble. 2. Deux ou trois changements à table, concrets, économiques et rapides, en partant des plats que je mange déjà. 3. Comment m’entraîner la semaine prochaine, en partant de ce que je fais maintenant et de comment je mange et dors. Sépare ce que les données montrent de ce que tu supposes. S’il te manque quelque chose pour un conseil, comme une blessure, une maladie, un médicament, le temps que j’ai ou le matériel, demande-le-moi d’abord. Dis-moi quand les données ne suffisent pas, et quand c’est du ressort d’un médecin ou d’un diététicien. Sans jugement. Après la première réponse, je continuerai à te poser des questions. ```json {8} ```"
+},
+"a colazione": {
+"it": "a colazione",
+"en": "for breakfast",
+"es": "en el desayuno",
+"de": "zum Frühstück",
+"fr": "au petit-déjeuner"
+},
+"a pranzo": {
+"it": "a pranzo",
+"en": "for lunch",
+"es": "en la comida",
+"de": "zum Mittagessen",
+"fr": "au déjeuner"
+},
+"a cena": {
+"it": "a cena",
+"en": "for dinner",
+"es": "en la cena",
+"de": "zum Abendessen",
+"fr": "au dîner"
 }
 }

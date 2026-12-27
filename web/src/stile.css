@@ -75,6 +75,12 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
+/* Installata è un'app, non una pagina: due dita non la ingrandiscono. Nel browser lo zoom resta, serve a chi ci vede poco. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    touch-action: pan-x pan-y;
+  }
+}
 button:disabled {
   opacity: 0.35;
   cursor: default;
@@ -1024,6 +1030,11 @@ nav [aria-current] {
 .macro dd {
   font: 650 21px/1.2 var(--num);
   font-variant-numeric: tabular-nums;
+}
+.macro dd small.fra {
+  display: block;
+  margin-top: 1px;
+  font-size: 13.5px;
 }
 .macro dd small {
   color: var(--ink2);
@@ -5448,7 +5459,7 @@ h2 + .sotto-t {
   min-height: 40px;
 }
 .lista h2,
-.idee h2 {
+.dai-piatti h2 {
   font: 700 22px/1.2 var(--num);
 }
 .lista h2 small {
@@ -5561,71 +5572,105 @@ h2 + .sotto-t {
   background: var(--carta);
   color: var(--ink);
 }
-.idee > p {
-  margin: 4px 0 12px;
+.dai-piatti header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.dai-piatti .passo {
+  margin-left: -12px;
+}
+.dai-piatti .passo b {
+  min-width: 66px;
+  text-align: center;
+}
+.dai-piatti > p {
+  margin: 6px 0 12px;
   color: var(--ink2);
   line-height: 1.45;
 }
-.idee > p b {
+.dai-piatti > p b {
   color: var(--ink);
 }
-.idee-g {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
+.dai-piatti > .medie-m {
+  margin-top: -6px;
+  color: var(--ink);
+  font-weight: 620;
 }
-.idea {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.dai-piatti ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border-radius: 22px;
   background: var(--carta2);
   overflow: hidden;
 }
-.idea .apri {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: 3px;
-  padding: 14px 14px 4px;
-  text-align: left;
+.dai-piatti li + li {
+  border-top: 1px solid var(--riga);
 }
-.idea .apri b {
-  font: 660 16.5px/1.2 var(--num);
-}
-.idea .apri em {
-  font-style: normal;
-  font-size: 13.5px;
-  font-weight: 620;
-  color: var(--blu);
-}
-.idea .apri small {
-  color: var(--ink2);
-  line-height: 1.35;
-}
-.idea .metti {
+.dai-piatti li > button {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 46px;
-  padding: 0 14px;
-  font-weight: 640;
-  font-size: 15px;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 9px 14px 9px 16px;
+  text-align: left;
 }
-.idea.scelta-i {
-  background: color-mix(in srgb, var(--m3) 13%, var(--carta));
+.dai-piatti li > button span {
+  flex: 1;
+  display: grid;
 }
-.idea.scelta-i .metti {
-  color: var(--m3);
+.dai-piatti li b {
+  font-weight: 620;
+  font-size: 16.5px;
+  line-height: 1.25;
 }
-.idea-aperta {
-  grid-column: 1/-1;
-  padding: 13px 16px;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--blu) 7%, var(--carta));
-  line-height: 1.45;
-  font-size: 15px;
+.dai-piatti li small {
+  color: var(--ink2);
+}
+.dai-piatti li em {
+  font: 680 17px var(--num);
+  color: var(--blu);
+}
+.dai-piatti li svg {
+  flex: none;
+}
+.dai-piatti li > button > svg {
+  color: var(--ink2);
+  transition: transform 0.2s;
+}
+.dai-piatti li.aperto > button > svg {
+  transform: rotate(180deg);
+}
+.dai-piatti li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 0 16px 14px;
   animation: appare 0.2s;
+}
+.dai-piatti li > div p {
+  flex-basis: 100%;
+  color: var(--ink2);
+  line-height: 1.45;
+}
+.dai-piatti li .secondario {
+  background: var(--carta);
+}
+.dai-piatti > .principale {
+  width: 100%;
+  margin-bottom: 12px;
+  min-height: 54px;
+}
+.dai-piatti > .manca-m {
+  margin: 12px 0 0;
+}
+.manca-m .link {
+  margin-left: 6px;
 }
 .riprendi {
   display: flex;
@@ -5654,11 +5699,6 @@ h2 + .sotto-t {
 }
 .spesa-numeri > .griglia-g {
   margin-top: 12px;
-}
-@media (min-width: 700px) {
-  .idee-g {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 .lingue-c {

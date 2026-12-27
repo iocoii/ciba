@@ -1,23 +1,24 @@
 // Fra quanto e quanto può stare un totale. Gli estremi li ha dati il modello, pasto per pasto: qui si leggono e si sommano, non si inventano.
 import { valoreVoce } from './calcoli.ts';
-import type { Pasto, Voce } from './tipi.ts';
+import type { Nutriente, Pasto, Voce } from './tipi.ts';
 
 export interface Fascia {
   min: number;
   val: number;
   max: number;
 }
-const kcalDi = (l: Voce[]) => l.reduce((s, v) => s + (valoreVoce(v, 'energia_kcal') ?? 0), 0);
+const totale = (l: Voce[], n: Nutriente) => l.reduce((s, v) => s + (valoreVoce(v, n) ?? 0), 0);
+const kcalDi = (l: Voce[]) => totale(l, 'energia_kcal');
 
 /** Gli estremi di un alimento valgono solo se contengono la quantità e non coincidono. */
 export const haMargine = (v: Voce) =>
   v.grammi > 0 && v.min != null && v.max != null && v.min <= v.grammi && v.max >= v.grammi && v.max > v.min;
-function estremi(l: Voce[]) {
+function estremi(l: Voce[], n: Nutriente = 'energia_kcal') {
   let min = 0,
     max = 0,
     uno = false;
   for (const v of l) {
-    const k = valoreVoce(v, 'energia_kcal') ?? 0;
+    const k = valoreVoce(v, n) ?? 0;
     const buoni = haMargine(v);
     if (buoni) uno = true;
     min += buoni ? (k * v.min!) / v.grammi : k;
@@ -76,13 +77,33 @@ export function fasciaPasto(p: Pick<Pasto, 'voci' | 'margine'>): Fascia | null {
   const e = estremi(p.voci);
   return e.uno ? { min: e.min, val, max: e.max } : null;
 }
+/**
+ * Lo stesso dubbio, visto da un altro nutriente. Se non si sa quanto pollo c'era, non si sa neanche quante proteine; se il dubbio è
+ * sull'olio ballano i grassi e le proteine stanno ferme. Quindi il margine viene dagli alimenti incerti, non da una percentuale uguale per tutti.
+ * Quello del pasto intero comanda: se è più stretto della somma stringe anche qui, se è più largo la parte in più si divide in proporzione.
+ */
+export function fasciaDi(p: Pick<Pasto, 'voci' | 'margine'>, n: Nutriente): Fascia | null {
+  const f = fasciaPasto(p);
+  if (!f || n === 'energia_kcal') return f;
+  const val = totale(p.voci, n);
+  if (val <= 0) return null;
+  const e = estremi(p.voci),
+    x = estremi(p.voci, n);
+  const lato = (pasto: number, somma: number, suo: number) =>
+    pasto <= somma ? (somma > 0 ? (suo * pasto) / somma : 0) : suo + (val * (pasto - somma)) / f.val;
+  return {
+    min: Math.max(0, val - lato(f.val - f.min, f.val - e.min, val - x.min)),
+    val,
+    max: val + lato(f.max - f.val, e.max - f.val, x.max - val),
+  };
+}
 /** Il giorno: la somma dei pasti. Un pasto senza margine conta per quello che dice, senza allargare né stringere. */
-export function fasciaGiorno(pasti: Pick<Pasto, 'voci' | 'margine'>[]): Fascia | null {
-  const f = pasti.map(p => fasciaPasto(p));
+export function fasciaGiorno(pasti: Pick<Pasto, 'voci' | 'margine'>[], n: Nutriente = 'energia_kcal'): Fascia | null {
+  const f = pasti.map(p => fasciaDi(p, n));
   if (!f.some(x => x)) return null;
   const s = { min: 0, val: 0, max: 0 };
   pasti.forEach((p, i) => {
-    const k = kcalDi(p.voci);
+    const k = totale(p.voci, n);
     s.min += f[i]?.min ?? k;
     s.val += k;
     s.max += f[i]?.max ?? k;

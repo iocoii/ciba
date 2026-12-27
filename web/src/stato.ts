@@ -64,7 +64,8 @@ import { margineDopo } from '../../nucleo/margine.ts';
 import { regolaBere, type CosaBevi } from '../../nucleo/bere.ts';
 import { compra } from '../../nucleo/dispensa.ts';
 import { avanzi, daSegnare, radiceRip } from '../../nucleo/ripete.ts';
-import { gruppoDi, prodotto, valoriDi } from '../../nucleo/scaffale.ts';
+import { gruppoDi } from '../../nucleo/scaffale.ts';
+import type { Scelte } from '../../nucleo/menu.ts';
 import { daRaccontare, frasi, settimana } from '../../nucleo/settimana.ts';
 import { daMostrare, domandaSegnale, segnali, type Segnale } from '../../nucleo/segnali.ts';
 import { DA_GUARDARE, type Fonte } from '../../nucleo/dispositivi.ts';
@@ -116,6 +117,8 @@ export interface Preferenze {
   /** la pagina Spesa. Assente: chi usava già Ciba la tiene */ spesa?: boolean;
   /** acqua e caffè in Oggi e in Andamento. Assenti: chi usava già Ciba li tiene */ segnaAcqua?: boolean;
   segnaCaffe?: boolean;
+  /** per quanti giorni si fa la spesa */ menuGiorni?: number;
+  /** i piatti cambiati a mano nella spesa proposta; valgono pochi giorni */ menu?: Scelte & { dal: string };
   /** facoltative, spente di partenza */ bilancia?: boolean;
   copiaGiorno?: boolean;
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
@@ -1493,10 +1496,6 @@ export class App {
         if (c) void this.scrivi([{ ...c, via: true, agg: Math.max(Date.now(), c.agg + 1) }]);
       },
     });
-  }
-  scaffale(id: string) {
-    const p = prodotto(id);
-    return p ? valoriDi(p) : {};
   }
   gruppo(nome: string) {
     return gruppoDi(nome);

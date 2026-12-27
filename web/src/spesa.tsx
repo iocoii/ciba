@@ -1,24 +1,29 @@
-// La spesa consigliata: che cosa conviene comprare e perché. Quello che hai in casa è facoltativo, indicativo, e sparisce da solo.
+// La spesa: la lista, i tuoi piatti da cui si scrive, e quello che forse hai in casa, che è facoltativo e sparisce da solo.
 import { minuscolo, tn } from '../../nucleo/lingua.ts';
 import { useMemo, useRef, useState } from 'react';
-import { Camera, Check, ClipboardPaste, Image as Img, Lightbulb, Minus, Plus, X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  ChevronDown,
+  ClipboardPaste,
+  Image as Img,
+  Lightbulb,
+  Minus,
+  Plus,
+  Repeat2,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { dataDi, giornoDi } from '../../nucleo/calcoli.ts';
 import { quantoFa } from '../../nucleo/band.ts';
 import { slug } from '../../nucleo/applica.ts';
 import { daRicomprare } from '../../nucleo/lista.ts';
 import { Lista } from './lista.tsx';
-import { prodotto } from '../../nucleo/scaffale.ts';
-import {
-  nomeCorto,
-  soldi,
-  spesa,
-  ultimoPrezzo,
-  type Consiglio,
-  type Dieta,
-  type Mancanza,
-} from '../../nucleo/spesa.ts';
+import { nomeCorto, soldi, spesa, type Dieta, type Mancanza } from '../../nucleo/spesa.ts';
 import { app, useApp } from './stato.ts';
 import type { InCasa as Cosa } from '../../nucleo/dispensa.ts';
+import { ancoraBuone, menu, pronti, repertorio, SERVONO, type Menu } from '../../nucleo/menu.ts';
+import type { Momento } from '../../nucleo/tipi.ts';
 import type { Vai } from './main.tsx';
 import { SchedaInvio } from './oggi.tsx';
 import { incollaSubito } from './json.tsx';
@@ -29,86 +34,172 @@ import { vibra } from './guscio.ts';
 const euro = (x: number) => `${x.toFixed(2).replace('.', ',')} €`;
 const e = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`);
 
-/** Quello che porta, in poche parole: è il motivo per cui è fra i consigli. */
-const porta = (c: Consiglio) => {
-  const x = c.porta[0];
-  const prot = ((app.scaffale(c.p.id).proteine_g ?? 0) * c.p.g) / 100,
-    kc = ((app.scaffale(c.p.id).energia_kcal ?? 0) * c.p.g) / 100;
-  return {
-    prot,
-    kc,
-    dice: x ? `${x.nome}, ${n1(x.q)} ${x.u}` : prot >= 8 ? `${n0(prot)} g di proteine` : `${kcal(kc)} kcal`,
-  };
+const QUANDO: Record<Momento, string> = {
+  colazione: 'a colazione',
+  pranzo: 'a pranzo',
+  cena: 'a cena',
+  spuntino: 'come spuntino',
 };
-const perLista = (c: Consiglio) => ({
-  nome: c.p.nome,
-  perche: c.porta[0] ? `per ${minuscolo(c.porta[0].nome)}` : undefined,
-});
-
-/** Un consiglio: perché, e come si usa. Un tocco lo mette in lista, un altro lo toglie. */
-function Idea({ c, aperta, apri }: { c: Consiglio; aperta: boolean; apri: () => void }) {
+/** La spesa che si scrive da sola: i tuoi piatti per i prossimi giorni, e con un tocco tutto quello che serve. */
+function DaiTuoiPiatti() {
   const a = useApp();
-  const id = slug(c.p.nome);
-  const dentro = !!a.a.prendi('lista', id);
-  const p = porta(c);
-  const costo = aperta ? ultimoPrezzo(a.a, c.p) : undefined;
+  const v = a.versione();
+  const oggi = giornoDi(new Date());
+  const giorni = a.pref.menuGiorni ?? 5;
+  const mio = a.pref.menu && ancoraBuone(a.pref.menu.dal, oggi) ? a.pref.menu : undefined;
+  const m = useMemo(() => menu(a.a, new Date(), giorni, mio), [v, oggi, giorni, mio]);
+  const [aperto, setAperto] = useState<string | null>(null);
+  const cambiaGiorni = (n: number) => {
+    vibra(6);
+    void a.preferenze({ menuGiorni: n });
+  };
+  if (!m) {
+    // Con le scelte a mano si può restare senza piatti: si torna indietro, non si spiega come si comincia.
+    const fatti = pronti(repertorio(a.a));
+    return (
+      <section className="dai-piatti">
+        <h2>La spesa dai tuoi piatti</h2>
+        <p>
+          {fatti >= SERVONO
+            ? 'Hai tolto tutti i piatti che potevo usare.'
+            : 'Segna almeno tre pranzi o cene diversi. Da lì Ciba compone i prossimi giorni con quello che mangi davvero, e scrive la lista con le quantità.'}
+        </p>
+        {mio && (
+          <button className="secondario" onClick={() => void a.preferenze({ menu: undefined })}>
+            <RotateCcw size={18} />
+            Ricomincia
+          </button>
+        )}
+      </section>
+    );
+  }
+  const salta = (x: Menu['piatti'][number]) => {
+    vibra(8);
+    setAperto(null);
+    void a.preferenze({
+      menu: {
+        dal: mio?.dal ?? oggi,
+        tieni: m.posti.filter(p => p.k !== x.p.k),
+        salta: [...(mio?.salta ?? []), x.p.k],
+      },
+    });
+  };
+  const mancanti = m.compra.filter(c => !a.a.prendi('lista', slug(c.nome)));
+  const cibo = m.manca?.cibo;
   return (
-    <>
-      <article className={`idea ${dentro ? 'scelta-i' : ''}`}>
-        <button className="apri" aria-expanded={aperta} onClick={apri}>
-          <b>{tn(c.p.nome)}</b>
-          <em>{p.dice}</em>
-          <small>{c.come}</small>
-        </button>
-        <button
-          className="metti"
-          aria-pressed={dentro}
-          onClick={() => void (dentro ? a.viaDallaLista(id) : a.inLista([perLista(c)]))}>
-          {dentro ? <Check size={18} strokeWidth={2.8} /> : <Plus size={18} />}
-          {dentro ? 'In lista' : 'Aggiungi'}
-        </button>
-      </article>
-      {aperta && (
-        <div className="idea-aperta">
-          <b>{tn(c.p.nome)}</b>. Una porzione, {n0(c.p.g)} g:{' '}
-          {[
-            `${kcal(p.kc)} kcal`,
-            `${n0(p.prot)} g di proteine`,
-            ...c.porta.filter(y => y.k !== 'proteine_g').map(y => `${n1(y.q)} ${y.u} di ${y.nome}`),
-          ].join(', ')}
-          .{' '}
-          {c.ultima
-            ? `L’ultima volta l’hai segnato il ${dataMedia(dataDi(c.ultima))}.`
-            : 'Finora non l’hai mai segnato.'}
-          {costo
-            ? ` L’ultima volta l’hai pagato ${euro(costo.prezzo!)}${costo.circa ? '' : ` per ${n0(costo.grammi)} g`}${costo.negozio ? `, da ${costo.negozio}` : ''}.`
-            : ''}
-          <br />
-          <button className="link" onClick={() => void a.nonProporre(c.p.id, c.p.nome)}>
-            Non propormelo più
+    <section className="dai-piatti">
+      <header>
+        <h2>La spesa dai tuoi piatti</h2>
+        <div className="passo">
+          <button aria-label="Un giorno in meno" disabled={giorni <= 2} onClick={() => cambiaGiorni(giorni - 1)}>
+            <Minus size={18} />
+          </button>
+          <b>{giorni} giorni</b>
+          <button aria-label="Un giorno in più" disabled={giorni >= 7} onClick={() => cambiaGiorni(giorni + 1)}>
+            <Plus size={18} />
           </button>
         </div>
+      </header>
+      <p>
+        {m.medie
+          ? 'Piatti che hai già mangiato, combinati per avvicinarsi ai tuoi obiettivi.'
+          : 'Piatti che hai già mangiato, combinati per variare e per non farti mancare proteine e fibra.'}
+      </p>
+      {m.medie && (
+        <p className="medie-m">
+          {m.rif.kcal
+            ? `Al giorno: ${kcal(m.medie.kcal)} kcal, ${n0(m.medie.proteine)} g di proteine, ${n0(m.medie.fibra)} g di fibra`
+            : `Al giorno: ${n0(m.medie.proteine)} g di proteine, ${n0(m.medie.fibra)} g di fibra`}
+        </p>
       )}
-    </>
-  );
-}
-/** I consigli, due per riga. */
-export function Idee({ l }: { l: Consiglio[] }) {
-  const [aperta, setAperta] = useState<string | null>(null);
-  return (
-    <div className="idee-g">
-      {l.map(c => (
-        <Idea
-          key={c.p.id}
-          c={c}
-          aperta={aperta === c.p.id}
-          apri={() => {
-            vibra(5);
-            setAperta(aperta === c.p.id ? null : c.p.id);
-          }}
-        />
-      ))}
-    </div>
+      {m.compra.length > 0 && (
+        <button
+          className="principale"
+          disabled={!mancanti.length}
+          onClick={() => {
+            void a.inLista(
+              mancanti.map(c => ({ nome: c.nome, grammi: c.grammi, perche: c.per.slice(0, 2).join(', ') })),
+            );
+            document.querySelector('.spesa > .lista')?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+          }}>
+          {mancanti.length ? <Plus size={19} /> : <Check size={19} />}
+          {!mancanti.length
+            ? 'È tutto in lista'
+            : mancanti.length === 1
+              ? 'Metti in lista una cosa'
+              : `Metti in lista ${mancanti.length} cose`}
+        </button>
+      )}
+      <ul>
+        {m.piatti.map(x => {
+          const id = `${x.m}/${x.p.k}`;
+          return (
+            <li key={id} className={aperto === id ? 'aperto' : ''}>
+              <button
+                aria-expanded={aperto === id}
+                onClick={() => {
+                  vibra(5);
+                  setAperto(aperto === id ? null : id);
+                }}>
+                <span>
+                  <b>{x.p.titolo}</b>
+                  <small>
+                    {QUANDO[x.m]}, {kcal(x.p.kcal)} kcal, {n0(x.p.proteine)} g di proteine
+                  </small>
+                </span>
+                {x.volte > 1 && <em>×{x.volte}</em>}
+                <ChevronDown size={18} />
+              </button>
+              {aperto === id && (
+                <div>
+                  <p>{x.p.voci.map(y => `${nomeCorto(y.nome).toLowerCase()} ${n0(y.grammi)} g`).join(', ')}</p>
+                  <button className="secondario" onClick={() => salta(x)}>
+                    <Repeat2 size={18} />
+                    Mettine un altro
+                  </button>
+                  <button
+                    className="link"
+                    onClick={() => {
+                      setAperto(null);
+                      void a.nonProporre(`piatto-${x.p.k}`, x.p.titolo);
+                    }}>
+                    Non usarlo più
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {m.manca && (
+        <p className="manca-m">
+          {m.manca.k === 'fibra_g'
+            ? `Con i tuoi piatti la fibra arriva a ${n0(m.manca.v)} g su ${n0(m.manca.rif)}.`
+            : `Con i tuoi piatti le proteine arrivano a ${n0(m.manca.v)} g su ${n0(m.manca.rif)}.`}{' '}
+          {cibo
+            ? `Fra le cose che mangi già, quella che aiuta di più è ${minuscolo(tn(cibo.nome))}: ${n0(cibo.q)} g ogni ${n0(cibo.grammi)} g.`
+            : m.manca.k === 'fibra_g'
+              ? 'Fra le cose che mangi non ce n’è una che ne porti molta: di solito sta in legumi, verdura e cereali integrali.'
+              : 'Fra le cose che mangi non ce n’è una che ne porti molte: di solito stanno in uova, pesce, carne, legumi e yogurt.'}
+          {cibo && !a.a.prendi('lista', slug(cibo.nome)) && (
+            <button className="link" onClick={() => void a.inLista([{ nome: cibo.nome }])}>
+              Mettilo in lista
+            </button>
+          )}
+        </p>
+      )}
+      {(m.casa.length > 0 || m.base.length > 0) && (
+        <p className="nota-g">
+          {m.casa.length > 0 && `Forse in casa hai già: ${e(m.casa.map(x => minuscolo(tn(x))))}.`}{' '}
+          {m.base.length > 0 && `Controlla di avere: ${e(m.base.map(x => minuscolo(tn(x))))}.`}
+        </p>
+      )}
+      {mio && (
+        <button className="link" onClick={() => void a.preferenze({ menu: undefined })}>
+          Ricomponi da capo
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -434,8 +525,6 @@ function Soldi() {
   );
 }
 
-const IDEE =
-  'Dammi 3 idee per i prossimi pasti: una da fare subito con quello che forse ho in casa e due per variare un po’, partendo dai piatti che faccio già. Poca spesa e poco tempo. Non registrare niente.';
 /** Quello che compra sempre e che ormai dovrebbe essere finito. */
 function Ricompra() {
   const a = useApp();
@@ -458,15 +547,16 @@ function Ricompra() {
 }
 
 /** Prima la lista, poi che cosa metterci, poi che cosa c'è già. I grafici stanno in fondo, per chi li cerca. */
+const IDEE =
+  'Dammi 3 idee per i prossimi pasti: una da fare subito con quello che forse ho in casa e due per variare un po’, partendo dai piatti che faccio già. Poca spesa e poco tempo. Non registrare niente.';
 export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'] }) {
   const scatto = useRef<HTMLInputElement>(null);
   const a = useApp();
   const ver = a.versione();
   const oggi = giornoDi(new Date());
-  const [quanti, setQuanti] = useState(6);
-  const s = useMemo(() => spesa(a.a, new Date(), quanti), [ver, oggi, quanti]);
+  const s = useMemo(() => spesa(a.a), [ver, oggi]);
   const d = s.dieta;
-  const scarti = a.a.tutte('scarto');
+  const scarti = a.a.tutte('scarto').filter(r => r.id.startsWith('piatto-'));
   const mostra: Pick<Mancanza, 'k' | 'nome' | 'v' | 'rif' | 'u'>[] = [
     ...(d.energia ? [{ k: 'energia_kcal' as const, nome: 'Energia', u: 'kcal', ...d.energia }] : []),
     ...d.macro,
@@ -500,50 +590,23 @@ export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'
         .map(i => (
           <SchedaInvio key={i.id} i={i} apri={apri} />
         ))}
-      <Lista consigliate={s.consigli.length} metti={() => void a.inLista(s.consigli.map(perLista))} />
-      <Ricompra />
-      {s.consigli.length > 0 && (
-        <section className="idee">
-          <h2>Ti farebbe comodo</h2>
-          <p>
-            {!d.giorni.length ? (
-              'Cose che costano poco e stanno bene con tutto. Appena segni qualche pasto partono da quello che ti manca.'
-            ) : d.mancano.length ? (
-              <>
-                Negli ultimi {d.giorni.length === 1 ? 'pasti' : `${d.giorni.length} giorni segnati`}{' '}
-                {d.mancano.length === 1 ? 'è arrivata poca' : 'sono arrivati poco'}{' '}
-                <b>{e(d.mancano.slice(0, 2).map(m => minuscolo(m.nome)))}</b>
-                {s.ripetuti.length > 0 ? `, e torna spesso ${e(s.ripetuti.slice(0, 2).map(c => c.nome))}` : ''}.
-              </>
-            ) : (
-              'Non ti manca niente di evidente: sono idee per cambiare un po’.'
-            )}
-          </p>
-          <Idee l={s.consigli} />
-          <div className="sotto-c">
-            <button
-              className="secondario"
-              onClick={() => {
-                vibra(6);
-                setQuanti(quanti < 14 ? 14 : 6);
-              }}>
-              {quanti < 14 ? 'Altre idee' : 'Solo le prime'}
-            </button>
-            {a.conModello() && (
-              <button
-                className="secondario"
-                onClick={() => {
-                  vibra(8);
-                  void a.manda(IDEE, [], oggi, undefined, 'Tre idee per i prossimi pasti');
-                  vaiOggi();
-                }}>
-                <Lightbulb size={18} />
-                Tre pasti da cucinare
-              </button>
-            )}
-          </div>
-        </section>
+      <Lista />
+      <DaiTuoiPiatti />
+      {a.conModello() && (
+        <div className="sotto-c">
+          <button
+            className="secondario"
+            onClick={() => {
+              vibra(8);
+              void a.manda(IDEE, [], oggi, undefined, 'Tre idee per i prossimi pasti');
+              vaiOggi();
+            }}>
+            <Lightbulb size={18} />
+            Tre pasti da cucinare
+          </button>
+        </div>
       )}
+      <Ricompra />
       <InCasa casa={s.casa} apri={apri} />
       {(d.giorni.length > 0 || scarti.length > 0) && (
         <details className="altro spesa-numeri">
@@ -565,11 +628,11 @@ export function Spesa({ vaiOggi, apri }: { vaiOggi: () => void; apri: Vai['apri'
           </div>
           {scarti.length > 0 && (
             <section className="gruppo">
-              <h2>Non ti propongo</h2>
+              <h2>Piatti che non uso</h2>
               <div className="ricordi">
                 {scarti.map(r => (
                   <span key={r.id}>
-                    {tn(prodotto(r.id)?.nome ?? r.d.nome)}
+                    {tn(r.d.nome)}
                     <button
                       aria-label={`Proponi di nuovo ${r.d.nome}`}
                       onClick={() => void a.togli('scarto', r.id, r.d.nome)}>

@@ -31,7 +31,7 @@ open class Guscio(protected val c: Context) {
 
     @SuppressLint("SetJavaScriptEnabled")
     fun prepara(w: WebView): WebView {
-        web = w; w.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; mediaPlaybackRequiresUserGesture = false }
+        web = w; w.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; mediaPlaybackRequiresUserGesture = false; setSupportZoom(false); builtInZoomControls = false; displayZoomControls = false }
         w.addJavascriptInterface(Ponte(), "Nativo"); w.webViewClient = Pagina(); return w
     }
     fun chiudi() { if (chiuso) return; chiuso = true; web.destroy(); lavori.shutdown() }

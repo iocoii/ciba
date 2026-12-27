@@ -9,11 +9,11 @@ import { GiornoCompleto, RigaCorpo } from './corpo.tsx';
 import { CartaRiguardo, useRiguardo } from './riguardo.tsx';
 import { bandDi } from '../../nucleo/band.ts';
 import { buco, completo, obiettivo } from '../../nucleo/corpo.ts';
-import { fasciaGiorno, fasciaPasto, type Fascia } from '../../nucleo/margine.ts';
+import { fasciaDi, fasciaGiorno, fasciaPasto, type Fascia } from '../../nucleo/margine.ts';
 import { GuastoInOggi } from './guasti.tsx';
 import { CiStaInOggi } from './cista.tsx';
 import { ChiediPromemoria } from './promemoria.tsx';
-import { MiniMargine } from './fascia-margine.tsx';
+import { fra, MiniMargine } from './fascia-margine.tsx';
 import { dataLunga, Foto, kcal, maiusc, n0, Rulli } from './pezzi.tsx';
 import { vibra } from './guscio.ts';
 import { incollaSubito } from './json.tsx';
@@ -53,10 +53,17 @@ export function Testata({
   const v = s.valori[k] ?? 0;
   const energia = k === 'energia_kcal';
   const ver = a.versione();
-  const largo = useMemo(() => fasciaGiorno(pasti.map(p => p.d)), [ver, giorno]);
+  const largo = useMemo(
+    () =>
+      fasciaGiorno(
+        pasti.map(p => p.d),
+        k,
+      ),
+    [ver, giorno, k],
+  );
   const fasce = useMemo(
-    () => new Map(pasti.map(p => [p.id, fasciaPasto(p.d)] as const).filter((x): x is [string, Fascia] => !!x[1])),
-    [ver, giorno],
+    () => new Map(pasti.map(p => [p.id, fasciaDi(p.d, k)] as const).filter((x): x is [string, Fascia] => !!x[1])),
+    [ver, giorno, k],
   );
   const d = dataDi(giorno);
   const diff = Math.round((d.getTime() - dataDi(oggi).getTime()) / 864e5);
@@ -107,9 +114,9 @@ export function Testata({
             {rif ? `${k === 'energia_kcal' ? '' : `${m.nome.toLowerCase()} `}su ${n0(rif)}` : m.nome.toLowerCase()}
             {s.parziali.has(k) && pasti.length ? ' · parziale' : ''}
           </small>
-          {energia && largo && (
+          {largo && n0(largo.min) !== n0(largo.max) && (
             <em>
-              fra {kcal(largo.min)} e {kcal(largo.max)}
+              fra {energia ? kcal(largo.min) : n0(largo.min)} e {energia ? kcal(largo.max) : n0(largo.max)}
             </em>
           )}
         </span>
@@ -120,7 +127,7 @@ export function Testata({
         unita={m.u}
         rif={rif}
         adesso={adesso}
-        fasce={energia ? fasce : undefined}
+        fasce={fasce}
         suPasto={id => apri({ tipo: 'pasto', id })}
         evidenzia={id =>
           document
@@ -263,7 +270,8 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
 export function RigaPasto({ r, apri, n }: { r: Riga<'pasto'>; apri: Vai['apri']; n: number }) {
   const a = useApp();
   const s = sommaPasti([r.d]);
-  const f = fasciaPasto(r.d);
+  const f = fasciaPasto(r.d),
+    prot = fasciaDi(r.d, 'proteine_g');
   const corr = a.invii.find(i => i.pastoId === r.id);
   const nuovo = a.ultimoArrivo.includes(r.id);
   return (
@@ -282,7 +290,7 @@ export function RigaPasto({ r, apri, n }: { r: Riga<'pasto'>; apri: Vai['apri'];
           <b>{kcal(s.valori.energia_kcal)}</b>
           {f && <MiniMargine f={f} />}
           <small>
-            {corr?.mostra && corr.stato !== 'capisco' ? 'da completare' : `${n0(s.valori.proteine_g)} g prot`}
+            {corr?.mostra && corr.stato !== 'capisco' ? 'da completare' : `${fra(prot, s.valori.proteine_g)} g prot`}
           </small>
         </span>
       </button>

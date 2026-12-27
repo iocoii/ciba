@@ -1,10 +1,10 @@
-// La settimana passata, in poche cose vere: quanto, che cosa si è ripetuto, che cosa è mancato e una cosa sola da comprare.
+// La settimana passata, in poche cose vere: quanto, che cosa si è ripetuto e che cosa è mancato.
 import { minuscolo } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
 import { bereDel, dataDi, giornoDi, sommaPasti, spostaGiorno } from './calcoli.ts';
 import { bandDi, pocoPortata } from './band.ts';
 import { completo, obiettivo } from './corpo.ts';
-import { consigli, dieta, famiglia, ripetuti, type Cibo, type Consiglio, type Dieta } from './spesa.ts';
+import { dieta, famiglia, ripetuti, type Cibo, type Dieta } from './spesa.ts';
 import { gruppoDi } from './scaffale.ts';
 import { daSola } from './ripete.ts';
 
@@ -42,7 +42,6 @@ export interface Settimana {
   peso: { kg: number; diff: number | null } | null;
   allenamenti: number;
   migliore?: GiornoS;
-  consigli: Consiglio[];
 }
 const media = (l: (number | null | undefined)[]) => {
   const x = l.filter((v): v is number => v != null);
@@ -120,8 +119,6 @@ export function settimana(a: Archivio, lun: string, adesso = new Date()): Settim
     allenamenti: a.tutte('attivita').filter(x => x.d.giorno >= lun && x.d.giorno <= dom).length,
     peso: kg ? { kg: kg.kg, diff: vecchio ? Math.round((kg.kg - vecchio.kg) * 10) / 10 : null } : null,
     migliore: interi.length > 1 ? interi.slice().sort((x, y) => (y.proteine ?? 0) - (x.proteine ?? 0))[0] : undefined,
-    // Un consiglio ha senso solo per la settimana che viene, non per una di due mesi fa.
-    consigli: dom >= spostaGiorno(oggi, -7) ? consigli(a, adesso, 3) : [],
   };
 }
 
@@ -151,6 +148,5 @@ export function frasi(s: Settimana): string[] {
     s.dieta.mancano.length > 0 &&
       `Sotto il riferimento: ${e(s.dieta.mancano.slice(0, 2).map(m => minuscolo(m.nome)))}.`,
     s.dieta.troppo.length > 0 && `Sopra il consigliato: ${e(s.dieta.troppo.slice(0, 2).map(m => minuscolo(m.nome)))}.`,
-    s.consigli[0] && `Se fai la spesa: ${e(s.consigli.map(c => c.p.nome.toLowerCase()))}.`,
   ].filter((x): x is string => !!x);
 }

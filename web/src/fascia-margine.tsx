@@ -1,7 +1,7 @@
 // Il margine d'errore, disegnato sempre allo stesso modo: pieno fin dove è certo, trasparente dove può arrivare, una linea su quanto si stima.
 import { useState } from 'react';
 import type { Fascia } from '../../nucleo/margine.ts';
-import { kcal } from './pezzi.tsx';
+import { kcal, n0 } from './pezzi.tsx';
 import { useTreMani, type Mano } from './tre-mani.ts';
 import { vibra } from './guscio.ts';
 
@@ -70,6 +70,9 @@ export function FasciaMargine({
     </div>
   );
 }
+/** «20–29» se il dubbio si vede, altrimenti il numero e basta. */
+export const fra = (f: Fascia | null | undefined, v: number | null | undefined) =>
+  f && n0(f.min) !== n0(f.max) ? `${n0(f.min)}–${n0(f.max)}` : n0(v);
 /** La stessa cosa in piccolo, accanto a un pasto. */
 export const MiniMargine = ({ f }: { f: Fascia }) => (
   <i className="mini-m" aria-hidden>

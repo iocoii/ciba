@@ -1,5 +1,6 @@
 // Il server di Ciba. Non è indispensabile: l'app vive sul telefono. Serve a rispondere al telefono,
 // a tenere una copia dei dati, a portare dentro la band e a far lavorare gli agenti.
+import { menu } from '../nucleo/menu.ts';
 import { spesa, spesaParole } from '../nucleo/spesa.ts';
 import { frasi, lunediDi, settimana } from '../nucleo/settimana.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
@@ -601,16 +602,17 @@ async function agente(cosa: string, m: string, q: IncomingMessage, r: ServerResp
   }
   if (cosa === 'alimenti' && m === 'GET') return json(r, { alimenti: alimentiUsati(a) });
   if (cosa === 'spesa' && m === 'GET') {
-    const s = spesa(a);
+    const s = spesa(a),
+      x = menu(a);
     return json(r, {
       parole: spesaParole(a).split('\n').filter(Boolean),
-      consigli: s.consigli.map(c => ({
-        nome: c.p.nome,
-        porzione_g: c.p.g,
-        porta: c.perche,
-        come: c.come,
-        ultima_volta: c.ultima ?? null,
-      })),
+      menu: x && {
+        giorni: x.giorni,
+        piatti: x.piatti.map(y => ({ titolo: y.p.titolo, momento: y.m, volte: y.volte, kcal: Math.round(y.p.kcal) })),
+        da_comprare: x.compra,
+        forse_gia_in_casa: x.casa,
+        al_giorno: x.medie ?? null,
+      },
       forse_in_casa: s.casa.map(c => ({
         nome: c.d.nome,
         dice: c.dice,
@@ -622,8 +624,8 @@ async function agente(cosa: string, m: string, q: IncomingMessage, r: ServerResp
   }
   if (cosa === 'settimana' && m === 'GET') {
     const s = settimana(a, lunediDi(giorno));
-    const { consigli: c, dieta: _, ...x } = s;
-    return json(r, { frasi: frasi(s), ...x, consigli: c.map(y => y.p.nome) });
+    const { dieta: _, ...x } = s;
+    return json(r, { frasi: frasi(s), ...x });
   }
   if (cosa === 'schema' && m === 'GET') return json(r, schemaFormato());
   if (cosa === 'analisi' && m === 'GET')

@@ -35,7 +35,7 @@ async function condividi(testo: string) {
   await copia(testo);
   app.di('Lista copiata');
 }
-export function Lista({ consigliate, metti }: { consigliate: number; metti: () => void }) {
+export function Lista() {
   const a = useApp();
   const l = lista(a.a);
   const [t, setT] = useState('');
@@ -105,17 +105,7 @@ export function Lista({ consigliate, metti }: { consigliate: number; metti: () =
       )}
       {!l.tutte.length && (
         <div className="lista-vuota">
-          <p>Scrivi che cosa ti serve, oppure parti da quello che ti manca.</p>
-          {consigliate > 0 && (
-            <button
-              className="secondario"
-              onClick={() => {
-                vibra(10);
-                metti();
-              }}>
-              Metti i {consigliate} consigli qui sotto
-            </button>
-          )}
+          <p>Scrivi che cosa ti serve, oppure falla scrivere ai tuoi piatti, qui sotto.</p>
         </div>
       )}
     </section>

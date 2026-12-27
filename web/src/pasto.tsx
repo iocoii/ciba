@@ -24,13 +24,14 @@ import { copia, vibra } from './guscio.ts';
 import {
   conEstremo,
   conGrammi,
+  fasciaGiorno,
   fasciaPasto,
   haMargine,
   margineDopo,
   pastoConEstremo,
   senzaMargine,
 } from '../../nucleo/margine.ts';
-import { FasciaMargine } from './fascia-margine.tsx';
+import { FasciaMargine, fra } from './fascia-margine.tsx';
 import { useTreMani, type Mano } from './tre-mani.ts';
 import { SiSegna } from './ripete.tsx';
 
@@ -45,11 +46,15 @@ const COME: Record<Voce['come'], string> = {
 const passoDi = (g: number) => (g < 30 ? 1 : g < 200 ? 5 : 10);
 
 /** I tre macro come parti di un intero, in calorie. */
-export function Macro({ v }: { v: Valori }) {
+export function Macro({ v, pasti }: { v: Valori; pasti: Pick<Pasto, 'voci' | 'margine'>[] }) {
+  const largo = (k: Nutriente) => {
+    const f = fasciaGiorno(pasti, k);
+    return f && n0(f.min) !== n0(f.max) ? <small className="fra">{fra(f, f.val)}</small> : null;
+  };
   const x = [
-    ['Proteine', (v.proteine_g ?? 0) * 4, v.proteine_g, 'm1'],
-    ['Carbo', (v.carboidrati_g ?? 0) * 4, v.carboidrati_g, 'm2'],
-    ['Grassi', (v.grassi_g ?? 0) * 9, v.grassi_g, 'm3'],
+    ['Proteine', (v.proteine_g ?? 0) * 4, v.proteine_g, 'm1', 'proteine_g'],
+    ['Carbo', (v.carboidrati_g ?? 0) * 4, v.carboidrati_g, 'm2', 'carboidrati_g'],
+    ['Grassi', (v.grassi_g ?? 0) * 9, v.grassi_g, 'm3', 'grassi_g'],
   ] as const;
   const tot = x.reduce((s, y) => s + y[1], 0) || 1;
   return (
@@ -60,7 +65,7 @@ export function Macro({ v }: { v: Valori }) {
         ))}
       </div>
       <dl>
-        {x.map(([n, , g, c]) => (
+        {x.map(([n, , g, c, k]) => (
           <div key={n}>
             <dt>
               <i className={c} />
@@ -69,6 +74,7 @@ export function Macro({ v }: { v: Valori }) {
             <dd>
               {n0(g)}
               <small> g</small>
+              {largo(k)}
             </dd>
           </div>
         ))}
@@ -77,6 +83,7 @@ export function Macro({ v }: { v: Valori }) {
           <dd>
             {n0(v.fibra_g)}
             <small> g</small>
+            {largo('fibra_g')}
           </dd>
         </div>
       </dl>
@@ -328,10 +335,11 @@ export function FoglioPasto({
   };
   const salva = (v = ult.current) => void app.pasto(id, { voci: v, margine: margineDopo(p.margine, p.voci, v) });
   // La barra grande: la linea allarga o stringe tutto il piatto, gli estremi cambiano solo il margine del pasto.
-  const largo = fasciaPasto({
+  const ora = {
     voci,
     margine: margineVivo ?? (voci === p.voci ? p.margine : margineDopo(p.margine, p.voci, voci)),
-  });
+  };
+  const largo = fasciaPasto(ora);
   const muoviPasto = (m: Mano, k: number) => {
     const da = inizio.current;
     const v0 = somma(da.voci).valori.energia_kcal ?? 0;
@@ -403,7 +411,7 @@ export function FoglioPasto({
           }}
         />
       )}
-      <Macro v={s} />
+      <Macro v={s} pasti={[ora]} />
       {p.domanda && !inv && a.conModello() && (
         <div className="domanda larga">
           <span>{p.domanda.testo}</span>
@@ -549,7 +557,7 @@ export function FoglioNutrienti({ giorno, chiudi, apri }: { giorno: string; chiu
           <ChevronRight size={18} />
         </button>
       )}
-      <Macro v={sommaPasti(ps.map(p => p.d)).valori} />
+      <Macro v={sommaPasti(ps.map(p => p.d)).valori} pasti={ps.map(p => p.d)} />
       <Nutrienti voci={ps.flatMap(p => p.d.voci)} rif energia={ob.energia} />
       <p className="detto-da">
         I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata,
