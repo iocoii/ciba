@@ -14426,33 +14426,12 @@
 "de": "Kopieren",
 "fr": "Copier"
 },
-"Il piano e la lista della spesa": {
-"it": "Il piano e la lista della spesa",
-"en": "The plan and the shopping list",
-"es": "El plan y la lista de la compra",
-"de": "Der Plan und die Einkaufsliste",
-"fr": "Le plan et la liste de courses"
-},
-"Scrivi che cosa ti serve, oppure fatti dare un’idea qui sotto.": {
-"it": "Scrivi che cosa ti serve, oppure fatti dare un’idea qui sotto.",
-"en": "Write what you need, or get an idea below.",
-"es": "Escribe lo que necesitas, o pide una idea aquí abajo.",
-"de": "Schreib auf, was du brauchst, oder hol dir unten eine Idee.",
-"fr": "Écris ce qu’il te faut, ou demande une idée ci-dessous."
-},
 "Che cosa compro?": {
 "it": "Che cosa compro?",
 "en": "What should I buy?",
 "es": "¿Qué compro?",
 "de": "Was kaufe ich?",
 "fr": "Qu’est-ce que j’achète ?"
-},
-"Un’idea per i prossimi giorni e la lista, a partire da come mangi, da quello che ti manca e da quello che hai in casa.": {
-"it": "Un’idea per i prossimi giorni e la lista, a partire da come mangi, da quello che ti manca e da quello che hai in casa.",
-"en": "An idea for the next few days and the list, based on how you eat, what you’re missing and what you have at home.",
-"es": "Una idea para los próximos días y la lista, a partir de cómo comes, de lo que te falta y de lo que tienes en casa.",
-"de": "Eine Idee für die nächsten Tage und die Liste, ausgehend davon, wie du isst, was dir fehlt und was du zu Hause hast.",
-"fr": "Une idée pour les prochains jours et la liste, d’après ce que tu manges, ce qui te manque et ce que tu as chez toi."
 },
 "Per due, sui 40 €, niente forno, voglia di pesce…": {
 "it": "Per due, sui 40 €, niente forno, voglia di pesce…",
@@ -14475,40 +14454,12 @@
 "de": "Ich überlege…",
 "fr": "J’y réfléchis…"
 },
-"Dammi un’idea": {
-"it": "Dammi un’idea",
-"en": "Give me an idea",
-"es": "Dame una idea",
-"de": "Gib mir eine Idee",
-"fr": "Donne-moi une idée"
-},
 "Portalo nella tua chat": {
 "it": "Portalo nella tua chat",
 "en": "Take it to your chat",
 "es": "Llévalo a tu chat",
 "de": "In deinen Chat mitnehmen",
 "fr": "L’emporter dans ton chat"
-},
-"Il piano di oggi": {
-"it": "Il piano di oggi",
-"en": "Today’s plan",
-"es": "El plan de hoy",
-"de": "Der Plan von heute",
-"fr": "Le plan d’aujourd’hui"
-},
-"Il piano del {0}": {
-"it": "Il piano del {0}",
-"en": "Plan from {0}",
-"es": "El plan del {0}",
-"de": "Plan vom {0}",
-"fr": "Le plan du {0}"
-},
-"Togli il piano": {
-"it": "Togli il piano",
-"en": "Remove the plan",
-"es": "Quitar el plan",
-"de": "Plan entfernen",
-"fr": "Retirer le plan"
 },
 "{0} LA MIA DOMANDA {1}": {
 "it": "{0} LA MIA DOMANDA {1}",
@@ -14523,13 +14474,6 @@
 "es": "Abrir {0}",
 "de": "{0} öffnen",
 "fr": "Ouvrir {0}"
-},
-"Il piano è nella pagina Spesa": {
-"it": "Il piano è nella pagina Spesa",
-"en": "The plan is on the Shopping page",
-"es": "El plan está en la página Compra",
-"de": "Der Plan ist auf der Seite Einkauf",
-"fr": "Le plan est sur la page Courses"
 },
 "lo stesso per gli altri nutrienti del pasto: \"proteine_g\":[18,27]. Assenti quelli certi": {
 "it": "lo stesso per gli altri nutrienti del pasto: \"proteine_g\":[18,27]. Assenti quelli certi",
@@ -14573,69 +14517,6 @@
 "de": "{0}-mal",
 "fr": "{0} fois"
 },
-"Chi sono: {0}": {
-"it": "Chi sono: {0}",
-"en": "About me: {0}",
-"es": "Quién soy: {0}",
-"de": "Über mich: {0}",
-"fr": "Qui je suis : {0}"
-},
-"sono un uomo": {
-"it": "sono un uomo",
-"en": "man",
-"es": "soy un hombre",
-"de": "Mann",
-"fr": "je suis un homme"
-},
-"sono una donna": {
-"it": "sono una donna",
-"en": "woman",
-"es": "soy una mujer",
-"de": "Frau",
-"fr": "je suis une femme"
-},
-"faccio sport di forza": {
-"it": "faccio sport di forza",
-"en": "I do strength training",
-"es": "hago deporte de fuerza",
-"de": "ich mache Krafttraining",
-"fr": "je fais de la musculation"
-},
-"faccio sport di resistenza": {
-"it": "faccio sport di resistenza",
-"en": "I do endurance sport",
-"es": "hago deporte de resistencia",
-"de": "ich mache Ausdauersport",
-"fr": "je fais du sport d’endurance"
-},
-"faccio sport di forza e di resistenza": {
-"it": "faccio sport di forza e di resistenza",
-"en": "I do strength and endurance sport",
-"es": "hago deporte de fuerza y de resistencia",
-"de": "ich mache Kraft- und Ausdauersport",
-"fr": "je fais du sport de force et d’endurance"
-},
-"non sto cercando di dimagrire": {
-"it": "non sto cercando di dimagrire",
-"en": "I’m not trying to lose weight",
-"es": "no busco adelgazar",
-"de": "ich will nicht abnehmen",
-"fr": "je ne cherche pas à maigrir"
-},
-"voglio scendere di peso, piano": {
-"it": "voglio scendere di peso, piano",
-"en": "I want to lose weight, slowly",
-"es": "quiero bajar de peso, despacio",
-"de": "ich will langsam abnehmen",
-"fr": "je veux perdre du poids, doucement"
-},
-"voglio salire di peso, piano": {
-"it": "voglio salire di peso, piano",
-"en": "I want to gain weight, slowly",
-"es": "quiero subir de peso, despacio",
-"de": "ich will langsam zunehmen",
-"fr": "je veux prendre du poids, doucement"
-},
 "Allergie: {0}": {
 "it": "Allergie: {0}",
 "en": "Allergies: {0}",
@@ -14650,75 +14531,12 @@
 "de": "Gut zu wissen: {0}",
 "fr": "À savoir : {0}"
 },
-"Al giorno punto a: {0}": {
-"it": "Al giorno punto a: {0}",
-"en": "My daily goal: {0}",
-"es": "Mi objetivo al día: {0}",
-"de": "Mein Tagesziel: {0}",
-"fr": "Mon objectif par jour : {0}"
-},
-"In media mangio: {0} kcal": {
-"it": "In media mangio: {0} kcal",
-"en": "On average I eat: {0} kcal",
-"es": "De media como: {0} kcal",
-"de": "Im Schnitt esse ich: {0} kcal",
-"fr": "En moyenne je mange : {0} kcal"
-},
-"Mi arrivano: {0}": {
-"it": "Mi arrivano: {0}",
-"en": "I get: {0}",
-"es": "Me llegan: {0}",
-"de": "Ich bekomme: {0}",
-"fr": "J’ai : {0}"
-},
-"Di solito segno: {0}": {
-"it": "Di solito segno: {0}",
-"en": "I usually log: {0}",
-"es": "Suelo registrar: {0}",
-"de": "Ich erfasse meistens: {0}",
-"fr": "D’habitude je note : {0}"
-},
 "Mi arriva poco: {0}": {
 "it": "Mi arriva poco: {0}",
 "en": "I get little: {0}",
 "es": "Me llega poco: {0}",
 "de": "Ich bekomme wenig: {0}",
 "fr": "J’en ai peu : {0}"
-},
-"Mangio di continuo: {0}": {
-"it": "Mangio di continuo: {0}",
-"en": "I eat all the time: {0}",
-"es": "Como continuamente: {0}",
-"de": "Esse ich ständig: {0}",
-"fr": "Je mange sans arrêt : {0}"
-},
-"Non mangio da un po': {0}": {
-"it": "Non mangio da un po': {0}",
-"en": "I haven’t eaten in a while: {0}",
-"es": "Hace tiempo que no como: {0}",
-"de": "Lange nicht gegessen: {0}",
-"fr": "Pas mangé depuis un moment : {0}"
-},
-"I miei pranzi e le mie cene: {0}": {
-"it": "I miei pranzi e le mie cene: {0}",
-"en": "My lunches and dinners:\n{0}",
-"es": "Mis comidas y cenas:\n{0}",
-"de": "Meine Mittag- und Abendessen:\n{0}",
-"fr": "Mes déjeuners et dîners :\n{0}"
-},
-"Colazioni e spuntini: {0}": {
-"it": "Colazioni e spuntini: {0}",
-"en": "Breakfasts and snacks:\n{0}",
-"es": "Desayunos y tentempiés:\n{0}",
-"de": "Frühstücke und Snacks:\n{0}",
-"fr": "Petits-déjeuners et collations :\n{0}"
-},
-"Negli ultimi giorni: {0}": {
-"it": "Negli ultimi giorni: {0}",
-"en": "In the last few days: {0}",
-"es": "En los últimos días: {0}",
-"de": "In den letzten Tagen: {0}",
-"fr": "Ces derniers jours : {0}"
 },
 "Avanzi già pronti: {0}": {
 "it": "Avanzi già pronti: {0}",
@@ -14755,61 +14573,12 @@
 "de": "Schon auf der Liste: {0}",
 "fr": "Déjà sur la liste : {0}"
 },
-"Speso in cibo negli ultimi 30 giorni, per quello che ho segnato: {0} €": {
-"it": "Speso in cibo negli ultimi 30 giorni, per quello che ho segnato: {0} €",
-"en": "Spent on food in the last 30 days, as far as I logged: €{0}",
-"es": "Gastado en comida en los últimos 30 días, según lo registrado: {0} €",
-"de": "In den letzten 30 Tagen für Essen ausgegeben, soweit erfasst: {0} €",
-"fr": "Dépensé en nourriture ces 30 derniers jours, d’après ce que j’ai noté : {0} €"
-},
-"Aiutami a decidere che cosa mangiare nei prossimi {0} giorni e che cosa comprare. Oggi è {1}. Più sotto trovi come mangio davvero, preso dal mio diario.": {
-"it": "Aiutami a decidere che cosa mangiare nei prossimi {0} giorni e che cosa comprare. Oggi è {1}. Più sotto trovi come mangio davvero, preso dal mio diario.",
-"en": "Help me decide what to eat over the next {0} days and what to buy. Today is {1}. Below is how I really eat, taken from my diary.",
-"es": "Ayúdame a decidir qué comer en los próximos {0} días y qué comprar. Hoy es {1}. Más abajo está cómo como de verdad, sacado de mi diario.",
-"de": "Hilf mir zu entscheiden, was ich in den nächsten {0} Tagen esse und was ich einkaufe. Heute ist {1}. Unten steht, wie ich wirklich esse, aus meinem Tagebuch.",
-"fr": "Aide-moi à décider quoi manger ces {0} prochains jours et quoi acheter. Nous sommes le {1}. Plus bas, tu trouves comment je mange vraiment, tiré de mon journal."
-},
 "Questa volta: {0}": {
 "it": "Questa volta: {0}",
 "en": "This time: {0}",
 "es": "Esta vez: {0}",
 "de": "Diesmal: {0}",
 "fr": "Cette fois : {0}"
-},
-"Usa il diario per capire i miei gusti, quanto cucino e quanto mangio, non per ridarmi la stessa settimana. Tieni qualche piatto che funziona, in altri cambia un pezzo, e aggiungi due o tre cose che non mangio mai ma che, da quello che vedi, dovrebbero piacermi. Se qualcosa mi arriva poco, fallo entrare nei piatti senza farne un discorso. Ragiona sulla spesa intera, come chi la fa davvero: quello che si apre si finisce, quindi lo stesso ingrediente può tornare in due piatti diversi; prima si usa quello che c'è in casa; il fresco si mangia nei primi giorni. Roba da supermercato normale, di stagione, che si cucina in una sera qualunque.": {
-"it": "Usa il diario per capire i miei gusti, quanto cucino e quanto mangio, non per ridarmi la stessa settimana. Tieni qualche piatto che funziona, in altri cambia un pezzo, e aggiungi due o tre cose che non mangio mai ma che, da quello che vedi, dovrebbero piacermi. Se qualcosa mi arriva poco, fallo entrare nei piatti senza farne un discorso. Ragiona sulla spesa intera, come chi la fa davvero: quello che si apre si finisce, quindi lo stesso ingrediente può tornare in due piatti diversi; prima si usa quello che c'è in casa; il fresco si mangia nei primi giorni. Roba da supermercato normale, di stagione, che si cucina in una sera qualunque.",
-"en": "Use the diary to understand my tastes, how much I cook and how much I eat, not to hand me the same week again. Keep a few dishes that work, change one piece in others, and add two or three things I never eat but that, from what you see, I should like. If I’m getting little of something, work it into the dishes without making a speech about it.\n\nThink about the whole shop, like someone who really does it: what gets opened gets finished, so the same ingredient can come back in two different dishes; use up what’s at home first; eat the fresh things in the first days. Ordinary supermarket stuff, in season, that you’d cook on any evening.",
-"es": "Usa el diario para entender mis gustos, cuánto cocino y cuánto como, no para devolverme la misma semana. Mantén algún plato que funciona, en otros cambia una pieza, y añade dos o tres cosas que nunca como pero que, por lo que ves, deberían gustarme. Si algo me llega poco, mételo en los platos sin hacer un discurso.\n\nPiensa en la compra entera, como quien la hace de verdad: lo que se abre se termina, así que el mismo ingrediente puede volver en dos platos distintos; primero se usa lo que hay en casa; lo fresco se come los primeros días. Cosas de supermercado normal, de temporada, que se cocinan una noche cualquiera.",
-"de": "Nutze das Tagebuch, um meinen Geschmack zu verstehen und wie viel ich koche und esse, nicht um mir dieselbe Woche zurückzugeben. Behalte ein paar Gerichte, die funktionieren, tausche in anderen ein Teil aus, und nimm zwei oder drei Dinge dazu, die ich nie esse, die mir nach dem, was du siehst, aber schmecken müssten. Wenn ich von etwas wenig bekomme, bau es in die Gerichte ein, ohne viel darüber zu reden.\n\nDenk an den ganzen Einkauf, wie jemand, der ihn wirklich macht: Was offen ist, wird aufgebraucht, dieselbe Zutat darf also in zwei Gerichten vorkommen; zuerst kommt dran, was zu Hause ist; Frisches wird in den ersten Tagen gegessen. Normale Supermarktware, saisonal, an einem beliebigen Abend zu kochen.",
-"fr": "Sers-toi du journal pour comprendre mes goûts, combien je cuisine et combien je mange, pas pour me redonner la même semaine. Garde quelques plats qui marchent, change un élément dans d’autres, et ajoute deux ou trois choses que je ne mange jamais mais qui, d’après ce que tu vois, devraient me plaire. S’il y a quelque chose dont j’ai peu, glisse-le dans les plats sans en faire un discours.\n\nPense aux courses entières, comme quelqu’un qui les fait vraiment : ce qu’on ouvre, on le finit, donc le même ingrédient peut revenir dans deux plats ; on utilise d’abord ce qu’il y a à la maison ; le frais se mange les premiers jours. Des produits de supermarché normaux, de saison, qu’on cuisine un soir ordinaire."
-},
-"L'ultima volta mi avevi proposto: {0}. Stavolta cambia.": {
-"it": "L'ultima volta mi avevi proposto: {0}. Stavolta cambia.",
-"en": "Last time you suggested: {0}. Change it this time.",
-"es": "La última vez me propusiste: {0}. Esta vez cambia.",
-"de": "Letztes Mal hast du vorgeschlagen: {0}. Diesmal bitte anders.",
-"fr": "La dernière fois tu m’avais proposé : {0}. Change cette fois."
-},
-"IL MIO DIARIO {0}": {
-"it": "IL MIO DIARIO {0}",
-"en": "MY DIARY\n{0}",
-"es": "MI DIARIO\n{0}",
-"de": "MEIN TAGEBUCH\n{0}",
-"fr": "MON JOURNAL\n{0}"
-},
-"Scrivimi prima il piano giorno per giorno, breve, dicendo perché hai scelto le cose nuove. Poi, in fondo, lo stesso piano e la lista della spesa in un blocco così, che incollo nella mia app. I grammi sono quelli da comprare, in tutto:": {
-"it": "Scrivimi prima il piano giorno per giorno, breve, dicendo perché hai scelto le cose nuove. Poi, in fondo, lo stesso piano e la lista della spesa in un blocco così, che incollo nella mia app. I grammi sono quelli da comprare, in tutto:",
-"en": "First write me the plan day by day, briefly, saying why you picked the new things. Then, at the end, the same plan and the shopping list in a block like this, in English with these same keys, which I paste into my app. The grams are the total to buy:",
-"es": "Escríbeme primero el plan día por día, breve, diciendo por qué has elegido las cosas nuevas. Luego, al final, el mismo plan y la lista de la compra en un bloque así, en español y con estas mismas claves, que pego en mi app. Los gramos son los que hay que comprar, en total:",
-"de": "Schreib mir zuerst den Plan Tag für Tag, kurz, und warum du die neuen Sachen gewählt hast. Dann am Ende denselben Plan und die Einkaufsliste in so einem Block, auf Deutsch und mit genau diesen Schlüsseln, den ich in meine App einfüge. Die Gramm sind die Gesamtmenge zum Kaufen:",
-"fr": "Écris-moi d’abord le plan jour par jour, en bref, en disant pourquoi tu as choisi les nouveautés. Puis, à la fin, le même plan et la liste de courses dans un bloc comme celui-ci, en français et avec ces mêmes clés, que je colle dans mon app. Les grammes sont ceux à acheter, au total :"
-},
-"Rispondi con un JSON così. I grammi sono quelli da comprare, in tutto; in \"nota\" di' perché hai scelto le cose nuove:": {
-"it": "Rispondi con un JSON così. I grammi sono quelli da comprare, in tutto; in \"nota\" di' perché hai scelto le cose nuove:",
-"en": "Answer with a JSON like this, with text in English and these same keys. The grams are the total to buy; in \"nota\" say why you picked the new things:",
-"es": "Responde con un JSON así, con los textos en español y estas mismas claves. Los gramos son los que hay que comprar, en total; en \"nota\" di por qué has elegido las cosas nuevas:",
-"de": "Antworte mit so einem JSON, Texte auf Deutsch, genau diese Schlüssel. Die Gramm sind die Gesamtmenge zum Kaufen; in \"nota\" steht, warum du die neuen Sachen gewählt hast:",
-"fr": "Réponds avec un JSON comme celui-ci, textes en français et ces mêmes clés. Les grammes sont ceux à acheter, au total ; dans \"nota\", dis pourquoi tu as choisi les nouveautés :"
 },
 "Se poi ti chiedo di cambiare qualcosa, rimanda anche il blocco aggiornato.": {
 "it": "Se poi ti chiedo di cambiare qualcosa, rimanda anche il blocco aggiornato.",
@@ -14831,5 +14600,313 @@
 "es": "Estos son mis datos alimentarios y de movimiento del {0} al {1}, exportados por mi app Ciba el {2}.{3}\n\nCÓMO LEERLOS\n- Los días que faltan, o con comidas \"ninguno registrado\", no tienen datos: no son ayunos y no entran en las medias.\n- \"completo\": false quiere decir que ese día falta alguna comida: dice qué he comido, no cuánto. Las medias se hacen solo con los días completos.\n- \"persona\" dice quién soy y qué quiero. \"consumo_misurato\", si está, sale de cuánto he comido y de cómo se ha movido el peso: para mí vale más que una fórmula.\n- \"settimane\" tiene las medias ya calculadas, solo con los días completos: parte de ahí y no rehagas las sumas de cabeza. Los días sirven para entender el porqué.\n- \"margini\" dice entre qué valores puede estar el total del día, para cada nutriente.\n- \"obiettivo_kcal\" cambia con el movimiento de ese día.\n- Muchas cantidades son estimaciones: donde hay un intervalo, el valor real está ahí dentro. No saques conclusiones de diferencias más pequeñas que la incertidumbre.\n- \"totali_incompleti\" enumera los valores que para algún alimento no se conocen: el total real es más alto.\n- \"bevuto_ml\" y \"caffeina\" solo están en los días en que los registré.\n- \"band\" viene de una smart band: pasos, kcal de movimiento, sueño en minutos y horarios, pulso. Con pocas \"ore_al_polso\" los pasos y las kcal son más bajos que el real.{4}\n- Mis objetivos: {5} al día.{6}{7}\n\n```json\n{8}\n```",
 "de": "Das sind meine Ernährungs- und Bewegungsdaten vom {0} bis {1}, exportiert von meiner Ciba-App am {2}.{3}\n\nWIE MAN SIE LIEST\n- Fehlende Tage oder Tage mit Mahlzeiten \"keiner erfasst\" haben keine Daten: Sie sind keine Fastentage und gehen nicht in die Durchschnitte ein.\n- \"completo\": false bedeutet, dass an dem Tag eine Mahlzeit fehlt: Es sagt, was ich gegessen habe, nicht wie viel. Durchschnitte gibt es nur über komplette Tage.\n- \"persona\" sagt, wer ich bin und was ich will. \"consumo_misurato\", falls vorhanden, kommt aus dem, was ich gegessen habe, und dem Verlauf des Gewichts: Für mich zählt das mehr als eine Formel.\n- \"settimane\" enthält die fertigen Durchschnitte, nur über komplette Tage: Geh davon aus und rechne die Summen nicht im Kopf nach. Die Tage helfen, das Warum zu verstehen.\n- \"margini\" sagt, zwischen welchen Werten die Tagessumme liegen kann, für jeden Nährstoff.\n- \"obiettivo_kcal\" ändert sich mit der Bewegung jenes Tages.\n- Viele Mengen sind Schätzungen: Wo es einen Bereich gibt, liegt der wahre Wert darin. Ziehe keine Schlüsse aus Unterschieden, die kleiner als die Unsicherheit sind.\n- \"totali_incompleti\" listet die Werte, die für ein Lebensmittel nicht bekannt sind: Die wahre Summe ist höher.\n- \"bevuto_ml\" und \"caffeina\" gibt es nur an den Tagen, an denen ich sie erfasst habe.\n- \"band\" kommt von einem Smartband: Schritte, Bewegungskcal, Schlaf in Minuten und Uhrzeiten, Puls. Bei wenigen \"ore_al_polso\" sind Schritte und kcal niedriger als echt.{4}\n- Meine Ziele: {5} am Tag.{6}{7}\n\n```json\n{8}\n```",
 "fr": "Voici mes données alimentaires et de mouvement du {0} au {1}, exportées par mon app Ciba le {2}.{3}\n\nCOMMENT LES LIRE\n- Les jours manquants, ou avec des repas « aucun enregistré », sont sans données : ce ne sont pas des jeûnes et ils n’entrent pas dans les moyennes.\n- \"completo\": false veut dire que ce jour-là il manque un repas : ça dit ce que j’ai mangé, pas combien. Les moyennes se font seulement sur les jours complets.\n- \"persona\" dit qui je suis et ce que je veux. \"consumo_misurato\", s’il est là, vient de ce que j’ai mangé et de l’évolution du poids : pour moi ça vaut plus qu’une formule.\n- \"settimane\" contient les moyennes déjà calculées, seulement sur les jours complets : pars de là et ne refais pas les sommes de tête. Les jours servent à comprendre pourquoi.\n- \"margini\" dit entre quelles valeurs peut se trouver le total du jour, pour chaque nutriment.\n- \"obiettivo_kcal\" change avec le mouvement de ce jour-là.\n- Beaucoup de quantités sont des estimations : là où il y a un intervalle, la valeur vraie est dedans. Ne tire pas de conclusions de différences plus petites que l’incertitude.\n- \"totali_incompleti\" liste les valeurs qui ne sont pas connues pour un aliment : le total vrai est plus élevé.\n- \"bevuto_ml\" et \"caffeina\" ne sont que les jours où je les ai notés.\n- \"band\" vient d’un bracelet connecté : pas, kcal de mouvement, sommeil en minutes et horaires, pouls. Avec peu de \"ore_al_polso\" les pas et les kcal sont plus bas que le vrai.{4}\n- Mes objectifs : {5} par jour.{6}{7}\n\n```json\n{8}\n```"
+},
+"Stima qui in Ciba": {
+"it": "Stima qui in Ciba",
+"en": "Estimate here in Ciba",
+"es": "Estimar aquí en Ciba",
+"de": "Hier in Ciba schätzen",
+"fr": "Estimer ici dans Ciba"
+},
+"Chi fa che cosa": {
+"it": "Chi fa che cosa",
+"en": "Who does what",
+"es": "Quién hace qué",
+"de": "Wer macht was",
+"fr": "Qui fait quoi"
+},
+"La chat non consuma credito, il provider risponde qui. Vale come partenza: quando scrivi un pasto o chiedi la spesa puoi cambiare per una volta.": {
+"it": "La chat non consuma credito, il provider risponde qui. Vale come partenza: quando scrivi un pasto o chiedi la spesa puoi cambiare per una volta.",
+"en": "The chat uses no credit, the provider answers here. This is the default: when you write a meal or ask what to buy you can switch just once.",
+"es": "El chat no gasta crédito, el proveedor responde aquí. Vale como punto de partida: al escribir una comida o pedir la compra puedes cambiar por una vez.",
+"de": "Der Chat verbraucht kein Guthaben, der Anbieter antwortet hier. Das ist die Vorgabe: Beim Eintragen einer Mahlzeit oder beim Einkauf kannst du einmalig wechseln.",
+"fr": "Le chat ne consomme pas de crédit, le fournisseur répond ici. C’est le réglage de départ : en écrivant un repas ou pour les courses, tu peux changer pour une fois."
+},
+"Pasti": {
+"it": "Pasti",
+"en": "Meals",
+"es": "Comidas",
+"de": "Mahlzeiten",
+"fr": "Repas"
+},
+"Testo, foto e correzioni": {
+"it": "Testo, foto e correzioni",
+"en": "Text, photos and corrections",
+"es": "Texto, fotos y correcciones",
+"de": "Text, Fotos und Korrekturen",
+"fr": "Texte, photos et corrections"
+},
+"Scontrini": {
+"it": "Scontrini",
+"en": "Receipts",
+"es": "Tickets",
+"de": "Kassenbons",
+"fr": "Tickets de caisse"
+},
+"La foto della spesa": {
+"it": "La foto della spesa",
+"en": "The photo of your shopping",
+"es": "La foto de la compra",
+"de": "Das Foto vom Einkauf",
+"fr": "La photo des courses"
+},
+"Che cosa compro": {
+"it": "Che cosa compro",
+"en": "What to buy",
+"es": "Qué compro",
+"de": "Was ich kaufe",
+"fr": "Quoi acheter"
+},
+"Domande e letture": {
+"it": "Domande e letture",
+"en": "Questions and readings",
+"es": "Preguntas y lecturas",
+"de": "Fragen und Auswertungen",
+"fr": "Questions et lectures"
+},
+"Consigli, periodi e dubbi sui numeri": {
+"it": "Consigli, periodi e dubbi sui numeri",
+"en": "Advice, periods and doubts about the numbers",
+"es": "Consejos, periodos y dudas sobre los números",
+"de": "Rat, Zeiträume und Fragen zu den Zahlen",
+"fr": "Conseils, périodes et doutes sur les chiffres"
+},
+"Provider": {
+"it": "Provider",
+"en": "Provider",
+"es": "Proveedor",
+"de": "Anbieter",
+"fr": "Fournisseur"
+},
+"Chat": {
+"it": "Chat",
+"en": "Chat",
+"es": "Chat",
+"de": "Chat",
+"fr": "Chat"
+},
+"Usa la tua chat": {
+"it": "Usa la tua chat",
+"en": "Use your chat",
+"es": "Usa tu chat",
+"de": "Deinen Chat nutzen",
+"fr": "Utiliser ton chat"
+},
+"Chiedilo qui": {
+"it": "Chiedilo qui",
+"en": "Ask here",
+"es": "Pregúntalo aquí",
+"de": "Hier fragen",
+"fr": "Demander ici"
+},
+"Attenzione:": {
+"it": "Attenzione:",
+"en": "Careful:",
+"es": "Cuidado:",
+"de": "Achtung:",
+"fr": "Attention :"
+},
+"Non le metto in lista, per le tue allergie:": {
+"it": "Non le metto in lista, per le tue allergie:",
+"en": "Left off the list because of your allergies:",
+"es": "No los pongo en la lista, por tus alergias:",
+"de": "Wegen deiner Allergien nicht auf der Liste:",
+"fr": "Pas mis sur la liste, à cause de tes allergies :"
+},
+"incinta o in allattamento": {
+"it": "incinta o in allattamento",
+"en": "pregnant or breastfeeding",
+"es": "embarazada o en lactancia",
+"de": "schwanger oder stillend",
+"fr": "enceinte ou allaitante"
+},
+"leggere calorie può farle male: nella risposta non scriverle": {
+"it": "leggere calorie può farle male: nella risposta non scriverle",
+"en": "reading calories can harm this person: don’t write them in the answer",
+"es": "leer calorías puede hacerle daño: no las escribas en la respuesta",
+"de": "Kalorien zu lesen kann dieser Person schaden: Schreib sie nicht in die Antwort",
+"fr": "lire des calories peut lui faire du mal : ne les écris pas dans la réponse"
+},
+"È incinta o allatta": {
+"it": "È incinta o allatta",
+"en": "Pregnant or breastfeeding",
+"es": "Está embarazada o en lactancia",
+"de": "Schwanger oder stillend",
+"fr": "Enceinte ou allaitante"
+},
+"- {0}: {1}, l'ultima {2}": {
+"it": "- {0}: {1}, l'ultima {2}",
+"en": "- {0}: {1}, last {2}",
+"es": "- {0}: {1}, la última {2}",
+"de": "- {0}: {1}, zuletzt {2}",
+"fr": "- {0} : {1}, la dernière {2}"
+},
+"Sono incinta o allatto.": {
+"it": "Sono incinta o allatto.",
+"en": "I am pregnant or breastfeeding.",
+"es": "Estoy embarazada o doy el pecho.",
+"de": "Ich bin schwanger oder stille.",
+"fr": "Je suis enceinte ou j’allaite."
+},
+"Quanto consumo in una settimana, da crudo: {0}": {
+"it": "Quanto consumo in una settimana, da crudo: {0}",
+"en": "How much I use in a week, raw weight:\n{0}",
+"es": "Cuánto consumo en una semana, en crudo:\n{0}",
+"de": "Was ich in einer Woche verbrauche, roh gewogen:\n{0}",
+"fr": "Ce que je consomme en une semaine, poids cru :\n{0}"
+},
+"Quello che cucino di solito: {0}": {
+"it": "Quello che cucino di solito: {0}",
+"en": "What I usually cook: {0}",
+"es": "Lo que suelo cocinar: {0}",
+"de": "Was ich meistens koche: {0}",
+"fr": "Ce que je cuisine d’habitude : {0}"
+},
+"Quello che ho comprato negli ultimi due mesi: {0}": {
+"it": "Quello che ho comprato negli ultimi due mesi: {0}",
+"en": "What I bought in the last two months:\n{0}",
+"es": "Lo que he comprado en los últimos dos meses:\n{0}",
+"de": "Was ich in den letzten zwei Monaten gekauft habe:\n{0}",
+"fr": "Ce que j’ai acheté ces deux derniers mois :\n{0}"
+},
+"- {0}, {1}, l'ultima {2}{3}": {
+"it": "- {0}, {1}, l'ultima {2}{3}",
+"en": "- {0}, {1}, last {2}{3}",
+"es": "- {0}, {1}, la última {2}{3}",
+"de": "- {0}, {1}, zuletzt {2}{3}",
+"fr": "- {0}, {1}, la dernière {2}{3}"
+},
+"Dove: {0}": {
+"it": "Dove: {0}",
+"en": "Where: {0}",
+"es": "Dónde: {0}",
+"de": "Wo: {0}",
+"fr": "Où : {0}"
+},
+"Speso negli ultimi 30 giorni, per quello che ho segnato: {0} €": {
+"it": "Speso negli ultimi 30 giorni, per quello che ho segnato: {0} €",
+"en": "Spent in the last 30 days, as far as I logged: €{0}",
+"es": "Gastado en los últimos 30 días, según lo registrado: {0} €",
+"de": "In den letzten 30 Tagen ausgegeben, soweit erfasst: {0} €",
+"fr": "Dépensé ces 30 derniers jours, d’après ce que j’ai noté : {0} €"
+},
+"Probabilmente finiti: {0}": {
+"it": "Probabilmente finiti: {0}",
+"en": "Probably finished: {0}",
+"es": "Probablemente acabados: {0}",
+"de": "Wahrscheinlich aufgebraucht: {0}",
+"fr": "Probablement finis : {0}"
+},
+"Devo fare la spesa per i prossimi {0} giorni: dimmi che cosa comprare e quanto. Oggi è {1}.": {
+"it": "Devo fare la spesa per i prossimi {0} giorni: dimmi che cosa comprare e quanto. Oggi è {1}.",
+"en": "I need to shop for the next {0} days: tell me what to buy and how much. Today is {1}.",
+"es": "Tengo que hacer la compra para los próximos {0} días: dime qué comprar y cuánto. Hoy es {1}.",
+"de": "Ich muss für die nächsten {0} Tage einkaufen: Sag mir, was und wie viel. Heute ist {1}.",
+"fr": "Je dois faire les courses pour les {0} prochains jours : dis-moi quoi acheter et combien. Nous sommes le {1}."
+},
+"Non mi serve un menù: che cosa cucinare lo decido io ogni sera. Mi serve tornare a casa con le cose giuste, e non buttare niente. Parti da quello che consumo e che sta finendo, contando quello che ho già. Poi pensa a come sta insieme: ingredienti che vanno bene in più modi, il fresco che basta per i primi giorni e qualcosa che dura per gli ultimi. Le quantità sono quelle delle confezioni che si trovano davvero. Dove compro sempre la stessa cosa proponimi ogni tanto un cambio, una verdura di stagione o un altro legume, e mettici una o due cose nuove che, da quello che cucino, saprei usare. Se una cosa costa meno e fa lo stesso lavoro, dimmelo.": {
+"it": "Non mi serve un menù: che cosa cucinare lo decido io ogni sera. Mi serve tornare a casa con le cose giuste, e non buttare niente. Parti da quello che consumo e che sta finendo, contando quello che ho già. Poi pensa a come sta insieme: ingredienti che vanno bene in più modi, il fresco che basta per i primi giorni e qualcosa che dura per gli ultimi. Le quantità sono quelle delle confezioni che si trovano davvero. Dove compro sempre la stessa cosa proponimi ogni tanto un cambio, una verdura di stagione o un altro legume, e mettici una o due cose nuove che, da quello che cucino, saprei usare. Se una cosa costa meno e fa lo stesso lavoro, dimmelo.",
+"en": "I don’t need a menu: I decide what to cook each evening. I need to come home with the right things, and throw nothing away.\n\nStart from what I use and what is running out, counting what I already have. Then think about how it fits together: ingredients that work in more than one way, enough fresh food for the first days and something that keeps for the last ones. Use the pack sizes you really find. Where I always buy the same thing, suggest a change now and then, a seasonal vegetable or a different pulse, and add one or two new things that, from what I cook, I would know how to use. If something costs less and does the same job, tell me.",
+"es": "No necesito un menú: qué cocinar lo decido yo cada noche. Necesito volver a casa con lo adecuado, y no tirar nada.\n\nParte de lo que consumo y se está acabando, contando lo que ya tengo. Luego piensa en cómo encaja: ingredientes que sirven de varias maneras, fresco suficiente para los primeros días y algo que dure para los últimos. Las cantidades son las de los envases que se encuentran de verdad. Donde compro siempre lo mismo proponme de vez en cuando un cambio, una verdura de temporada u otra legumbre, y pon una o dos cosas nuevas que, por lo que cocino, sabría usar. Si algo cuesta menos y hace el mismo papel, dímelo.",
+"de": "Ich brauche keinen Speiseplan: Was ich koche, entscheide ich jeden Abend selbst. Ich will mit den richtigen Sachen nach Hause kommen und nichts wegwerfen.\n\nGeh von dem aus, was ich verbrauche und was zu Ende geht, und zähl mit, was ich schon habe. Dann überleg, wie es zusammenpasst: Zutaten, die sich vielseitig verwenden lassen, genug Frisches für die ersten Tage und etwas Haltbares für die letzten. Die Mengen sind die von Packungen, die es wirklich gibt. Wo ich immer dasselbe kaufe, schlag ab und zu etwas anderes vor, ein Gemüse der Saison oder eine andere Hülsenfrucht, und nimm ein oder zwei neue Sachen dazu, mit denen ich nach dem, was ich koche, umgehen könnte. Wenn etwas weniger kostet und denselben Zweck erfüllt, sag es mir.",
+"fr": "Je n’ai pas besoin d’un menu : ce que je cuisine, je le décide chaque soir. J’ai besoin de rentrer avec les bonnes choses, et de ne rien jeter.\n\nPars de ce que je consomme et de ce qui se termine, en comptant ce que j’ai déjà. Puis pense à l’ensemble : des ingrédients qui servent de plusieurs façons, assez de frais pour les premiers jours et quelque chose qui se garde pour les derniers. Les quantités sont celles des emballages qu’on trouve vraiment. Là où j’achète toujours la même chose, propose-moi de temps en temps un changement, un légume de saison ou une autre légumineuse, et ajoute une ou deux nouveautés que, vu ce que je cuisine, je saurais utiliser. Si quelque chose coûte moins cher et fait le même travail, dis-le-moi."
+},
+"QUELLO CHE SO DELLA MIA CUCINA {0}": {
+"it": "QUELLO CHE SO DELLA MIA CUCINA {0}",
+"en": "WHAT I KNOW ABOUT MY KITCHEN\n{0}",
+"es": "LO QUE SÉ DE MI COCINA\n{0}",
+"de": "WAS ICH ÜBER MEINE KÜCHE WEISS\n{0}",
+"fr": "CE QUE JE SAIS DE MA CUISINE\n{0}"
+},
+"Scrivimi la lista divisa per reparto, con due parole sul perché dove non è ovvio e quanto spendo più o meno. In fondo rimettila in un blocco così, che incollo nella mia app. I grammi e il prezzo sono di tutto quello che compro di quella cosa:": {
+"it": "Scrivimi la lista divisa per reparto, con due parole sul perché dove non è ovvio e quanto spendo più o meno. In fondo rimettila in un blocco così, che incollo nella mia app. I grammi e il prezzo sono di tutto quello che compro di quella cosa:",
+"en": "Write me the list by aisle, with a couple of words on why where it isn’t obvious and roughly what I’ll spend. At the end put it again in a block like this, in English with these same keys, which I paste into my app. Grams and price are for all I buy of that item, price in euros:",
+"es": "Escríbeme la lista por secciones, con dos palabras sobre el porqué donde no sea obvio y cuánto gasto más o menos. Al final ponla otra vez en un bloque así, en español y con estas mismas claves, que pego en mi app. Los gramos y el precio son de todo lo que compro de esa cosa:",
+"de": "Schreib mir die Liste nach Abteilung, mit zwei Worten zum Warum, wo es nicht klar ist, und was ich ungefähr ausgebe. Am Ende noch einmal in so einem Block, auf Deutsch und mit genau diesen Schlüsseln, den ich in meine App einfüge. Gramm und Preis gelten für die ganze Menge dieser Sache:",
+"fr": "Écris-moi la liste par rayon, avec deux mots sur le pourquoi là où ce n’est pas évident et ce que je dépense à peu près. À la fin, remets-la dans un bloc comme celui-ci, en français et avec ces mêmes clés, que je colle dans mon app. Les grammes et le prix valent pour tout ce que j’achète de cette chose :"
+},
+"Rispondi con un JSON così. I grammi e il prezzo sono di tutto quello che compro di quella cosa; \"perche\" sono poche parole, solo dove non è ovvio:": {
+"it": "Rispondi con un JSON così. I grammi e il prezzo sono di tutto quello che compro di quella cosa; \"perche\" sono poche parole, solo dove non è ovvio:",
+"en": "Answer with a JSON like this, text in English and these same keys. Grams and price are for all I buy of that item, price in euros; \"perche\" is a few words, only where it isn’t obvious:",
+"es": "Responde con un JSON así, textos en español y estas mismas claves. Los gramos y el precio son de todo lo que compro de esa cosa; \"perche\" son pocas palabras, solo donde no sea obvio:",
+"de": "Antworte mit so einem JSON, Texte auf Deutsch, genau diese Schlüssel. Gramm und Preis gelten für die ganze Menge dieser Sache; \"perche\" sind wenige Worte, nur wo es nicht klar ist:",
+"fr": "Réponds avec un JSON comme celui-ci, textes en français et ces mêmes clés. Les grammes et le prix valent pour tout ce que j’achète de cette chose ; \"perche\" : quelques mots, seulement là où ce n’est pas évident :"
+},
+"La lista proposta è nella pagina Spesa": {
+"it": "La lista proposta è nella pagina Spesa",
+"en": "The suggested list is on the Shopping page",
+"es": "La lista propuesta está en la página Compra",
+"de": "Der Vorschlag ist auf der Seite Einkauf",
+"fr": "La liste proposée est sur la page Courses"
+},
+"Una lista della spesa": {
+"it": "Una lista della spesa",
+"en": "A shopping list",
+"es": "Una lista de la compra",
+"de": "Eine Einkaufsliste",
+"fr": "Une liste de courses"
+},
+"La lista pensata per te": {
+"it": "La lista pensata per te",
+"en": "The list worked out for you",
+"es": "La lista pensada para ti",
+"de": "Die Liste für dich",
+"fr": "La liste pensée pour toi"
+},
+"La proposta di oggi": {
+"it": "La proposta di oggi",
+"en": "Today’s suggestion",
+"es": "La propuesta de hoy",
+"de": "Der Vorschlag von heute",
+"fr": "La proposition du jour"
+},
+"La proposta del {0}": {
+"it": "La proposta del {0}",
+"en": "Suggestion from {0}",
+"es": "La propuesta del {0}",
+"de": "Vorschlag vom {0}",
+"fr": "La proposition du {0}"
+},
+"Togli la proposta": {
+"it": "Togli la proposta",
+"en": "Remove the suggestion",
+"es": "Quitar la propuesta",
+"de": "Vorschlag entfernen",
+"fr": "Retirer la proposition"
+},
+"Una lista pensata su quanto consumi, su quello che compri di solito e su quello che hai già in casa.": {
+"it": "Una lista pensata su quanto consumi, su quello che compri di solito e su quello che hai già in casa.",
+"en": "A list based on how much you use, what you usually buy and what you already have at home.",
+"es": "Una lista pensada según cuánto consumes, lo que sueles comprar y lo que ya tienes en casa.",
+"de": "Eine Liste nach deinem Verbrauch, dem, was du meistens kaufst, und dem, was schon zu Hause ist.",
+"fr": "Une liste pensée d’après ce que tu consommes, ce que tu achètes d’habitude et ce que tu as déjà chez toi."
+},
+"Fammi la lista": {
+"it": "Fammi la lista",
+"en": "Make my list",
+"es": "Hazme la lista",
+"de": "Mach mir die Liste",
+"fr": "Fais-moi la liste"
+},
+"Scrivi che cosa ti serve, oppure fattela proporre qui sotto.": {
+"it": "Scrivi che cosa ti serve, oppure fattela proporre qui sotto.",
+"en": "Write what you need, or get a suggestion below.",
+"es": "Escribe lo que necesitas, o pide una propuesta aquí abajo.",
+"de": "Schreib auf, was du brauchst, oder lass dir unten etwas vorschlagen.",
+"fr": "Écris ce qu’il te faut, ou demande une proposition ci-dessous."
+},
+"Circa": {
+"it": "Circa",
+"en": "About",
+"es": "Unos",
+"de": "Etwa",
+"fr": "Environ"
+},
+", a occhio.": {
+"it": ", a occhio.",
+"en": ", roughly.",
+"es": ", a ojo.",
+"de": ", grob geschätzt.",
+"fr": ", à vue d’œil."
 }
 }

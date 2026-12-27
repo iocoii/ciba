@@ -34,8 +34,8 @@ import { riguardo } from '../../nucleo/riguardo.ts';
 import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
 import { promptScontrino } from '../../nucleo/prompt.ts';
 import type { Profilo, Riga } from '../../nucleo/tipi.ts';
-import { app, useApp, type Preferenze } from './stato.ts';
-import { copia, nativo, salvaFile, telefono } from './guscio.ts';
+import { app, useApp, type Preferenze, type Funzione } from './stato.ts';
+import { copia, nativo, salvaFile, telefono, vibra } from './guscio.ts';
 import { dataMedia, Foglio, n0 } from './pezzi.tsx';
 import { nomeCervello } from '../../nucleo/cervelli.ts';
 import { macroDi, piano } from '../../nucleo/piano.ts';
@@ -335,6 +335,46 @@ function DaAnalizzare() {
   );
 }
 
+const FUNZIONI: { k: Funzione; t: string; s: string }[] = [
+  { k: 'pasti', t: 'Pasti', s: 'Testo, foto e correzioni' },
+  { k: 'scontrini', t: 'Scontrini', s: 'La foto della spesa' },
+  { k: 'spesa', t: 'Che cosa compro', s: 'La lista pensata per te' },
+  { k: 'domande', t: 'Domande e letture', s: 'Consigli, periodi e dubbi sui numeri' },
+];
+/** Con un provider collegato ogni funzione può passare di lì o dalla chat, ognuna per conto suo. */
+function DoveVa() {
+  const a = useApp();
+  return (
+    <Gruppo
+      t="Chi fa che cosa"
+      nota="La chat non consuma credito, il provider risponde qui. Vale come partenza: quando scrivi un pasto o chiedi la spesa puoi cambiare per una volta.">
+      <div className="dove-va">
+        {FUNZIONI.filter(f => a.conSpesa() || !['scontrini', 'spesa'].includes(f.k)).map(f => (
+          <div key={f.k}>
+            <span>
+              <b>{f.t}</b>
+              <small>{f.s}</small>
+            </span>
+            <div className="segmenti piccoli" role="tablist" aria-label={f.t}>
+              {(['app', 'chat'] as const).map(d => (
+                <button
+                  key={d}
+                  role="tab"
+                  aria-selected={a.viaChat(f.k) === (d === 'chat')}
+                  onClick={() => {
+                    vibra(5);
+                    void a.scegliVia(f.k, d);
+                  }}>
+                  {d === 'app' ? 'Provider' : 'Chat'}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Gruppo>
+  );
+}
 function Stima({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
   return (
@@ -348,6 +388,7 @@ function Stima({ apri }: { apri: Vai['apri'] }) {
         }>
         <Cervelli apri={apri} locale={soloWeb || !!a.pc?.locale} />
       </Gruppo>
+      {a.puoChiedere() && <DoveVa />}
       <Gruppo t="ChatGPT o un’altra chat">
         <Interruttore
           id="chat"

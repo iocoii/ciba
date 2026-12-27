@@ -5572,6 +5572,30 @@ h2 + .sotto-t {
   background: var(--carta);
   color: var(--ink);
 }
+.dove-va {
+  display: grid;
+  gap: 12px;
+}
+.dove-va > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dove-va span {
+  display: grid;
+}
+.dove-va small {
+  color: var(--ink2);
+}
+.dove-va .segmenti {
+  flex: none;
+}
+.no-allergia {
+  display: block;
+  color: color-mix(in srgb, #d1345b 78%, var(--ink));
+  font-weight: 640;
+}
 .da-analizzare {
   margin: 6px 0 16px;
   padding: 14px 16px;
@@ -5644,18 +5668,45 @@ h2 + .sotto-t {
   color: var(--ink2);
   line-height: 1.45;
 }
-.piano-s dl > div {
-  padding: 10px 0;
+.reparto-p h4 {
+  margin: 14px 0 2px;
+  font: 640 14px var(--num);
+  color: var(--ink2);
 }
-.piano-s dl > div + div {
+.reparto-p ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reparto-p li + li {
   border-top: 1px solid var(--riga);
 }
-.piano-s dt {
-  font-weight: 660;
+.reparto-p li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 2px;
+  text-align: left;
 }
-.piano-s dd {
-  margin: 2px 0 0;
-  line-height: 1.4;
+.reparto-p li span {
+  flex: 1;
+  display: grid;
+}
+.reparto-p li b {
+  font-weight: 620;
+  font-size: 16.5px;
+}
+.reparto-p li small {
+  color: var(--ink2);
+}
+.reparto-p li svg {
+  flex: none;
+  color: var(--ink2);
+}
+.reparto-p li [aria-pressed='true'] svg {
+  color: var(--m3);
 }
 .piano-s .principale {
   width: 100%;

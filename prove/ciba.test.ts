@@ -2718,9 +2718,8 @@ test('medie di gruppo: i giorni a metà non contano, il conto confronta gli stes
   });
 });
 
-test('il prompt della spesa si scrive dal diario, resta corto anche con mesi di pasti, e la risposta diventa piano e lista', () => {
-  const vuoto = promptSpesa(new Archivio(), { giorni: 3 }, 'chat', ora);
-  assert.match(vuoto, /prossimi 3 giorni/);
+test('il prompt della spesa parla di spesa: consumi, acquisti e casa, senza menù; la risposta diventa una lista', () => {
+  assert.match(promptSpesa(new Archivio(), { giorni: 3 }, 'chat', ora), /spesa per i prossimi 3 giorni/);
   const a = conPasti(
     Array.from({ length: 90 }, (_, i) => {
       const g = new Date(Date.UTC(2026, 11, 23 - i)).toISOString().slice(0, 10);
@@ -2729,8 +2728,8 @@ test('il prompt della spesa si scrive dal diario, resta corto anche con mesi di 
           g,
           '13:00',
           [
-            [`pasta ${i % 30}`, 200],
-            ['olio', 10],
+            ['pasta di semola, cotta', 230],
+            [`verdura ${i % 40}`, 100],
           ],
         ],
         [
@@ -2745,10 +2744,21 @@ test('il prompt della spesa si scrive dal diario, resta corto anche con mesi di 
     }).flat(),
   );
   a.accogli({ t: 'ricordo', id: 'r', agg: 1, d: { testo: 'Non ha il forno' } });
-  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { allergie: ['frutta_guscio'], proteine_g: 110 } });
-  const t = promptSpesa(a, { giorni: 5, testo: 'per due, 40 €', prima: ['Cena: orata'] }, 'chat', ora);
-  for (const q of [/per due, 40 €/, /Cena: orata/, /Non ha il forno/, /90 volte/, /110 g di proteine/])
+  metteInCasa(a, 'l1', 'Latte', '2026-12-10', { prezzo: 1.35, negozio: 'Lidl' });
+  metteInCasa(a, 'l2', 'Latte', '2026-12-02', { prezzo: 1.3 });
+  metteInCasa(a, 'r', 'Riso', '2026-12-22', { grammi: 1000 });
+  const t = promptSpesa(a, { giorni: 5, testo: 'per due, 40 €' }, 'chat', ora);
+  for (const q of [
+    /per due, 40 €/,
+    /Non ha il forno/,
+    /pasta di semola: 700 g/,
+    /latte, 2 volte, l'ultima 13 giorni fa, 1\.35 €/,
+    /in casa: riso/,
+    /finiti: latte/,
+    /Lidl/,
+  ])
     assert.match(t, q);
+  assert.doesNotMatch(t, /kcal|pranzo:|cena:/i);
   assert.ok(t.length < 7000, `${t.length}`);
   assert.equal(
     piatti(a, '2026-12-23').reduce((s, x) => s + x.volte, 0),
@@ -2757,15 +2767,14 @@ test('il prompt della spesa si scrive dal diario, resta corto anche con mesi di 
   // La chat risponde a parole e col blocco in fondo.
   const x = leggi(
     trovaJson(
-      'Lunedì pasta e ceci.\n```json\n{"ciba":2,"piano":[{"giorno":"lunedì","pasti":["Pranzo: pasta e ceci",{"momento":"Cena","piatto":"orata"}]}],"lista":[{"nome":"ceci in scatola","grammi":480,"per":"pasta e ceci"},"limoni"],"nota":"ok"}\n```',
+      'Ecco.\n```json\n{"ciba":2,"da_comprare":[{"nome":"ceci in scatola","grammi":480,"prezzo":1.6,"perche":"durano"},"limoni"],"nota":"ok"}\n```',
     ),
     ora,
   );
   assert.deepEqual(x.azioni, [
     {
-      tipo: 'piano',
-      giorni: [{ nome: 'Lunedì', pasti: ['Pranzo: pasta e ceci', 'Cena: orata'] }],
-      lista: [{ nome: 'Ceci in scatola', grammi: 480, per: 'pasta e ceci' }, { nome: 'Limoni' }],
+      tipo: 'da_comprare',
+      cose: [{ nome: 'Ceci in scatola', grammi: 480, perche: 'durano', prezzo: 1.6 }, { nome: 'Limoni' }],
       nota: 'ok',
     },
   ]);
@@ -2867,4 +2876,20 @@ test('i dati per un’IA: chi sei, medie già fatte sui giorni completi e margin
     [x.settimane[0].giorni_con_pasti, x.settimane[0].giorni_completi, x.settimane[0].media_al_giorno.energia_kcal],
     [2, 1, 800],
   );
+});
+
+test('gravidanza, allergie e «contare può farmi male» arrivano al modello che dà consigli', async () => {
+  const { messaggio } = await import('../nucleo/prompt.ts');
+  const a = conPasti([
+    ['2026-12-22', '13:00', [['pane', 200]]],
+    ['2026-12-22', '20:00', [['uova', 200]]],
+  ]);
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: { gravidanza: true, delicato: true, allergie: ['uova'] } });
+  const t = promptSpesa(a, { giorni: 5 }, 'chat', ora);
+  assert.match(t, /Sono incinta o allatto/);
+  assert.match(t, /Allergie: uova/);
+  assert.doesNotMatch(t, /\d kcal/, 'nessuna caloria a chi ha detto che gli fa male');
+  const c = { testo: 'Che cosa mangio stasera?', giornoMostrato: '2026-12-23', adesso: ora };
+  assert.match(messaggio(a, c), /incinta o in allattamento/);
+  assert.match(messaggio(a, { ...c, testo: '', oraFoto: [null] }), /È incinta o allatta/);
 });

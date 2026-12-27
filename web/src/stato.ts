@@ -65,7 +65,7 @@ import { regolaBere, type CosaBevi } from '../../nucleo/bere.ts';
 import { compra } from '../../nucleo/dispensa.ts';
 import { avanzi, daSegnare, radiceRip } from '../../nucleo/ripete.ts';
 import { gruppoDi } from '../../nucleo/scaffale.ts';
-import { promptSpesa, type PianoLetto } from '../../nucleo/idea.ts';
+import { promptSpesa, type Pensata } from '../../nucleo/idea.ts';
 import { daRaccontare, frasi, settimana } from '../../nucleo/settimana.ts';
 import { daMostrare, domandaSegnale, segnali, type Segnale } from '../../nucleo/segnali.ts';
 import { DA_GUARDARE, type Fonte } from '../../nucleo/dispositivi.ts';
@@ -83,6 +83,7 @@ export interface Invio {
   pastoId?: string;
   creato: number;
   stato: 'coda' | 'capisco' | 'fermo' | 'altrove';
+  /** è per la chat: anche se non parte, un provider non lo deve ricevere da solo */ chat?: boolean;
   /** quando l'hai portato in un'altra chat */ portato?: number;
   /** che cosa leggere al posto del testo, se il testo è scritto per il modello */ mostra?: string;
   /** la lettura di un periodo: il suo nome e i suoi giorni */ titolo?: string;
@@ -104,7 +105,12 @@ export interface Nodo {
   /** con che cosa capisce i pasti, da mostrare */ usa?: string;
   /** le righe che questo nodo non ha ancora ricevuto da qui */ coda: string[];
 }
+/** Le cose che capisce un modello. Ognuna può passare dal provider o dalla chat. */
+export type Funzione = 'pasti' | 'scontrini' | 'spesa' | 'domande';
 export interface Preferenze {
+  /** dove va ogni funzione quando c'è un provider. Assente: al provider */ via?: Partial<
+    Record<Funzione, 'app' | 'chat'>
+  >;
   /** l'ultimo riepilogo aperto, dal suo lunedì */ settimanaVista?: string;
   /** false: niente notifica la domenica */ riepilogo?: boolean;
   /** l'ultima risposta incollata veniva da istruzioni superate */ istruzioniVecchie?: boolean;
@@ -119,7 +125,7 @@ export interface Preferenze {
   segnaCaffe?: boolean;
   /** per quanti giorni si fa la spesa */ menuGiorni?: number;
   /** che cosa ha scritto l'ultima volta nella richiesta per la spesa */ menuTesto?: string;
-  /** l'ultima idea arrivata */ piano?: PianoLetto & { dal: string };
+  /** l'ultima lista pensata da un modello */ pensata?: Pensata & { dal: string };
   /** facoltative, spente di partenza */ bilancia?: boolean;
   copiaGiorno?: boolean;
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
@@ -536,10 +542,21 @@ export class App {
   }
 
   // ---- dal messaggio al diario ----
-  async manda(testo: string, foto: FotoPresa[], giorno: string, pastoId?: string, titolo?: string, altrove = false) {
+  async manda(
+    testo: string,
+    foto: FotoPresa[],
+    giorno: string,
+    pastoId?: string,
+    titolo?: string,
+    /** solo per questo messaggio; altrimenti vale la scelta nelle Impostazioni */ dove?: 'app' | 'chat',
+  ) {
     this.avviso = null;
     for (const f of foto) await this.metti('foto', f.id, { mime: f.mime, larghezza: f.larghezza, altezza: f.altezza });
     if (!foto.length && sembraJson(testo)) return this.importa(testo);
+    const domanda = !pastoId && !foto.length && (!!titolo || /\?\s*$/.test(testo));
+    const chat = !this.puoChiedere()
+      ? this.inChat()
+      : (dove ?? (this.viaChat(domanda ? 'domande' : 'pasti') ? 'chat' : 'app')) === 'chat';
     this.invii.push({
       id: nuovoId(),
       testo: testo.trim(),
@@ -552,7 +569,7 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (altrove || this.inChat()) return this.inviaAllaChat();
+    if (chat) return this.inviaAllaChat();
     void this.smaltisci();
     if (telefono && !(await leggiCosa('avvisi-chiesti'))) {
       await salvaCosa('avvisi-chiesti', true);
@@ -583,7 +600,7 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.inChat()) return this.inviaAllaChat();
+    if (this.viaChat('scontrini')) return this.inviaAllaChat();
     void this.smaltisci();
   }
   /** Chiede al cervello di leggere i giorni che si stanno guardando, non gli ultimi e basta. */
@@ -600,7 +617,7 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.inChat()) return this.inviaAllaChat();
+    if (this.viaChat('domande')) return this.inviaAllaChat();
     void this.smaltisci();
   }
   // ---- segnali ----
@@ -638,6 +655,17 @@ export class App {
   inChat() {
     return !!this.pref.chat && !this.pronti().length;
   }
+  /** Questa funzione passa dalla chat: perché non c'è altro, o perché l'ha scelto lui. */
+  viaChat(f: Funzione) {
+    return this.puoChiedere() ? this.pref.via?.[f] === 'chat' : this.inChat();
+  }
+  /** Il provider può rispondere, e per questa funzione è lui che deve farlo. */
+  perApi(f: Funzione) {
+    return this.puoChiedere() && !this.viaChat(f);
+  }
+  scegliVia(f: Funzione, dove: 'app' | 'chat') {
+    return this.preferenze({ via: { ...this.pref.via, [f]: dove }, ...(dove === 'chat' ? { chat: true } : {}) });
+  }
   /** I modelli che possono rispondere davvero. Luna conta solo se c'è un computer, e se su quel computer c'è Codex. */
   pronti() {
     return this.cervelli().filter(
@@ -659,12 +687,12 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.inChat()) return this.inviaAllaChat();
+    if (this.viaChat('domande')) return this.inviaAllaChat();
     void this.smaltisci();
   }
   /** Solo se lo si è acceso, e di rado: una domanda ogni tre giorni, sul segnale incerto più importante che non è ancora stato letto. */
   private async interpretaDaSolo() {
-    if (this.pref.interpreta !== true || !this.puoChiedere() || this.invii.length) return;
+    if (this.pref.interpreta !== true || !this.perApi('domande') || this.invii.length) return;
     const u = (await leggiCosa<number>('interpretato')) ?? 0;
     if (Date.now() - u < 3 * 864e5) return;
     const s = daMostrare(this.a, this.segnali()).find(x => !x.certo);
@@ -738,7 +766,7 @@ export class App {
   /** Il margine sul consumo. Con un provider lo chiede da sola quando il numero è nuovo; con la chat parte dal pulsante. */
   async stimaMargine() {
     const testo = messaggioMargine(this.a);
-    if (!this.puoChiedere()) {
+    if (!this.perApi('domande')) {
       const tutto = `${SISTEMA_MARGINE}\n\n${testo}`;
       if (telefono) await nativo('condividi', { testo: tutto, foto: [] });
       else {
@@ -839,7 +867,15 @@ export class App {
   /** In modalità chat ogni messaggio parte subito verso la chat, e qui resta la scheda per incollare la risposta. */
   private async inviaAllaChat() {
     const i = this.invii.at(-1);
-    if (i?.stato === 'coda') await this.portaAltrove(i.id);
+    if (i?.stato !== 'coda') return;
+    i.chat = true;
+    try {
+      await this.portaAltrove(i.id);
+    } catch {
+      // Resta fermo e lo dice: se passasse da solo al provider farebbe il contrario di quello che ha scelto.
+      Object.assign(i, { stato: 'fermo', errore: 'Non è ancora arrivato alla tua chat.' });
+      await this.salvaInvii();
+    }
   }
   prompt() {
     return promptEsterno(this.pref.promptAlimenti ? this.a : undefined, this.pref.bilancia);
@@ -849,6 +885,8 @@ export class App {
     if (i) {
       i.stato = 'coda';
       i.riprova = undefined;
+      // «Fallo capire a Ciba» è una scelta: da qui in poi risponde il provider.
+      if (this.puoChiedere()) i.chat = undefined;
       await this.salvaInvii();
       void this.smaltisci();
     }
@@ -858,7 +896,7 @@ export class App {
     return (this.inCoda ??= this.smaltisciOra().finally(() => {
       this.inCoda = null;
       // Senza un provider nessuno svuota la coda: richiamarsi qui vorrebbe dire non fermarsi più.
-      if (!this.inChat() && this.invii.some(i => i.stato === 'coda' && (i.riprova ?? 0) <= Date.now()))
+      if (!this.inChat() && this.invii.some(i => i.stato === 'coda' && !i.chat && (i.riprova ?? 0) <= Date.now()))
         void this.smaltisci();
     }));
   }
@@ -875,7 +913,7 @@ export class App {
     const tabella = await this.tabella().catch(() => undefined);
     try {
       for (;;) {
-        const i = this.invii.find(x => x.stato === 'coda' && (x.riprova ?? 0) <= Date.now());
+        const i = this.invii.find(x => x.stato === 'coda' && !x.chat && (x.riprova ?? 0) <= Date.now());
         if (!i) break;
         i.stato = 'capisco';
         i.errore = undefined;
@@ -1125,9 +1163,9 @@ export class App {
     // È la risposta a un pasto portato in un'altra chat? Allora prende il suo testo, le foto e il giorno, e quello esce dalla coda.
     // Una spesa risponde solo a uno scontrino, un pasto solo a un pasto: altrimenti uno farebbe sparire l'altro.
     const letto = leggi(trovaJson(testo), new Date(), spesa);
-    const piano = letto.azioni.find(z => z.tipo === 'piano');
-    if (piano) {
-      await this.prendiPiano(piano);
+    const pensata = letto.azioni.find(z => z.tipo === 'da_comprare');
+    if (pensata) {
+      await this.prendiPensata(pensata);
       return 1;
     }
     const soloSpesa = letto.azioni.length > 0 && letto.azioni.every(z => z.tipo === 'comprato');
@@ -1184,7 +1222,7 @@ export class App {
       });
       return 0;
     }
-    if (senzaValori(l, this.a) && this.inChat())
+    if (senzaValori(l, this.a) && !this.perApi('pasti'))
       throw new ErroreJson(
         'In questa risposta mancano i valori: chiedi alla chat di rimandare il JSON completo, con per_100g.',
       );
@@ -1219,7 +1257,7 @@ export class App {
   }
   /** Quello che c'era è già salvato; quello che manca lo stima il modello, quando risponde. */
   private completa(e: Esito) {
-    if (this.inChat()) return;
+    if (!this.perApi('pasti')) return;
     const oggi = giornoDi(new Date());
     const nuovo = (x: Partial<Invio>) =>
       this.invii.push({
@@ -1499,12 +1537,10 @@ export class App {
   }
   // ---- che cosa comprare ----
   /** Con un provider l'idea arriva qui; altrimenti il prompt va nella chat che si usa, e si incolla la risposta. */
-  async chiediSpesa(testo: string, giorni: number): Promise<void> {
+  async chiediSpesa(testo: string, giorni: number, dove: 'app' | 'chat'): Promise<void> {
     await this.preferenze({ menuTesto: testo.trim() || undefined, menuGiorni: giorni });
-    const p = this.pref.piano;
-    const prima = p?.giorni.flatMap(g => g.pasti).slice(0, 20);
-    const scrivi = (dove: 'chat' | 'app') => promptSpesa(this.a, { giorni, testo, prima }, dove);
-    if (!this.puoChiedere()) {
+    const scrivi = (dove: 'chat' | 'app') => promptSpesa(this.a, { giorni, testo }, dove);
+    if (dove === 'chat' || !this.puoChiedere()) {
       const x = scrivi('chat');
       if (telefono && !this.pref.chatQuale) return void (await nativo('condividi', { testo: x, foto: [] }));
       await copia(x);
@@ -1517,19 +1553,18 @@ export class App {
       return;
     }
     const x = await this.chiedi({ sistema: 'Rispondi solo con un oggetto JSON.', testo: scrivi('app'), immagini: [] });
-    const z = leggi(trovaJson(x.testo)).azioni.find(y => y.tipo === 'piano');
+    const z = leggi(trovaJson(x.testo)).azioni.find(y => y.tipo === 'da_comprare');
     if (!z) throw new Error('La risposta non era leggibile.');
-    await this.prendiPiano(z);
+    await this.prendiPensata(z);
   }
-  copiaPromptSpesa(testo: string, giorni: number) {
-    return copia(
-      promptSpesa(this.a, { giorni, testo, prima: this.pref.piano?.giorni.flatMap(g => g.pasti).slice(0, 20) }, 'chat'),
-    );
-  }
-  private async prendiPiano({ giorni, lista, nota }: PianoLetto) {
+  private async prendiPensata({ cose, nota }: Pensata) {
+    const prima = this.pref.pensata;
     vibra(12);
-    await this.preferenze({ piano: { giorni, lista, ...(nota ? { nota } : {}), dal: giornoDi(new Date()) } });
-    this.di('Il piano è nella pagina Spesa');
+    await this.preferenze({ pensata: { cose, ...(nota ? { nota } : {}), dal: giornoDi(new Date()) } });
+    this.di(
+      'La lista proposta è nella pagina Spesa',
+      prima && { nome: 'Annulla', fai: () => void this.preferenze({ pensata: prima }) },
+    );
   }
   gruppo(nome: string) {
     return gruppoDi(nome);

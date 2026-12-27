@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  Sparkles,
   ArrowUp,
   Camera,
   CookingPot,
@@ -34,10 +35,11 @@ export const composizione = {
   fuoco: () => {},
 };
 
-const ConChat = ({ fai }: { fai: () => void }) => (
+/** L'altra strada, solo per questo messaggio. */
+const Altrimenti = ({ chat, fai }: { chat: boolean; fai: () => void }) => (
   <button type="button" onClick={fai}>
-    <MessageCircle size={16} />
-    <b>Stima con la chat</b>
+    {chat ? <Sparkles size={16} /> : <MessageCircle size={16} />}
+    <b>{chat ? 'Stima qui in Ciba' : 'Stima con la chat'}</b>
   </button>
 );
 /** Senza un provider non c'è nessuno che capisca un testo o una foto: al posto della casella ci sono solo le strade che funzionano. */
@@ -153,7 +155,8 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
   const pieno = t.trim() || foto.length;
   // Con un provider già pronto la chat resta una scelta, messaggio per messaggio.
   const conChat = !!pieno && !!a.pref.chat && a.puoChiedere() && !sembraJson(t);
-  const manda = (altrove = false) => {
+  const diSolito = a.viaChat('pasti');
+  const manda = (dove?: 'app' | 'chat') => {
     if (!pieno) return;
     vibra(10);
     const x = t,
@@ -162,7 +165,7 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
     setFoto([]);
     if (matchMedia('(pointer: coarse)').matches) area.current?.blur();
     void app
-      .manda(x, f, giorno, undefined, undefined, altrove)
+      .manda(x, f, giorno, undefined, undefined, dove)
       .catch(e => app.di((e as Error).message, undefined, 'errore'));
   };
   const oggi = giornoDi(new Date());
@@ -243,7 +246,7 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
       )}
       {(trovati.length > 0 || (conChat && !foto.length)) && (
         <div className="pronti trovati">
-          {conChat && <ConChat fai={() => manda(true)} />}
+          {conChat && <Altrimenti chat={diSolito} fai={() => manda(diSolito ? 'app' : 'chat')} />}
           {trovati.map(r => (
             <button
               key={r.id}
@@ -285,7 +288,7 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
             <BookOpenText size={16} />
             <b>È un menù: che prendo?</b>
           </button>
-          {conChat && <ConChat fai={() => manda(true)} />}
+          {conChat && <Altrimenti chat={diSolito} fai={() => manda(diSolito ? 'app' : 'chat')} />}
         </div>
       )}
       {foto.length > 0 && (

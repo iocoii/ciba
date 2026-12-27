@@ -8,7 +8,9 @@ First public release.
 - Every estimate shows its margin of error, on calories, macronutrients, vitamins and minerals, and you can drag it. Whoever estimates the meal gives each nutrient its own range.
 - A starting target, offered as advice and corrected by your own data. Three ways to get it: quick, detailed (work, steps and sport) or your own numbers. It uses the 2023 DRI energy equations from the US National Academies and shows how far off they can be.
 - Trends by week, month, three months or year: totals against your targets, average per day in every column, and how much single days swing around the average. Only complete days count.
-- Optional shopping list by aisle. “What should I buy?” writes a prompt from your diary: your dishes, what you repeat, what you get little of, what is at home and what you ask for this time. Your provider or any chat answers with a plan and a list that goes straight into the app.
+- Optional shopping list by aisle. “What should I buy?” writes a prompt from your diary: how much of each food you use in a week, what you bought and at what price, what is at home or probably finished. A model answers with a list, not a menu, and one tap puts it in the app.
+- Use a provider for some things and your chat for others: meals, receipts, shopping and questions each have their own choice, and you can switch just once.
+- Anything a model suggests is checked again against your allergies before it reaches the list.
 - Export your data for analysis: 7, 30, 90 days or everything, saved as a file or copied, with weekly averages, margins and the fields explained.
 - Steps, sleep and heart rate from Health Connect.
 - Meal reminders that stay silent when the meal is already there.

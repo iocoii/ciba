@@ -7,6 +7,7 @@ import { Curva } from './curva.tsx';
 import { Contatori } from './bere.tsx';
 import { GiornoCompleto, RigaCorpo } from './corpo.tsx';
 import { CartaRiguardo, useRiguardo } from './riguardo.tsx';
+import { allergieIn } from '../../nucleo/persona.ts';
 import { bandDi } from '../../nucleo/band.ts';
 import { buco, completo, obiettivo } from '../../nucleo/corpo.ts';
 import { fasciaDi, fasciaGiorno, fasciaPasto, type Fascia } from '../../nucleo/margine.ts';
@@ -334,12 +335,18 @@ export function SchedaNota({ r }: { r: Riga<'nota'> }) {
       {r.d.risposta && <p>{r.d.risposta}</p>}
       {r.d.proposte?.map((p, i) => {
         const s = sommaPasti([{ voci: p.voci } as never]).valori;
+        const no = [
+          ...new Set(
+            p.voci.flatMap(v => allergieIn(app.a.profilo(), v.nome, app.a.prendi('alimento', v.alimento)?.d.allergeni)),
+          ),
+        ];
         return (
           <div className="proposta" key={i}>
             <div>
               <b>{p.titolo}</b>
               <small>{p.voci.map(v => `${n0(v.grammi)} g ${v.nome.split(',')[0].toLowerCase()}`).join(', ')}</small>
               {p.perche && <em>{p.perche}</em>}
+              {no.length > 0 && <small className="no-allergia">Attenzione: {no.join(', ')}</small>}
             </div>
             <div className="num">
               <b>{kcal(s.energia_kcal)}</b>

@@ -5,9 +5,10 @@ import { Camera, Check, ClipboardPaste, Copy, Image as Img, Lightbulb, Minus, Pl
 import { dataDi, giornoDi } from '../../nucleo/calcoli.ts';
 import { quantoFa } from '../../nucleo/band.ts';
 import { slug } from '../../nucleo/applica.ts';
-import { daRicomprare } from '../../nucleo/lista.ts';
+import { daRicomprare, REPARTI, repartoDi } from '../../nucleo/lista.ts';
 import { Lista } from './lista.tsx';
 import { nomeCorto, soldi, spesa, type Dieta, type Mancanza } from '../../nucleo/spesa.ts';
+import { allergieIn } from '../../nucleo/persona.ts';
 import { app, useApp } from './stato.ts';
 import type { InCasa as Cosa } from '../../nucleo/dispensa.ts';
 import type { Vai } from './main.tsx';
@@ -26,28 +27,33 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
   const [t, setT] = useState(a.pref.menuTesto ?? '');
   const [attesa, setAttesa] = useState(false);
   const giorni = a.pref.menuGiorni ?? 5;
-  const p = a.pref.piano;
-  const dentro = a.puoChiedere();
+  const p = a.pref.pensata;
+  const api = a.puoChiedere(),
+    dentro = a.perApi('spesa');
+  const [incolla, setIncolla] = useState(false);
   const cambiaGiorni = (n: number) => {
     vibra(6);
     void a.preferenze({ menuGiorni: n });
   };
-  const chiedi = () => {
+  const chiedi = (dove: 'app' | 'chat') => {
     vibra(8);
     setAttesa(true);
     void a
-      .chiediSpesa(t, giorni)
+      .chiediSpesa(t, giorni, dove)
+      .then(() => setIncolla(dove === 'chat'))
       .catch(x => a.di((x as Error).message, undefined, 'errore'))
       .finally(() => setAttesa(false));
   };
-  const mancanti = p?.lista.filter(c => !a.a.prendi('lista', slug(c.nome))) ?? [];
+  // Il prompt dice le allergie, ma un modello può sbagliare: qui si ricontrolla, e quello che non va non entra in lista da solo.
+  const no = (x: string) => allergieIn(a.a.profilo(), x);
+  const vietati = p?.cose.filter(c => no(c.nome).length) ?? [];
+  const buone = p?.cose.filter(c => !no(c.nome).length) ?? [];
+  const mancanti = buone.filter(c => !a.a.prendi('lista', slug(c.nome)));
+  const costa = buone.reduce((x, c) => x + (c.prezzo ?? 0), 0);
   return (
     <section className="compro">
       <h2>Che cosa compro?</h2>
-      <p>
-        Un’idea per i prossimi giorni e la lista, a partire da come mangi, da quello che ti manca e da quello che hai in
-        casa.
-      </p>
+      <p>Una lista pensata su quanto consumi, su quello che compri di solito e su quello che hai già in casa.</p>
       <div className="chiedi-s">
         <textarea
           id="voglia"
@@ -68,18 +74,17 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
         </div>
       </div>
       <div className="sotto-c">
-        <button className="principale" disabled={attesa} onClick={chiedi}>
+        <button className="principale" disabled={attesa} onClick={() => chiedi(dentro ? 'app' : 'chat')}>
           {dentro ? <Lightbulb size={19} /> : <Copy size={19} />}
-          {attesa ? 'Ci sto pensando…' : dentro ? 'Dammi un’idea' : 'Portalo nella tua chat'}
+          {attesa ? 'Ci sto pensando…' : dentro ? 'Fammi la lista' : 'Portalo nella tua chat'}
         </button>
-        {dentro ? (
-          <button
-            className="secondario"
-            onClick={() => void a.copiaPromptSpesa(t, giorni).then(() => a.di('Prompt copiato'))}>
-            <Copy size={18} />
-            Copia il prompt
+        {api && (
+          <button className="secondario" disabled={attesa} onClick={() => chiedi(dentro ? 'chat' : 'app')}>
+            {dentro ? <Copy size={18} /> : <Lightbulb size={18} />}
+            {dentro ? 'Usa la tua chat' : 'Chiedilo qui'}
           </button>
-        ) : (
+        )}
+        {(!dentro || incolla) && (
           <button
             className="secondario"
             onClick={() => {
@@ -94,31 +99,60 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
       {p && (
         <article className="piano-s">
           <header>
-            <h3>{p.dal === giornoDi(new Date()) ? 'Il piano di oggi' : `Il piano del ${dataMedia(dataDi(p.dal))}`}</h3>
+            <h3>
+              {p.dal === giornoDi(new Date()) ? 'La proposta di oggi' : `La proposta del ${dataMedia(dataDi(p.dal))}`}
+            </h3>
             <button
               className="tondo"
-              aria-label="Togli il piano"
-              onClick={() => void a.preferenze({ piano: undefined })}>
+              aria-label="Togli la proposta"
+              onClick={() => void a.preferenze({ pensata: undefined })}>
               <X size={18} />
             </button>
           </header>
           {p.nota && <p>{p.nota}</p>}
-          <dl>
-            {p.giorni.map((g, i) => (
-              <div key={i}>
-                <dt>{g.nome}</dt>
-                {g.pasti.map((x, j) => (
-                  <dd key={j}>{x}</dd>
-                ))}
+          {REPARTI.map(r => ({ ...r, l: buone.filter(c => repartoDi(c.nome) === r.k) }))
+            .filter(r => r.l.length)
+            .map(r => (
+              <div className="reparto-p" key={r.k}>
+                <h4>{r.nome}</h4>
+                <ul>
+                  {r.l.map(c => {
+                    const dentro = !!a.a.prendi('lista', slug(c.nome));
+                    return (
+                      <li key={c.nome}>
+                        <button
+                          aria-pressed={dentro}
+                          onClick={() =>
+                            void (dentro
+                              ? a.viaDallaLista(slug(c.nome))
+                              : a.inLista([{ nome: c.nome, grammi: c.grammi, perche: c.perche }]))
+                          }>
+                          <span>
+                            <b>{c.nome}</b>
+                            {(c.grammi || c.perche) && (
+                              <small>{[c.grammi && `${n0(c.grammi)} g`, c.perche].filter(Boolean).join(', ')}</small>
+                            )}
+                          </span>
+                          {dentro ? <Check size={18} strokeWidth={2.8} /> : <Plus size={18} />}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             ))}
-          </dl>
-          {p.lista.length > 0 && (
+          {vietati.length > 0 && (
+            <p className="no-allergia">
+              Non le metto in lista, per le tue allergie: {e(vietati.map(c => minuscolo(c.nome)))}
+            </p>
+          )}
+          {costa > 0 && <p>Circa {euro(costa)}, a occhio.</p>}
+          {buone.length > 0 && (
             <button
               className="principale"
               disabled={!mancanti.length}
               onClick={() => {
-                void a.inLista(mancanti.map(c => ({ nome: c.nome, grammi: c.grammi, perche: c.per })));
+                void a.inLista(mancanti.map(c => ({ nome: c.nome, grammi: c.grammi, perche: c.perche })));
                 document.querySelector('.spesa > .lista')?.scrollIntoView({ block: 'end', behavior: 'smooth' });
               }}>
               {mancanti.length ? <Plus size={19} /> : <Check size={19} />}

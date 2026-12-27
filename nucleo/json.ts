@@ -1,7 +1,7 @@
 // Legge il JSON che arriva da un LLM o da una chat qualsiasi, anche se è scritto male,
 // e lo porta sempre alla stessa forma. È l'unica porta d'ingresso dei dati.
 import { inItaliano } from './lingua.ts';
-import type { PianoLetto } from './idea.ts';
+import type { Pensata } from './idea.ts';
 import type { ComeQuantita, Domanda, Margini, Momento, Nutriente, Valori } from './tipi.ts';
 import { MOMENTI, NUTRIENTI } from './tipi.ts';
 import { leggiSpesa } from './dispensa.ts';
@@ -257,7 +257,7 @@ export type Azione =
       scontrino?: string;
     }
   | { tipo: 'finito'; nome: string }
-  | ({ tipo: 'piano' } & PianoLetto)
+  | ({ tipo: 'da_comprare' } & Pensata)
   | { tipo: 'margine'; min: number; max: number; perche?: string };
 export interface Lettura {
   azioni: Azione[];
@@ -760,41 +760,28 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
     if (resta.length) out.azioni.push({ tipo: 'pasto', pasto: { ...p, voci: resta } });
   };
   // La risposta alla domanda sulla spesa: non è ancora comprato niente, è da comprare.
-  const piano = chiave(radice, 'piano', 'plan');
-  if (piano !== undefined) {
-    const daComprare = lista(chiave(radice, 'lista', 'spesa', 'shopping', 'list')).flatMap(x => {
+  const pensate = chiave(radice, 'da_comprare', 'to_buy', 'lista_spesa');
+  if (pensate !== undefined) {
+    const cose = lista(pensate).flatMap((x): Pensata['cose'] => {
       const o = ogg(x);
       if (!o) return leggiSpesa(str(x) ?? '');
       const nome = str(chiave(o, 'nome', 'name', 'cosa', 'prodotto', 'item'));
+      if (!nome || NON_CIBO.test(nome)) return [];
       const grammi = pesoDi(chiave(o, 'grammi', 'ml', 'grams', 'quantita', 'peso', 'quantity'));
-      const per = str(chiave(o, 'per', 'for', 'perche'));
-      return nome
-        ? [
-            {
-              nome: maiuscola(nome.slice(0, 60)),
-              ...(grammi ? { grammi: Math.round(grammi) } : {}),
-              ...(per ? { per } : {}),
-            },
-          ]
-        : [];
+      const perche = str(chiave(o, 'perche', 'why', 'per', 'nota'));
+      const prezzo = numero(chiave(o, ...PREZZO))?.v;
+      return [
+        {
+          nome: maiuscola(nome.slice(0, 60)),
+          ...(grammi ? { grammi: Math.round(grammi) } : {}),
+          ...(perche ? { perche } : {}),
+          ...(prezzo && prezzo < 500 ? { prezzo } : {}),
+        },
+      ];
     });
-    const giorni = lista(piano).flatMap((x, i) => {
-      const o = ogg(x);
-      const pasti = (o ? lista(chiave(o, 'pasti', 'meals', 'piatti')) : [x]).flatMap(y => {
-        const z = ogg(y);
-        const t = z
-          ? [str(chiave(z, 'momento', 'quando')), str(chiave(z, 'titolo', 'piatto', 'nome'))].filter(Boolean).join(': ')
-          : str(y);
-        return t ? [t] : [];
-      });
-      return pasti.length
-        ? [{ nome: maiuscola(str(o && chiave(o, 'giorno', 'day', 'nome')) ?? String(i + 1)), pasti }]
-        : [];
-    });
-    if (!daComprare.length && !giorni.length)
-      throw new ErroreJson('Ho letto il JSON, ma dentro non c’è niente da salvare.');
+    if (!cose.length) throw new ErroreJson('Ho letto il JSON, ma dentro non c’è niente da salvare.');
     const nota = str(chiave(radice, 'nota', 'note'));
-    out.azioni.push({ tipo: 'piano', giorni, lista: daComprare, ...(nota ? { nota } : {}) });
+    out.azioni.push({ tipo: 'da_comprare', cose, ...(nota ? { nota } : {}) });
     return out;
   }
   const azioni = chiave(radice, 'azioni', 'actions');
@@ -870,7 +857,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
 export function sembraJson(t: string) {
   return (
     /[{[]/.test(t) &&
-    /["“'](?:alimenti|pasti|foods|items|meals|ingredienti|piano|lista|grammi|calories|energia_kcal|per_100g|ciba|bere|comprato|scontrino|articoli|spesa|prezzo|price|acqua_ml|consumo|caffeina_mg)["”']\s*:/i.test(
+    /["“'](?:alimenti|pasti|foods|items|meals|ingredienti|da_comprare|grammi|calories|energia_kcal|per_100g|ciba|bere|comprato|scontrino|articoli|spesa|prezzo|price|acqua_ml|consumo|caffeina_mg)["”']\s*:/i.test(
       t,
     )
   );

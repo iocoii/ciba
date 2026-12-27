@@ -195,7 +195,7 @@ function Fascia({ kc, c, obiettivo }: { kc: number; c: Consumo; obiettivo?: numb
   };
   useEffect(() => {
     // Una volta sola per numero: riaprire la pagina non rifà la domanda.
-    if (buono || !a.puoChiedere() || chiesto === Math.round(kc)) return;
+    if (buono || !a.perApi('domande') || chiesto === Math.round(kc)) return;
     chiesto = Math.round(kc);
     chiedi();
   }, [kc, !!buono]);
@@ -236,7 +236,7 @@ function Fascia({ kc, c, obiettivo }: { kc: number; c: Consumo; obiettivo?: numb
           Margine stimato dal modello
           {buono.perche ? `: ${buono.perche.charAt(0).toLowerCase()}${buono.perche.slice(1)}` : '.'}
         </small>
-      ) : stato === 'chiede' && a.puoChiedere() ? (
+      ) : stato === 'chiede' && a.perApi('domande') ? (
         <small>Il modello sta stimando il margine d’errore…</small>
       ) : a.conModello() ? (
         <button type="button" className="secondario" onClick={chiedi}>
