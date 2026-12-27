@@ -10,7 +10,7 @@ First public release.
 - Trends by week, month, three months or year: totals against your targets, average per day in every column, and how much single days swing around the average. Only complete days count.
 - Optional shopping list by aisle. “What should I buy?” writes a prompt from your diary: how much of each food you use in a week, what you bought and at what price, what is at home or probably finished. A model answers with a list, not a menu, and one tap puts it in the app.
 - Use a provider for some things and your chat for others: meals, receipts, shopping and questions each have their own choice, and you can switch just once.
-- Anything a model suggests is checked again against your allergies before it reaches the list.
+- Allergies: tap the common ones or write your own, at the start or later. Ciba tells the model and puts a warning next to anything that names them.
 - Export your data for analysis: 7, 30, 90 days or everything, saved as a file or copied, with weekly averages, margins and the fields explained.
 - Steps, sleep and heart rate from Health Connect.
 - Meal reminders that stay silent when the meal is already there.

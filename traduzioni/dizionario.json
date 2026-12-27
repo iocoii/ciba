@@ -4892,13 +4892,6 @@
 "de": "Ich weiß noch nicht, wann du schläfst: Ich zähle",
 "fr": "Je ne sais pas encore à quelle heure tu dors : je compte"
 },
-"Non te li propone e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.": {
-"it": "Non te li propone e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.",
-"en": "It doesn’t suggest them and warns you if they show up. It’s a help, not a check: for an allergy the label always rules.",
-"es": "No te los propone y te avisa si aparecen. Es una ayuda, no un control: para una alergia vale siempre la etiqueta.",
-"de": "Es schlägt sie nicht vor und warnt dich, wenn sie auftauchen. Es ist eine Hilfe, keine Kontrolle: Bei einer Allergie gilt immer das Etikett.",
-"fr": "Il ne te les propose pas et t’avertit s’ils apparaissent. C’est une aide, pas un contrôle : pour une allergie l’étiquette prime toujours."
-},
 "Non ti propongo": {
 "it": "Non ti propongo",
 "en": "I won’t suggest",
@@ -14706,13 +14699,6 @@
 "de": "Achtung:",
 "fr": "Attention :"
 },
-"Non le metto in lista, per le tue allergie:": {
-"it": "Non le metto in lista, per le tue allergie:",
-"en": "Left off the list because of your allergies:",
-"es": "No los pongo en la lista, por tus alergias:",
-"de": "Wegen deiner Allergien nicht auf der Liste:",
-"fr": "Pas mis sur la liste, à cause de tes allergies :"
-},
 "incinta o in allattamento": {
 "it": "incinta o in allattamento",
 "en": "pregnant or breastfeeding",
@@ -14908,5 +14894,33 @@
 "es": ", a ojo.",
 "de": ", grob geschätzt.",
 "fr": ", à vue d’œil."
+},
+"Un’altra: fragole, sedano…": {
+"it": "Un’altra: fragole, sedano…",
+"en": "Another: strawberries, celery…",
+"es": "Otra: fresas, apio…",
+"de": "Andere: Erdbeeren, Sellerie…",
+"fr": "Une autre : fraises, céleri…"
+},
+"Aggiungi un’allergia": {
+"it": "Aggiungi un’allergia",
+"en": "Add an allergy",
+"es": "Añade una alergia",
+"de": "Allergie hinzufügen",
+"fr": "Ajouter une allergie"
+},
+"Lo dice a chi ti dà i consigli e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.": {
+"it": "Lo dice a chi ti dà i consigli e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre l’etichetta.",
+"en": "It tells whoever gives you advice and warns you if they show up. It’s a help, not a check: for an allergy the label always rules.",
+"es": "Se lo dice a quien te da los consejos y te avisa si aparecen. Es una ayuda, no un control: para una alergia vale siempre la etiqueta.",
+"de": "Ciba sagt es dem, der dir Rat gibt, und warnt dich, wenn sie auftauchen. Es ist eine Hilfe, keine Kontrolle: Bei einer Allergie gilt immer das Etikett.",
+"fr": "Ciba le dit à celui qui te conseille et t’avertit s’ils apparaissent. C’est une aide, pas un contrôle : pour une allergie l’étiquette prime toujours."
+},
+"Fra le tue allergie:": {
+"it": "Fra le tue allergie:",
+"en": "One of your allergies:",
+"es": "Entre tus alergias:",
+"de": "Eine deiner Allergien:",
+"fr": "Parmi tes allergies :"
 }
 }

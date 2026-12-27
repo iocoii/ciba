@@ -256,7 +256,28 @@ export function allergieIn(p: Profilo, nome: string, etichetta: string[] = []): 
     (x.r.test(n) || (LINGUA !== 'it' && ALTROVE[x.k].test(qui))) &&
     !(LINGUA !== 'it' && SENZA[x.k]?.test(qui)) &&
     !new RegExp(`senza ${x.k}`).test(n);
-  return ALLERGENI.filter(x => p.allergie?.includes(x.k) && (etichetta.includes(x.k) || detto(x))).map(x =>
-    x.nome.toLowerCase(),
-  );
+  const cibo = [...radici(n), ...radici(qui)];
+  return [
+    ...ALLERGENI.filter(x => p.allergie?.includes(x.k) && (etichetta.includes(x.k) || detto(x))).map(x =>
+      x.nome.toLowerCase(),
+    ),
+    // Di quelle scritte a mano si sa solo il nome: basta che tutte le sue parole siano nel cibo.
+    ...(p.allergie_mie ?? [])
+      .filter(x => radici(x).length > 0 && radici(x).every(w => cibo.includes(w)))
+      .map(x => x.toLowerCase()),
+  ];
 }
+/** «Fragole» e «fragola», «strawberries» e «strawberry»: conta la radice. */
+const radici = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter(w => w.length > 2 && !/^(?:del|della|dei|delle|con|the|and|les|des|los|las|der|die|das|und)$/.test(w))
+    .map(w => w.replace(/(?:h?[ei]|ies|es|s|[aoy]|en|n)$/, '') || w);
+/** Tutte, per nome: è quello che si dice a un modello. */
+export const nomiAllergie = (p: Profilo) => [
+  ...ALLERGENI.filter(x => p.allergie?.includes(x.k)).map(x => x.nome.toLowerCase()),
+  ...(p.allergie_mie ?? []),
+];

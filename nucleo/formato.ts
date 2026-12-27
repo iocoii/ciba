@@ -4,7 +4,7 @@ import { alimentiUsati, bereDel, giornoDi, somma, sommaPasti, spostaGiorno, ulti
 import { bandBreve, bandDi, giorniBand, quantoFa, statoBand } from './band.ts';
 import { completo, consumo, obiettivo } from './corpo.ts';
 import { fasciaGiorno } from './margine.ts';
-import { ALLERGENI, energiaScelta, etaDi, nonScende, rifDi } from './persona.ts';
+import { energiaScelta, etaDi, nomiAllergie, nonScende, rifDi } from './persona.ts';
 import { MOMENTI, NUTRIENTI, type Margini, type Nutriente, type Voce } from './tipi.ts';
 
 export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
@@ -333,9 +333,7 @@ function personaPerAnalisi(a: Archivio, oggi: string) {
     passi_in_un_giorno_normale: p.passi_solito,
     sport: p.sport,
     ore_di_sport_a_settimana: p.sport_ore,
-    allergie_o_intolleranze: p.allergie?.length
-      ? ALLERGENI.filter(y => p.allergie!.includes(y.k)).map(y => y.nome.toLowerCase())
-      : undefined,
+    allergie_o_intolleranze: nomiAllergie(p),
     consumo_misurato: c.kcal
       ? { kcal_al_giorno: Math.round(c.kcal), giorni_completi: c.giorni, pesate: c.pesate }
       : undefined,

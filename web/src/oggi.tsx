@@ -346,7 +346,7 @@ export function SchedaNota({ r }: { r: Riga<'nota'> }) {
               <b>{p.titolo}</b>
               <small>{p.voci.map(v => `${n0(v.grammi)} g ${v.nome.split(',')[0].toLowerCase()}`).join(', ')}</small>
               {p.perche && <em>{p.perche}</em>}
-              {no.length > 0 && <small className="no-allergia">Attenzione: {no.join(', ')}</small>}
+              {no.length > 0 && <small className="no-allergia">Fra le tue allergie: {no.join(', ')}</small>}
             </div>
             <div className="num">
               <b>{kcal(s.energia_kcal)}</b>

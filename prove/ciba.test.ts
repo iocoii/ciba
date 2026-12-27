@@ -2893,3 +2893,18 @@ test('gravidanza, allergie e «contare può farmi male» arrivano al modello che
   assert.match(messaggio(a, c), /incinta o in allattamento/);
   assert.match(messaggio(a, { ...c, testo: '', oraFoto: [null] }), /È incinta o allatta/);
 });
+
+test('le allergie scritte a mano avvisano e arrivano al modello', async () => {
+  const { allergieIn, nomiAllergie } = await import('../nucleo/persona.ts');
+  const p = { allergie: ['latte'], allergie_mie: ['Fragole', 'Sedano rapa', 'kiwi'] };
+  assert.deepEqual(nomiAllergie(p), ['latte', 'Fragole', 'Sedano rapa', 'kiwi']);
+  assert.deepEqual(allergieIn(p, 'Fragola, fresca'), ['fragole']);
+  assert.deepEqual(allergieIn(p, 'Yogurt alle fragole'), ['latte', 'fragole']);
+  assert.deepEqual(allergieIn(p, 'Sedano'), [], 'sedano rapa è un’altra cosa');
+  assert.deepEqual(allergieIn(p, 'Kiwi'), ['kiwi']);
+  assert.deepEqual(allergieIn({ allergie_mie: ['strawberries'] }, 'strawberry jam'), ['strawberries']);
+  assert.deepEqual(allergieIn(p, 'Pane'), []);
+  const a = new Archivio();
+  a.accogli({ t: 'profilo', id: 'io', agg: 1, d: p });
+  assert.match(promptSpesa(a, { giorni: 3 }, 'chat', ora), /Allergie: latte, Fragole, Sedano rapa, kiwi/);
+});

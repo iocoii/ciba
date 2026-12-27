@@ -3,7 +3,7 @@
 import { dataDi, giornoDi, spostaGiorno, type Archivio } from './calcoli.ts';
 import { comeComprato, inCasa, stessaCosa } from './dispensa.ts';
 import { daRicomprare } from './lista.ts';
-import { ALLERGENI } from './persona.ts';
+import { nomiAllergie } from './persona.ts';
 import { avanzi } from './ripete.ts';
 import { gruppoDi } from './scaffale.ts';
 import { dieta, famiglia, nomeCorto, soldi } from './spesa.ts';
@@ -109,10 +109,7 @@ export function perLaSpesa(a: Archivio, adesso = new Date()): string {
   const daPrendere = a.tutte('lista').filter(x => !x.d.preso);
   const spesi = soldi(a, adesso);
   return [
-    p.allergie?.length &&
-      `Allergie: ${ALLERGENI.filter(x => p.allergie!.includes(x.k))
-        .map(x => x.nome.toLowerCase())
-        .join(', ')}`,
+    nomiAllergie(p).length && `Allergie: ${nomiAllergie(p).join(', ')}`,
     p.gravidanza && 'Sono incinta o allatto.',
     a.tutte('ricordo').length &&
       `Da sapere: ${a

@@ -169,6 +169,7 @@ export interface Profilo {
   caffeina_mg?: number;
   /** quanto ci si muove di solito: moltiplica il consumo a riposo */ attivita?: number;
   /** chiavi di ALLERGENI */ allergie?: string[];
+  /** quelle scritte a mano, come le ha scritte */ allergie_mie?: string[];
   /** il peso a cui si vuole arrivare, se si vuole */ peso_meta?: number;
   /** percentuale di grasso, se la si sa */ grasso_pct?: number;
   /** la percentuale viene da DXA o plicometria di un professionista, non da una bilancia di casa: solo così entra nel conto */

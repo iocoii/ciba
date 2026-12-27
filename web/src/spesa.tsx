@@ -44,12 +44,10 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
       .catch(x => a.di((x as Error).message, undefined, 'errore'))
       .finally(() => setAttesa(false));
   };
-  // Il prompt dice le allergie, ma un modello può sbagliare: qui si ricontrolla, e quello che non va non entra in lista da solo.
+  // Dal nome non si può sapere tutto: si avvisa accanto alla cosa, e decide chi compra.
   const no = (x: string) => allergieIn(a.a.profilo(), x);
-  const vietati = p?.cose.filter(c => no(c.nome).length) ?? [];
-  const buone = p?.cose.filter(c => !no(c.nome).length) ?? [];
-  const mancanti = buone.filter(c => !a.a.prendi('lista', slug(c.nome)));
-  const costa = buone.reduce((x, c) => x + (c.prezzo ?? 0), 0);
+  const mancanti = p?.cose.filter(c => !a.a.prendi('lista', slug(c.nome))) ?? [];
+  const costa = (p?.cose ?? []).reduce((x, c) => x + (c.prezzo ?? 0), 0);
   return (
     <section className="compro">
       <h2>Che cosa compro?</h2>
@@ -110,7 +108,7 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
             </button>
           </header>
           {p.nota && <p>{p.nota}</p>}
-          {REPARTI.map(r => ({ ...r, l: buone.filter(c => repartoDi(c.nome) === r.k) }))
+          {REPARTI.map(r => ({ ...r, l: p.cose.filter(c => repartoDi(c.nome) === r.k) }))
             .filter(r => r.l.length)
             .map(r => (
               <div className="reparto-p" key={r.k}>
@@ -132,6 +130,9 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
                             {(c.grammi || c.perche) && (
                               <small>{[c.grammi && `${n0(c.grammi)} g`, c.perche].filter(Boolean).join(', ')}</small>
                             )}
+                            {no(c.nome).length > 0 && (
+                              <small className="no-allergia">Fra le tue allergie: {e(no(c.nome))}</small>
+                            )}
                           </span>
                           {dentro ? <Check size={18} strokeWidth={2.8} /> : <Plus size={18} />}
                         </button>
@@ -141,13 +142,8 @@ function CheCosaCompro({ apri }: { apri: Vai['apri'] }) {
                 </ul>
               </div>
             ))}
-          {vietati.length > 0 && (
-            <p className="no-allergia">
-              Non le metto in lista, per le tue allergie: {e(vietati.map(c => minuscolo(c.nome)))}
-            </p>
-          )}
           {costa > 0 && <p>Circa {euro(costa)}, a occhio.</p>}
-          {buone.length > 0 && (
+          {p.cose.length > 0 && (
             <button
               className="principale"
               disabled={!mancanti.length}

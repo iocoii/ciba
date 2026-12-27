@@ -28,7 +28,8 @@ import { soloWeb } from './vetrina.ts';
 import type { Vai } from './main.tsx';
 import { giornoDi, nuovoId, dataDi, oraDi, ultimoPeso } from '../../nucleo/calcoli.ts';
 import { APP_CORPO, leggiCsv, nomeDispositivo, nomeFonte, pesiDaFile } from '../../nucleo/dispositivi.ts';
-import { ALLERGENI, ATTIVITA, energiaScelta } from '../../nucleo/persona.ts';
+import { ScegliAllergie } from './allergie.tsx';
+import { ATTIVITA, energiaScelta } from '../../nucleo/persona.ts';
 import { DA_SALUTE, quantoFa, righeBand, statoBand } from '../../nucleo/band.ts';
 import { riguardo } from '../../nucleo/riguardo.ts';
 import { CAMPI, datiPerAnalisi, esempioFormato, schemaFormato, esporta } from '../../nucleo/formato.ts';
@@ -845,14 +846,18 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
             id="p-sesso"
             value={p.sesso ?? ''}
             onChange={e =>
-              void a.metti('profilo', 'io', { ...p, sesso: (e.target.value || undefined) as Profilo['sesso'] })
+              void a.metti('profilo', 'io', {
+                ...p,
+                sesso: (e.target.value || undefined) as Profilo['sesso'],
+                ...(e.target.value === 'm' ? { gravidanza: undefined } : {}),
+              })
             }>
             <option value="">–</option>
             <option value="f">Donna</option>
             <option value="m">Uomo</option>
           </select>
         </label>
-        {p.sesso === 'f' && (
+        {p.sesso !== 'm' && (
           <label className="interruttore tutto">
             <span>Sono incinta o allatto</span>
             <input
@@ -910,25 +915,7 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
         )}
         <div className="tutto allergie">
           <span>Allergie o intolleranze</span>
-          <div className="pastiglie">
-            {ALLERGENI.map(x => {
-              const si = !!p.allergie?.includes(x.k);
-              return (
-                <button
-                  type="button"
-                  key={x.k}
-                  aria-pressed={si}
-                  onClick={() =>
-                    void a.metti('profilo', 'io', {
-                      ...p,
-                      allergie: si ? p.allergie!.filter(y => y !== x.k) : [...(p.allergie ?? []), x.k],
-                    })
-                  }>
-                  {x.nome}
-                </button>
-              );
-            })}
-          </div>
+          <ScegliAllergie p={p} metti={x => void a.metti('profilo', 'io', { ...a.a.profilo(), ...x })} />
         </div>
         <label className="tutto">
           Direzione

@@ -1,7 +1,8 @@
 // La prima volta: pochi passi, quasi tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Coffee, Droplet, Eye, Laptop, ShoppingBasket, Watch } from 'lucide-react';
-import { ALLERGENI, ATTIVITA, daRicontrollare, etaDi, senzaPiano } from '../../nucleo/persona.ts';
+import { ScegliAllergie } from './allergie.tsx';
+import { ATTIVITA, daRicontrollare, etaDi, senzaPiano } from '../../nucleo/persona.ts';
 import { piano, ritmoDa } from '../../nucleo/piano.ts';
 import { ConChi, Consiglio, metaDi, Mete } from './piano.tsx';
 import { AMano, Approfondito, ScegliLivello } from './livelli.tsx';
@@ -388,27 +389,11 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           <h2>
             Allergie o intolleranze <small>se ne hai</small>
           </h2>
-          <div className="pastiglie">
-            {ALLERGENI.map(x => {
-              const si = !!p.allergie?.includes(x.k);
-              return (
-                <button
-                  type="button"
-                  key={x.k}
-                  aria-pressed={si}
-                  onClick={() => {
-                    vibra(5);
-                    setP({ ...p, allergie: si ? p.allergie!.filter(y => y !== x.k) : [...(p.allergie ?? []), x.k] });
-                  }}>
-                  {x.nome}
-                </button>
-              );
-            })}
-          </div>
-          {!!p.allergie?.length && (
+          <ScegliAllergie p={p} metti={x => setP({ ...p, ...x })} />
+          {(!!p.allergie?.length || !!p.allergie_mie?.length) && (
             <p className="nota-g">
-              Non te li propone e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia vale sempre
-              l’etichetta.
+              Lo dice a chi ti dà i consigli e ti avvisa se compaiono. È un aiuto, non un controllo: per un’allergia
+              vale sempre l’etichetta.
             </p>
           )}
         </>

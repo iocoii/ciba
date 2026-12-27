@@ -5,7 +5,7 @@ import type { Band, Valori } from './tipi.ts';
 import { NUTRIENTI } from './tipi.ts';
 import { bandDi, giorniBand, quantoFa } from './band.ts';
 import { completo, quadroParole, consumo } from './corpo.ts';
-import { ALLERGENI, energiaScelta, etaDi, nonScende, rifDi } from './persona.ts';
+import { energiaScelta, etaDi, nomiAllergie, nonScende, rifDi } from './persona.ts';
 import { LINGUA } from './lingua.ts';
 import { spesaParole } from './spesa.ts';
 
@@ -271,11 +271,7 @@ export function messaggio(a: Archivio, c: Contesto): string {
   if (c.giornoMostrato !== oggi)
     righe.push(`GIORNO APERTO NELL'APP: ${c.giornoMostrato} (se non dice altro, parla di questo giorno)`);
   const peso = a.tutte('peso').sort((x, y) => y.d.giorno.localeCompare(x.d.giorno))[0]?.d;
-  const allergie =
-    !!p.allergie?.length &&
-    `ALLERGIE, da non proporre mai: ${ALLERGENI.filter(x => p.allergie!.includes(x.k))
-      .map(x => x.nome.toLowerCase())
-      .join(', ')}`;
+  const allergie = !!nomiAllergie(p).length && `ALLERGIE, da non proporre mai: ${nomiAllergie(p).join(', ')}`;
   // Una foto può essere un menù: lì le allergie contano anche senza una domanda.
   if (!chiede && foto && allergie) righe.push(allergie);
   if (!chiede && foto && p.gravidanza) righe.push('È incinta o allatta');
