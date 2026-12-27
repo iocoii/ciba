@@ -26,7 +26,7 @@ A free food diary with no account, no ads and no server. Works with the ChatGPT 
 - **Logs in one line:** text, voice, photo, barcode or nutrition label. Meals you already had come back with one tap, offline.
 - **Gives you a starting point, not a verdict.** The target comes from known formulas, shows how it was worked out, refuses unsafe goals, and is corrected by your own data after a couple of weeks.
 - **Tells you what fits.** Before lunch and dinner it shows the room left and which of *your* meals fit in it.
-- **Writes the shopping list for you** out of meals you have already eaten: pick how many days, get the list by aisle with the amounts. No AI needed.
+- **Helps with the shopping.** It turns your diary into a prompt, your AI answers with a plan for the next few days, and the list lands in the app, sorted by aisle with the amounts.
 - **Listens to your body.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or a CSV file.
 - **Reminds you at your times,** and stays quiet if the meal is already there.
 - **Speaks** English, Italian, Spanish, German and French.

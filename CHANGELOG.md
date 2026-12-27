@@ -5,11 +5,11 @@
 First public release.
 
 - Log meals in one line, by voice, photo, barcode or nutrition label; or paste the answer from ChatGPT, Gemini, Claude, Grok or Meta AI, with no API key.
-- Every estimate shows its margin of error, on calories and on protein, carbs, fat and fibre, and you can drag it. The doubt follows the food it comes from: if it is about the oil, fat moves and protein does not.
+- Every estimate shows its margin of error, on calories, macronutrients, vitamins and minerals, and you can drag it. Whoever estimates the meal gives each nutrient its own range.
 - A starting target, offered as advice and corrected by your own data. Three ways to get it: quick, detailed (work, steps and sport) or your own numbers. It uses the 2023 DRI energy equations from the US National Academies and shows how far off they can be.
 - Trends by week, month, three months or year: totals against your targets, average per day in every column, and how much single days swing around the average. Only complete days count.
-- Optional shopping list by aisle, which can write itself: Ciba combines meals you have already eaten for the next few days, gets as close as it can to your targets, and lists what to buy with the amounts. No AI, no catalogue.
-- Your data ready for an AI nutritionist or trainer: who you are, weekly averages already worked out, every day with its margins, and rules for reading them.
+- Optional shopping list by aisle. “What should I buy?” writes a prompt from your diary: your dishes, what you repeat, what you get little of, what is at home and what you ask for this time. Your provider or any chat answers with a plan and a list that goes straight into the app.
+- Export your data for analysis: 7, 30, 90 days or everything, saved as a file or copied, with weekly averages, margins and the fields explained.
 - Steps, sleep and heart rate from Health Connect.
 - Meal reminders that stay silent when the meal is already there.
 - A careful notice, with helplines by country, when completed days show very little food for most of a week, or very large amounts again and again.

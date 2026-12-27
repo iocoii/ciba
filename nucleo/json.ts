@@ -1,7 +1,8 @@
 // Legge il JSON che arriva da un LLM o da una chat qualsiasi, anche se è scritto male,
 // e lo porta sempre alla stessa forma. È l'unica porta d'ingresso dei dati.
 import { inItaliano } from './lingua.ts';
-import type { ComeQuantita, Domanda, Momento, Nutriente, Valori } from './tipi.ts';
+import type { PianoLetto } from './idea.ts';
+import type { ComeQuantita, Domanda, Margini, Momento, Nutriente, Valori } from './tipi.ts';
 import { MOMENTI, NUTRIENTI } from './tipi.ts';
 import { leggiSpesa } from './dispensa.ts';
 import { energiaDaMacro, giornoDi, momentoDa, oraDi, spostaGiorno, giornoVero } from './calcoli.ts';
@@ -220,6 +221,7 @@ export interface VoceLetta {
 }
 export interface PastoLetto {
   margine?: { min: number; max: number };
+  margini?: Margini;
   titolo: string;
   giorno: string;
   ora: string;
@@ -255,11 +257,18 @@ export type Azione =
       scontrino?: string;
     }
   | { tipo: 'finito'; nome: string }
+  | ({ tipo: 'piano' } & PianoLetto)
   | { tipo: 'margine'; min: number; max: number; perche?: string };
 export interface Lettura {
   azioni: Azione[];
   risposta?: string;
-  proposte: { titolo: string; perche?: string; margine?: { min: number; max: number }; voci: VoceLetta[] }[];
+  proposte: {
+    titolo: string;
+    perche?: string;
+    margine?: { min: number; max: number };
+    margini?: Margini;
+    voci: VoceLetta[];
+  }[];
 }
 
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -427,14 +436,30 @@ function domanda(x: unknown): Domanda | null {
 }
 
 /** «kcal_min» e «kcal_max» del pasto intero, oppure «620-860» in un campo solo. */
-function margineDi(o: O): { margine?: { min: number; max: number } } {
+function margineDi(o: O): { margine?: { min: number; max: number }; margini?: Margini } {
   const u = ogg(chiave(o, 'margine_kcal', 'margine', 'margin', 'range_kcal', 'kcal_range'));
   const solo = numero(chiave(o, 'margine_kcal', 'kcal_range', 'range_kcal'));
   const min = numero(u ? chiave(u, 'min') : chiave(o, 'kcal_min', 'energia_min', 'calories_min'))?.v ?? solo?.min;
   const max = numero(u ? chiave(u, 'max') : chiave(o, 'kcal_max', 'energia_max', 'calories_max'))?.v ?? solo?.max;
-  return min != null && max != null && min <= max && max > 0 && max < 20_000
-    ? { margine: { min: Math.round(min), max: Math.round(max) } }
-    : {};
+  const margini: Margini = {};
+  for (const [k, x] of Object.entries(ogg(chiave(o, 'margini', 'margins', 'ranges')) ?? {})) {
+    const n = ALIAS[norma(k)],
+      due = ogg(x);
+    if (!n || n === 'energia_kcal') continue;
+    // [18, 27], {"min":18,"max":27} oppure «18-27».
+    const [a, b] = Array.isArray(x)
+      ? [numero(x[0])?.v, numero(x.at(-1))?.v]
+      : due
+        ? [numero(chiave(due, 'min'))?.v, numero(chiave(due, 'max'))?.v]
+        : [numero(x)?.min, numero(x)?.max];
+    if (a != null && b != null && a <= b && b > 0) margini[n] = [a, b];
+  }
+  return {
+    ...(min != null && max != null && min <= max && max > 0 && max < 20_000
+      ? { margine: { min: Math.round(min), max: Math.round(max) } }
+      : {}),
+    ...(Object.keys(margini).length ? { margini } : {}),
+  };
 }
 
 function pasto(o: O, adesso: Date): PastoLetto | null {
@@ -630,6 +655,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
         base.voci = p.voci;
         base.domanda = p.domanda;
         base.margine = p.margine;
+        base.margini = p.margini;
       }
       const av = numero(chiave(o, 'avanzano'))?.v;
       if (av != null) base.avanzano = Math.min(12, Math.round(av));
@@ -733,6 +759,44 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
     });
     if (resta.length) out.azioni.push({ tipo: 'pasto', pasto: { ...p, voci: resta } });
   };
+  // La risposta alla domanda sulla spesa: non è ancora comprato niente, è da comprare.
+  const piano = chiave(radice, 'piano', 'plan');
+  if (piano !== undefined) {
+    const daComprare = lista(chiave(radice, 'lista', 'spesa', 'shopping', 'list')).flatMap(x => {
+      const o = ogg(x);
+      if (!o) return leggiSpesa(str(x) ?? '');
+      const nome = str(chiave(o, 'nome', 'name', 'cosa', 'prodotto', 'item'));
+      const grammi = pesoDi(chiave(o, 'grammi', 'ml', 'grams', 'quantita', 'peso', 'quantity'));
+      const per = str(chiave(o, 'per', 'for', 'perche'));
+      return nome
+        ? [
+            {
+              nome: maiuscola(nome.slice(0, 60)),
+              ...(grammi ? { grammi: Math.round(grammi) } : {}),
+              ...(per ? { per } : {}),
+            },
+          ]
+        : [];
+    });
+    const giorni = lista(piano).flatMap((x, i) => {
+      const o = ogg(x);
+      const pasti = (o ? lista(chiave(o, 'pasti', 'meals', 'piatti')) : [x]).flatMap(y => {
+        const z = ogg(y);
+        const t = z
+          ? [str(chiave(z, 'momento', 'quando')), str(chiave(z, 'titolo', 'piatto', 'nome'))].filter(Boolean).join(': ')
+          : str(y);
+        return t ? [t] : [];
+      });
+      return pasti.length
+        ? [{ nome: maiuscola(str(o && chiave(o, 'giorno', 'day', 'nome')) ?? String(i + 1)), pasti }]
+        : [];
+    });
+    if (!daComprare.length && !giorni.length)
+      throw new ErroreJson('Ho letto il JSON, ma dentro non c’è niente da salvare.');
+    const nota = str(chiave(radice, 'nota', 'note'));
+    out.azioni.push({ tipo: 'piano', giorni, lista: daComprare, ...(nota ? { nota } : {}) });
+    return out;
+  }
   const azioni = chiave(radice, 'azioni', 'actions');
   const pasti = chiave(radice, 'pasti', 'meals', 'diario');
   if (azioni !== undefined) lista(azioni).forEach(metti);
@@ -806,7 +870,7 @@ export function leggi(x: unknown, adesso = new Date(), spesa = false): Lettura {
 export function sembraJson(t: string) {
   return (
     /[{[]/.test(t) &&
-    /["“'](?:alimenti|pasti|foods|items|meals|ingredienti|grammi|calories|energia_kcal|per_100g|ciba|bere|comprato|scontrino|articoli|spesa|prezzo|price|acqua_ml|consumo|caffeina_mg)["”']\s*:/i.test(
+    /["“'](?:alimenti|pasti|foods|items|meals|ingredienti|piano|lista|grammi|calories|energia_kcal|per_100g|ciba|bere|comprato|scontrino|articoli|spesa|prezzo|price|acqua_ml|consumo|caffeina_mg)["”']\s*:/i.test(
       t,
     )
   );

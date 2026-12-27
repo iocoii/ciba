@@ -1,6 +1,6 @@
 // Fra quanto e quanto può stare un totale. Gli estremi li ha dati il modello, pasto per pasto: qui si leggono e si sommano, non si inventano.
 import { valoreVoce } from './calcoli.ts';
-import type { Nutriente, Pasto, Voce } from './tipi.ts';
+import type { Margini, Nutriente, Pasto, Voce } from './tipi.ts';
 
 export interface Fascia {
   min: number;
@@ -77,16 +77,20 @@ export function fasciaPasto(p: Pick<Pasto, 'voci' | 'margine'>): Fascia | null {
   const e = estremi(p.voci);
   return e.uno ? { min: e.min, val, max: e.max } : null;
 }
+type ConMargini = Pick<Pasto, 'voci' | 'margine' | 'margini'>;
 /**
- * Lo stesso dubbio, visto da un altro nutriente. Se non si sa quanto pollo c'era, non si sa neanche quante proteine; se il dubbio è
- * sull'olio ballano i grassi e le proteine stanno ferme. Quindi il margine viene dagli alimenti incerti, non da una percentuale uguale per tutti.
- * Quello del pasto intero comanda: se è più stretto della somma stringe anche qui, se è più largo la parte in più si divide in proporzione.
+ * Fra quanto e quanto può stare un nutriente del pasto. Lo dice chi ha stimato il pasto, in `margini`. Nei pasti segnati prima che il JSON
+ * lo chiedesse si ricava dagli alimenti incerti: se il dubbio è sull'olio ballano i grassi e le proteine stanno ferme.
  */
-export function fasciaDi(p: Pick<Pasto, 'voci' | 'margine'>, n: Nutriente): Fascia | null {
+export function fasciaDi(p: ConMargini, n: Nutriente): Fascia | null {
   const f = fasciaPasto(p);
-  if (!f || n === 'energia_kcal') return f;
+  if (n === 'energia_kcal') return f;
   const val = totale(p.voci, n);
-  if (val <= 0) return null;
+  const m = p.margini?.[n];
+  const poco = val * 0.005;
+  if (m && m[1] > 0 && m[0] <= val + poco && m[1] >= val - poco)
+    return m[1] - m[0] <= poco ? null : { min: Math.min(m[0], val), val, max: Math.max(m[1], val) };
+  if (!f || val <= 0) return null;
   const e = estremi(p.voci),
     x = estremi(p.voci, n);
   const lato = (pasto: number, somma: number, suo: number) =>
@@ -111,15 +115,33 @@ export function fasciaGiorno(pasti: Pick<Pasto, 'voci' | 'margine'>[], n: Nutrie
   return s;
 }
 
-/** Vitamine e minerali: cambiano molto da un campione all'altro dello stesso cibo, e su questo nessuno ha stimato un margine. */
-export const incerto = (n: Nutriente) => /_[mu]g$/.test(n) && n !== 'caffeina_mg';
-const SCATTI = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10];
-/** A scatti larghi quanto il dubbio: 437 è «circa 450», non 437. */
-export function aSpanne(x: number): number {
-  if (x <= 0) return 0;
-  const d = 10 ** Math.floor(Math.log10(x));
-  const q = x / d;
-  return Number((SCATTI.reduce((b, s) => (Math.abs(s - q) < Math.abs(b - q) ? s : b)) * d).toPrecision(3));
-}
-/** Da quanto in giù si può dire che manca: per una vitamina il 10% in meno non vuol dire niente. */
-export const SOTTO = (n: Nutriente) => (incerto(n) ? 0.25 : 0.1);
+// ---- i margini degli altri nutrienti seguono quello che si tocca ----
+const cambia = (m: Margini | undefined, f: (n: Nutriente, x: [number, number]) => [number, number] | null) => {
+  const l = Object.entries(m ?? {}).flatMap(([n, x]) => {
+    const y = f(n as Nutriente, x);
+    return y ? [[n, [Math.max(0, y[0]), y[1]]] as const] : [];
+  });
+  return l.length ? (Object.fromEntries(l) as Margini) : undefined;
+};
+/** Gli alimenti sono cambiati: ogni margine cresce o cala con il suo totale. */
+export const marginiDopo = (m: Margini | undefined, prima: Voce[], dopo: Voce[]) =>
+  cambia(m, (n, [lo, hi]) => {
+    const v0 = totale(prima, n),
+      v1 = totale(dopo, n);
+    if (v0 <= 0) return v1 > 0 ? null : [lo, hi];
+    // Un margine spostato su un alimento sposta anche questi, di quanto pesa quell'alimento qui dentro.
+    const a = estremi(prima, n),
+      b = estremi(dopo, n),
+      q = v1 / v0;
+    const [giu, su] = a.uno && b.uno ? [b.min - a.min * q, b.max - a.max * q] : [0, 0];
+    return [Math.min(v1, lo * q + giu), Math.max(v1, hi * q + su)];
+  });
+/** Il margine delle calorie tirato a mano: gli altri si allargano o si stringono nella stessa misura. Pasto certo, tutto certo. */
+export const marginiCon = (m: Margini | undefined, voci: Voce[], prima: Fascia, dopo: { min: number; max: number }) => {
+  const giu = prima.val - prima.min > 0 ? (prima.val - dopo.min) / (prima.val - prima.min) : 1,
+    su = prima.max - prima.val > 0 ? (dopo.max - prima.val) / (prima.max - prima.val) : 1;
+  return cambia(m, (n, [lo, hi]) => {
+    const v = totale(voci, n);
+    return [v - (v - lo) * Math.max(0, giu), v + (hi - v) * Math.max(0, su)];
+  });
+};

@@ -25,6 +25,8 @@ export const NUTRIENTI = [
 ] as const;
 
 export type Nutriente = (typeof NUTRIENTI)[number]['k'];
+/** Per ogni nutriente, il minimo e il massimo del totale. Quelli certi non ci sono. */
+export type Margini = Partial<Record<Nutriente, [number, number]>>;
 /** Un valore assente è sconosciuto, mai zero. */
 export type Valori = Partial<Record<Nutriente, number>>;
 
@@ -64,6 +66,7 @@ export interface Pasto {
   domanda?: Domanda | null;
   /** fra quante e quante kcal può stare l'intero pasto: lo stima chi ha stimato il pasto, l'app non lo calcola */
   margine?: { min: number; max: number };
+  /** lo stesso per gli altri nutrienti dell'intero pasto, stimato insieme alle calorie */ margini?: Margini;
   fonte: {
     tipo: 'luna' | 'api' | 'json' | 'ripetuto' | 'storico' | 'mano';
     modello?: string;
@@ -118,6 +121,7 @@ export interface Ricordo {
 export interface Proposta {
   titolo: string;
   /** lo ha dato il modello insieme alla proposta */ margine?: { min: number; max: number };
+  margini?: Margini;
   perche?: string;
   voci: Voce[];
 }

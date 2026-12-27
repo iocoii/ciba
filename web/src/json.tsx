@@ -70,6 +70,13 @@ function rigaDi(z: Azione, oggi: string): { nome: string; dice: string; v: strin
       };
     case 'margine':
       return { nome: 'Margine sul consumo', dice: z.perche ?? '', v: `${n0(z.min)}–${n0(z.max)}`, s: 'kcal' };
+    case 'piano':
+      return {
+        nome: 'Il piano e la lista della spesa',
+        dice: z.giorni.map(g => g.nome).join(', '),
+        v: n0(z.lista.length),
+        s: 'cose',
+      };
     case 'finito':
       return { nome: z.nome, dice: '', v: 'finito', s: '' };
     case 'ricorda':

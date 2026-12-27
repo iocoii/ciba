@@ -1,4 +1,3 @@
-import { aSpanne, incerto } from '../../nucleo/margine.ts';
 import type { Nutriente } from '../../nucleo/tipi.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
@@ -13,19 +12,9 @@ export const n1 = (x: number | null | undefined) => (x == null ? '–' : x >= 10
 export const kcal = (x: number | null | undefined) =>
   x == null ? '–' : NF.format(x < 100 ? x : Math.round(x / 10) * 10);
 
-/** Un totale stimato: le calorie alla decina, i grammi interi, vitamine e minerali solo a spanne. */
-export const stima = (k: Nutriente, x: number | null | undefined) =>
-  x == null
-    ? '–'
-    : k === 'energia_kcal'
-      ? kcal(x)
-      : incerto(k)
-        ? x > 0
-          ? `~${n1(aSpanne(x))}`
-          : '0'
-        : x >= 10
-          ? n0(x)
-          : n1(x);
+/** Un numero con la sua misura: le calorie alla decina, il resto com'è. */
+export const quanto = (k: Nutriente, x: number | null | undefined) =>
+  k === 'energia_kcal' ? kcal(x) : (x ?? 0) >= 10 ? n0(x) : n1(x);
 
 export function Foto({ id, className, onClick }: { id: string; className?: string; onClick?: () => void }) {
   const [u, setU] = useState<string | null>(null);
@@ -72,11 +61,22 @@ export function Rulli({ v }: { v: string }) {
   );
 }
 
-export function Barra({ v, max, className }: { v: number; max: number; className?: string }) {
-  const q = max > 0 ? v / max : 0;
+export function Barra({
+  v,
+  max,
+  className,
+  f,
+}: {
+  v: number;
+  max: number;
+  className?: string;
+  /** pieno fino al minimo, trasparente fino al massimo */ f?: { min: number; max: number } | null;
+}) {
+  const q = (x: number) => `scaleX(${max > 0 ? Math.min(1, x / max) : 0})`;
   return (
     <span className={`barra ${className ?? ''}`} aria-hidden>
-      <i style={{ transform: `scaleX(${Math.min(1, q)})` }} />
+      {f && <i className="forse" style={{ transform: q(f.max) }} />}
+      <i style={{ transform: q(f ? f.min : v) }} />
     </span>
   );
 }

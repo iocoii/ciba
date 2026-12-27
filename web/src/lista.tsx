@@ -105,7 +105,7 @@ export function Lista() {
       )}
       {!l.tutte.length && (
         <div className="lista-vuota">
-          <p>Scrivi che cosa ti serve, oppure falla scrivere ai tuoi piatti, qui sotto.</p>
+          <p>Scrivi che cosa ti serve, oppure fatti dare un’idea qui sotto.</p>
         </div>
       )}
     </section>

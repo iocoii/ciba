@@ -6,6 +6,7 @@ import { consumo } from './corpo.ts';
 import { impara } from './lingua.ts';
 import { gemello } from './doppioni.ts';
 import { compra, stessaCosa } from './dispensa.ts';
+import { marginiDopo } from './margine.ts';
 import { verifica, type Tabella } from './tabella.ts';
 import { bevandaNota, giornoDi, nonTorna, nuovoId, oraDi } from './calcoli.ts';
 
@@ -103,14 +104,24 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
       per100: esterno && haValori && !d!.tabella && !sicuro ? v.per100 : d!.per100,
     };
   };
-  const base = (p: PastoLetto): Pasto => ({
+  // I margini parlano dei valori scritti da chi ha stimato: se un alimento ha preso quelli della tabella o i tuoi, si spostano con loro.
+  const conMargini = (p: Pick<PastoLetto, 'margini' | 'voci'>, voci: Voce[]) => {
+    const suoi = p.voci.map((v, i) => ({
+      ...voci[i],
+      per100: Object.keys(v.per100).length ? v.per100 : voci[i].per100,
+    }));
+    const margini = marginiDopo(p.margini, suoi, voci);
+    return margini ? { margini } : {};
+  };
+  const base = (p: PastoLetto, voci = p.voci.map(v => risolvi(v))): Pasto => ({
     giorno: p.giorno,
     ora: p.ora,
     momento: p.momento,
     titolo: p.titolo,
-    voci: p.voci.map(v => risolvi(v)),
+    voci,
     domanda: p.domanda ?? null,
     ...(p.margine ? { margine: p.margine } : {}),
+    ...conMargini(p, voci),
     fonte: m.fonte,
     creato: agg,
   });
@@ -161,6 +172,8 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
         // Il margine di prima parlava di un altro piatto.
         if (p.margine) d.margine = p.margine;
         else delete d.margine;
+        delete d.margini;
+        Object.assign(d, conMargini({ margini: p.margini, voci: p.voci }, d.voci));
       }
       if (fotoDaDare.length) {
         d.foto = [...(d.foto ?? []), ...fotoDaDare];
@@ -266,6 +279,7 @@ export function applica(a: Archivio, l: Lettura, m: Meta): Esito {
           titolo: p.titolo || titoloDa(p.voci),
           perche: p.perche,
           ...(p.margine ? { margine: p.margine } : {}),
+          ...(p.margini ? { margini: p.margini } : {}),
           voci: p.voci.map(v => risolvi(v, false)),
         })),
       },

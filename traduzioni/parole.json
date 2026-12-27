@@ -2,12 +2,14 @@
  "oggi": [
   "nucleo/band.ts",
   "web/src/cervelli.tsx",
-  "web/src/impostazioni.tsx"
+  "web/src/impostazioni.tsx",
+  "nucleo/idea.ts"
  ],
  "ieri": [
   "nucleo/band.ts",
   "web/src/cervelli.tsx",
-  "web/src/impostazioni.tsx"
+  "web/src/impostazioni.tsx",
+  "nucleo/idea.ts"
  ],
  "passi": [
   "web/src/oggi.tsx"

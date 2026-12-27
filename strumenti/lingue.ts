@@ -122,7 +122,8 @@ export async function traduci(src: string, file: string, manca?: (k: string, rig
         if (k in DIZIONARIO && !dati.has(k)) {
           usa.add('__t');
           const [p, d] = bordi(testo);
-          const apre = `(${p ? '" "+' : ''}__t(${JSON.stringify(k)}`;
+          // In italiano vale il testo del codice, a capo compresi: un prompt schiacciato su una riga si legge male, e il modello lo segue peggio.
+          const apre = `(${p ? '" "+' : ''}__t(${JSON.stringify(/\n/.test(testo) ? testo.trim() : k)}`;
           const chiude = `)${d ? '+" "' : ''})`;
           if (!n.expressions.length) cambia(inizio(n), fine(n), apre + chiude);
           else {

@@ -5,7 +5,7 @@ import { bandBreve, bandDi, giorniBand, quantoFa, statoBand } from './band.ts';
 import { completo, consumo, obiettivo } from './corpo.ts';
 import { fasciaGiorno } from './margine.ts';
 import { ALLERGENI, energiaScelta, etaDi, nonScende, rifDi } from './persona.ts';
-import { MOMENTI, NUTRIENTI, type Nutriente, type Voce } from './tipi.ts';
+import { MOMENTI, NUTRIENTI, type Margini, type Nutriente, type Voce } from './tipi.ts';
 
 export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
   { campo: 'pasti[]', serve: false, cosa: 'uno per ogni momento in cui hai mangiato' },
@@ -29,6 +29,11 @@ export const CAMPI: { campo: string; serve: boolean; cosa: string }[] = [
     campo: 'kcal_min, kcal_max',
     serve: false,
     cosa: 'il margine d’errore sulle calorie del pasto intero, stimato da chi scrive il JSON. Assente se è certo',
+  },
+  {
+    campo: 'margini',
+    serve: false,
+    cosa: 'lo stesso per gli altri nutrienti del pasto: "proteine_g":[18,27]. Assenti quelli certi',
   },
   { campo: 'stimati', serve: false, cosa: 'le chiavi di per_100g che l’etichetta non riporta e che sono stimate' },
   { campo: 'ora', serve: false, cosa: 'solo se la dici: HH:MM' },
@@ -107,6 +112,7 @@ export const esempioFormato = () =>
           momento: 'pranzo',
           kcal_min: 300,
           kcal_max: 430,
+          margini: { proteine_g: [10, 17], carboidrati_g: [55, 87], ferro_mg: [0.6, 1.8], magnesio_mg: [28, 58] },
           alimenti: [
             {
               nome: 'pasta di semola, cotta',
@@ -213,6 +219,17 @@ export function schemaFormato() {
             momento: { enum: [...MOMENTI] },
             kcal_min: num('Margine d’errore: il pasto intero può avere almeno queste kcal'),
             kcal_max: num('Margine d’errore: il pasto intero può avere al massimo queste kcal'),
+            margini: {
+              type: 'object',
+              description:
+                'Margine d’errore degli altri nutrienti sul pasto intero: [minimo, massimo]. Assenti quelli certi',
+              properties: Object.fromEntries(
+                NUTRIENTI.filter(n => n.k !== 'energia_kcal').map(n => [
+                  n.k,
+                  { type: 'array', items: { type: 'number', minimum: 0 }, minItems: 2, maxItems: 2 },
+                ]),
+              ),
+            },
             avanzano: num('Porzioni uguali rimaste pronte, solo se lo dice'),
             giorno: {
               type: 'string',
@@ -288,14 +305,14 @@ const t1 = (n: number) => Math.round(n * 10) / 10;
 const MACRO: Nutriente[] = ['energia_kcal', 'proteine_g', 'carboidrati_g', 'grassi_g', 'fibra_g'];
 /** Fra quanto e quanto: solo dove qualcuno l'ha stimato. */
 const margini = (pasti: Parameters<typeof fasciaGiorno>[0]) => {
-  const l = MACRO.flatMap(k => {
+  const l = NUTRIENTI.flatMap(({ k }) => {
     const f = fasciaGiorno(pasti, k);
-    return f && f.max - f.min >= 1 ? [[k, [Math.round(f.min), Math.round(f.max)]] as const] : [];
+    return f ? [[k, [t1(f.min), t1(f.max)]] as const] : [];
   });
   return l.length ? { margini: Object.fromEntries(l) } : {};
 };
 const LAVORI = { nessuno: 'nessuno', seduto: 'seduto', piedi: 'in piedi', fisico: 'fisico' };
-/** Chi è, per chi deve dare un consiglio su misura. Mancano i campi che non ha detto. */
+/** Chi è. Mancano i campi che non ha detto. */
 function personaPerAnalisi(a: Archivio, oggi: string) {
   const p = a.profilo(),
     adesso = new Date(`${oggi}T12:00`),
@@ -358,7 +375,10 @@ function settimanePerAnalisi(a: Archivio, da: string, fine: string) {
   }
   return out;
 }
-/** I dati veri degli ultimi giorni con le regole per leggerli, da incollare in una chat o dare a un agente. */
+/** Che cosa chiedere quando la domanda non c'è già: la lettura di un periodo portata in un'altra chat. */
+export const DOMANDA_PERIODO =
+  'Che cosa si vede davvero nei numeri, che cosa manca più spesso e da quali alimenti dipende, se cibo, movimento e sonno si muovono insieme, e due o tre cambiamenti concreti, economici e veloci. Senza giudizi, e dimmi quando i dati non bastano.';
+/** I dati degli ultimi giorni con la spiegazione dei campi: solo i dati, che cosa farne lo dice chi li usa. */
 export function datiPerAnalisi(a: Archivio, giorni: number, oggi = giornoDi(new Date()), fino?: string): string {
   const tutte = [
     ...new Set([
@@ -380,7 +400,9 @@ export function datiPerAnalisi(a: Archivio, giorni: number, oggi = giornoDi(new 
       .sort()
       .at(-1) ?? tutte.at(-1)!;
   const fine = fino ?? (vecchi ? ultimo : oggi);
-  const da = spostaGiorno(fine, 1 - giorni);
+  const chiesto = spostaGiorno(fine, 1 - giorni);
+  // «Tutto» parte dal primo giorno che c'è.
+  const da = giorni > 366 && tutte[0] ? tutte[0] : chiesto;
   const date = tutte.filter(g => g >= da && g <= fine);
   const p = a.profilo(),
     kgOra = ultimoPeso(a)?.kg,
@@ -430,26 +452,20 @@ export function datiPerAnalisi(a: Archivio, giorni: number, oggi = giornoDi(new 
     };
   });
   const rif = Object.fromEntries(NUTRIENTI.filter(n => n.rif).map(n => [n.k, rifDi(n.k, p)]));
-  return `Questi sono i miei dati alimentari e di movimento dal ${da} al ${fine}, esportati dalla mia app Ciba il ${oggi}. Usali per farmi da nutrizionista e da personal trainer.${vecchi ? ` Attenzione: dopo il ${fine} (${quantoFa(fine, oggi)}) non ho registrato altri pasti, quindi parlano di allora e non di adesso.` : ''}
+  return `Questi sono i miei dati alimentari e di movimento dal ${da} al ${fine}, esportati dalla mia app Ciba il ${oggi}.${vecchi ? ` Attenzione: dopo il ${fine} (${quantoFa(fine, oggi)}) non ho registrato altri pasti, quindi parlano di allora e non di adesso.` : ''}
 
 COME LEGGERLI
 - I giorni che mancano, o con pasti "nessuno registrato", sono senza dati: non sono digiuni e non entrano nelle medie.
 - "completo": false vuol dire che quel giorno manca qualche pasto: dice che cosa ho mangiato, non quanto. Le medie si fanno solo sui giorni completi.
 - "persona" dice chi sono e che cosa voglio. "consumo_misurato", se c'è, viene da quanto ho mangiato e da come si è mosso il peso: per me vale più di una formula.
 - "settimane" ha le medie già calcolate, solo sui giorni completi: parti da lì e non rifare le somme a mente. I giorni servono per capire il perché.
-- "margini" dice fra quanto e quanto può stare il totale del giorno, per calorie e macronutrienti.
+- "margini" dice fra quanto e quanto può stare il totale del giorno, per ogni nutriente.
 - "obiettivo_kcal" cambia con il movimento di quel giorno.
 - Molte quantità sono stime: dove c'è un intervallo, il valore vero sta lì dentro. Non trarre conclusioni da differenze più piccole dell'incertezza.
 - "totali_incompleti" elenca i valori che per qualche alimento non si conoscono: il totale vero è più alto.
 - "bevuto_ml" e "caffeina" ci sono solo nei giorni in cui li ho segnati.
 - "band" viene da uno smart band: passi, kcal di movimento, sonno in minuti e orari, battito. Con poche "ore_al_polso" passi e kcal sono più bassi del vero.${sb?.ferma ? ` Non la porto dal ${sb.ultimo} (${quantoFa(sb.ultimo, oggi)}): quei dati descrivono allora, non adesso.` : ''}
 - I miei obiettivi: ${[energia && `${energia} kcal`, p.proteine_g && `${p.proteine_g} g di proteine`].filter(Boolean).join(' e ')} al giorno.${nonScende(p, kgOra) ? ' Non propormi di dimagrire, tagliare calorie o saltare pasti.' : ''}${p.direzione ? ` ${p.direzione}` : ''}
-
-CHE COSA VOGLIO
-1. Che cosa si vede davvero nei numeri: che cosa manca più spesso, da quali alimenti dipende, e se cibo, movimento, sonno e peso si muovono insieme.
-2. Due o tre cambiamenti a tavola, concreti, economici e veloci, partendo dai piatti che mangio già.
-3. Come allenarmi la prossima settimana, partendo da quello che faccio adesso e da come mangio e dormo.
-Distingui quello che i dati mostrano da quello che supponi. Se per un consiglio ti manca qualcosa, come un infortunio, una malattia, un farmaco, il tempo che ho o gli attrezzi, chiedimelo prima. Dimmi quando i dati non bastano, e quando la cosa è da medico o da dietista. Senza giudizi. Dopo la prima risposta continuo a farti domande.
 
 \`\`\`json
 ${JSON.stringify({ persona: personaPerAnalisi(a, oggi), riferimenti_al_giorno: rif, settimane: settimanePerAnalisi(a, da, fine), giorni: righe })}
@@ -458,7 +474,14 @@ ${JSON.stringify({ persona: personaPerAnalisi(a, oggi), riferimenti_al_giorno: r
 
 /** Un pasto nel formato che si può reincollare. */
 export const esporta = (
-  p: { titolo: string; giorno: string; ora: string; momento: string; margine?: { min: number; max: number } },
+  p: {
+    titolo: string;
+    giorno: string;
+    ora: string;
+    momento: string;
+    margine?: { min: number; max: number };
+    margini?: Margini;
+  },
   voci: Voce[],
 ) => ({
   titolo: p.titolo,
@@ -466,6 +489,7 @@ export const esporta = (
   ora: p.ora,
   momento: p.momento,
   ...(p.margine ? { kcal_min: p.margine.min, kcal_max: p.margine.max } : {}),
+  ...(p.margini ? { margini: p.margini } : {}),
   alimenti: voci.map(v => ({
     nome: v.nome,
     grammi: v.grammi,

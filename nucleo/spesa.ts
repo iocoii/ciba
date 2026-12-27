@@ -1,13 +1,12 @@
 // Che cosa dice il diario di come mangi: gruppi, ripetizioni, quello che scarseggia e quello che supera. Tutto calcolato, senza modello.
-// Che cosa comprare lo decide menu.ts, partendo dai tuoi piatti.
+// Che cosa comprare lo dice un modello: il prompt lo scrive idea.ts.
 import { minuscolo } from './lingua.ts';
 import type { Archivio } from './calcoli.ts';
 import { giornoDi, somma, spostaGiorno } from './calcoli.ts';
 import { completo, obiettivo } from './corpo.ts';
 import { comeComprato, inCasa, stessaCosa, type InCasa } from './dispensa.ts';
 import { allergieIn, rifDi } from './persona.ts';
-import { aSpanne, incerto, SOTTO } from './margine.ts';
-import { menu } from './menu.ts';
+import { fasciaGiorno } from './margine.ts';
 import { avanzi, daSola } from './ripete.ts';
 import { GRUPPI, gruppoDi, suScaffale, valoriDi, type Gruppo, type Prodotto } from './scaffale.ts';
 import { NUTRIENTI, type Nutriente } from './tipi.ts';
@@ -41,6 +40,8 @@ export interface Mancanza {
   v: number;
   rif: number;
   /** quanto manca, da 0 a 1 */ quota: number;
+  /** fra quanto e quanto, dai margini dei pasti */ min?: number;
+  max?: number;
 }
 export interface Dieta {
   /** i giorni con pasti che si guardano, dal più vecchio */ giorni: string[];
@@ -134,6 +135,11 @@ export function dieta(a: Archivio, fino = giornoDi(new Date()), da?: string, qua
       ultimo: u >= 0 ? giorni[u] : undefined,
     };
   });
+  const segnati = giorni.flatMap(g => a.pastiDel(g).map(x => x.d));
+  const fra = (k: Nutriente, v: number) => {
+    const f = fasciaGiorno(segnati, k);
+    return f ? { min: (v * f.min) / f.val, max: (v * f.max) / f.val } : {};
+  };
   const tutti_ = NUTRIENTI.flatMap(n => {
     const rif = n.k === 'proteine_g' ? (p.proteine_g ?? 100) : rifDi(n.k, p);
     if (!rif || n.k === 'sodio_mg' || !PESO[n.k]) return [];
@@ -152,9 +158,12 @@ export function dieta(a: Archivio, fino = giornoDi(new Date()), da?: string, qua
     if (kcal < 800 || kcal < tot * 0.5) return [];
     const v = (q / kcal) * rifE;
     const quota = Math.max(0, 1 - v / rif);
-    return [{ k: n.k, nome: n.nome, u: n.u, v, rif, quota }];
+    return [{ k: n.k, nome: n.nome, u: n.u, v, rif, quota, ...fra(n.k, v) }];
   });
-  const mancano = tutti_.filter(m => m.quota > SOTTO(m.k)).sort((x, y) => y.quota * PESO[y.k]! - x.quota * PESO[x.k]!);
+  // Manca se non ci si arriva neanche con il massimo del margine.
+  const mancano = tutti_
+    .filter(m => m.quota > 0.1 && (m.max ?? 0) < m.rif)
+    .sort((x, y) => y.quota * PESO[y.k]! - x.quota * PESO[x.k]!);
   // I tetti: 2 g di sodio al giorno, 10% di energia dai grassi saturi, 15% dagli zuccheri (LARN). Il sale aggiunto a mano spesso non è segnato, quindi il sodio vero è di più.
   const TETTI: [Nutriente, number][] = [
     ['sodio_mg', 2000],
@@ -188,6 +197,7 @@ export function dieta(a: Archivio, fino = giornoDi(new Date()), da?: string, qua
             v,
             rif,
             quota: v / rif - 1,
+            ...fra(k, v),
             da: [...per]
               .sort((x, y) => y[1] - x[1])
               .slice(0, 2)
@@ -252,15 +262,7 @@ export function escluso(a: Archivio, p: Cibi): boolean {
 
 const nf = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
 const num = (x: number) => nf.format(x >= 10 ? Math.round(x) : x);
-const quasi = (m: Mancanza) => (incerto(m.k) ? `~${num(aSpanne(m.v))}` : num(m.v));
-/** Quello che non mangia, a partire dal nome che ha nel diario. */
-export function vietato(a: Archivio, nome: string): boolean {
-  const p = suScaffale(nome);
-  if (p) return escluso(a, p);
-  const gruppo = gruppoDi(nome);
-  return escluso(a, { id: '', nome, gruppo, e: /(?!)/ });
-}
-
+const quasi = (m: Mancanza) => (m.max ? `${num(m.min!)}-${num(m.max)}` : num(m.v));
 // ---- quanto costa ----
 export interface Soldi {
   totale: number;
@@ -314,7 +316,6 @@ const lista = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).jo
 /** Per il cervello e per gli agenti: poche righe, con scritto quanto fidarsi. */
 export function spesaParole(a: Archivio, adesso = new Date()): string {
   const s = spesa(a, adesso);
-  const m = menu(a, adesso);
   // Chi ha appena fatto la spesa e non ha ancora segnato un pasto ha già qualcosa in casa di cui parlare.
   if (!s.dieta.giorni.length && !s.casa.length) return '';
   const vecchio = s.dieta.vecchia ? ` (ma l'ultimo giorno segnato è il ${s.dieta.giorni.at(-1)})` : '';
@@ -331,8 +332,6 @@ export function spesaParole(a: Archivio, adesso = new Date()): string {
     s.dieta.giorni.length &&
       s.dieta.gruppi.some(g => !g.volte && SANI.has(g.k)) &&
       `Mai segnati in questi giorni: ${lista(s.dieta.gruppi.filter(g => !g.volte && SANI.has(g.k)).map(g => g.nome.toLowerCase()))}.`,
-    m &&
-      `Per i prossimi ${m.giorni} giorni l'app ha composto questi suoi piatti: ${lista(m.piatti.map(x => `${x.p.titolo}${x.volte > 1 ? ` (${x.volte} volte)` : ''}`))}. Da comprare: ${lista(m.compra.map(c => `${c.nome.toLowerCase()} ${c.grammi} g`))}.`,
     s.casa.length &&
       `Forse in casa (indicativo, può essere già finito): ${lista(s.casa.map(c => `${c.d.nome.toLowerCase()}${c.dice === 'c’è' ? '' : ` (${c.dice})`}`))}.`,
     s.casa.some(c => c.presto) &&

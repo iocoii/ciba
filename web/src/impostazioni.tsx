@@ -289,6 +289,52 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
   );
 }
 
+/** I dati in un formato che si legge da solo: per una chat, un agente o un foglio di calcolo. */
+function DaAnalizzare() {
+  const a = useApp();
+  const [g, setG] = useState(30);
+  const testo = () => datiPerAnalisi(a.a, g || 3650);
+  const errore = (e: unknown) => a.di((e as Error).message, undefined, 'errore');
+  return (
+    <div className="da-analizzare">
+      <b>Esporta per un’analisi</b>
+      <p>
+        Pasti, totali con i margini, medie per settimana, peso, movimento e sonno, con la spiegazione dei campi. Si può
+        dare a qualunque IA.
+      </p>
+      <div className="segmenti piccoli" role="tablist" aria-label="Quanti giorni di dati">
+        {[7, 30, 90, 0].map(x => (
+          <button key={x} role="tab" aria-selected={g === x} onClick={() => setG(x)}>
+            {x ? `${x} giorni` : 'Tutto'}
+          </button>
+        ))}
+      </div>
+      <div className="fila">
+        <button
+          className="secondario"
+          onClick={() =>
+            void salvaFile(`ciba-dati-${giornoDi(new Date())}.txt`, testo(), 'text/plain')
+              .then(() => a.di(telefono ? 'Salvato in Download' : 'File scaricato'))
+              .catch(errore)
+          }>
+          <Download size={18} />
+          Salva il file
+        </button>
+        <button
+          className="secondario"
+          onClick={() =>
+            void copia(testo())
+              .then(() => a.di('Dati copiati'))
+              .catch(errore)
+          }>
+          <Copy size={18} />
+          Copia
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Stima({ apri }: { apri: Vai['apri'] }) {
   const a = useApp();
   return (
@@ -563,7 +609,6 @@ function Nodi({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
 /** Tutto quello che serve per far lavorare un'altra chat o un agente con lo stesso formato di Ciba. */
 function Formato() {
   const a = useApp();
-  const [g, setG] = useState(30);
   const [copiato, setCopiato] = useState('');
   const prendi = (id: string, t: () => string) =>
     void copia(t())
@@ -610,19 +655,6 @@ function Formato() {
           dice="Un pasto già scritto nel formato giusto"
           testo={esempioFormato}
         />
-        <Riga
-          id="dati"
-          nome="I miei dati per un nutrizionista o un trainer IA"
-          dice={`Chi sei, obiettivi, medie per settimana e ogni giorno con i suoi margini, ultimi ${g} giorni. Sono dati di salute: vanno alla chat in cui li incolli`}
-          testo={() => datiPerAnalisi(a.a, g)}
-        />
-      </div>
-      <div className="segmenti piccoli giorni-dati" role="tablist" aria-label="Quanti giorni di dati">
-        {[7, 30, 90].map(x => (
-          <button key={x} role="tab" aria-selected={g === x} onClick={() => setG(x)}>
-            {x} giorni
-          </button>
-        ))}
       </div>
       <label className="interruttore">
         <span>
@@ -1268,6 +1300,7 @@ function Dati({ pc, ricarica }: { pc: StatoPc | null; ricarica: () => void }) {
             ? 'I dati stanno solo in questo browser. Se cancelli i dati dei siti spariscono, e su iPhone Safari può toglierli dopo un po’ che non apri Ciba: aggiungila alla schermata Home e scarica una copia ogni tanto.'
             : 'Ogni giorno una copia va da sola accanto ai dati, più una al mese.'}
       </p>
+      <DaAnalizzare />
       <div className="fila">
         <button
           className="secondario"

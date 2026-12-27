@@ -50,6 +50,7 @@ Il margine d'errore lo decidi tu, alimento per alimento: non c'è una percentual
 - min e max sono i grammi fra cui sta quasi sempre un piatto così: su dieci simili, circa uno peserebbe meno di min e uno più di max. Possono stare a distanze diverse dalla stima: un filo d'olio può essere il doppio, ma non meno di niente; una fetta di pane non è mai tre fette.
 - Se sei certo lascia fuori min e max: è una risposta giusta, per esempio per un peso letto sulla bilancia, o una confezione intera. Due uova sono due, ma non pesano sempre uguale. Non mettere un margine per abitudine e non toglierlo per sembrare sicuro.
 - kcal_min e kcal_max riguardano TUTTO il pasto, e scrivili per ultimi: contano insieme grammi, ricetta e condimenti nascosti. Gli errori piccoli in parte si compensano, quindi di solito stanno più stretti della somma degli estremi; se invece il dubbio è uno solo e grosso, come quanto olio c'è, lascialo vedere tutto. Devono contenere il totale dei tuoi alimenti. Se tutto il pasto è certo, lasciali fuori.
+- margini fa la stessa cosa per tutti gli altri nutrienti del pasto: "chiave":[minimo, massimo] del totale, con le chiavi di per_100g. Ognuno ha il suo dubbio. Se non sai quanto olio c'è ballano i grassi, non le proteine; se non sai quanto pollo, le proteine. Vitamine e minerali sono i più incerti anche quando il peso è giusto, perché cambiano con la varietà, la stagione, la cottura e la marca: la vitamina C di una verdura cotta può essere un terzo o il doppio. Mettili tutti, tranne quelli che sono zero o certi.
 - Prima di allargare un margine, guarda se la foto, le parole o le abitudini della persona tolgono il dubbio. L'app non corregge niente: mostra quello che dici tu.
 
 I CAMPI
@@ -68,8 +69,8 @@ FORMA DELLA RISPOSTA
 
 AZIONI POSSIBILI
 - Ha mangiato o bevuto qualcosa:
-{"tipo":"pasto","titolo":"Pasta in bianco","giorno":"AAAA-MM-GG","ora":"HH:MM","momento":"colazione|pranzo|cena|spuntino","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":300,"kcal_max":480,"domanda":{"testo":"C'era olio?","opzioni":["No","Un filo","Abbondante"]}}
-- Corregge o completa un pasto già registrato: {"tipo":"correggi","id":"<id del pasto>","titolo":"...","alimenti":[lista COMPLETA aggiornata, anche le voci che non cambiano],"kcal_min":0,"kcal_max":0,"domanda":null}. Se cambia solo l'orario manda solo giorno, ora, momento.
+{"tipo":"pasto","titolo":"Pasta in bianco","giorno":"AAAA-MM-GG","ora":"HH:MM","momento":"colazione|pranzo|cena|spuntino","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":300,"kcal_max":480,"margini":{"proteine_g":[10,18],"carboidrati_g":[58,90],"grassi_g":[1,5],"fibra_g":[2.5,6],"ferro_mg":[0.6,2],"magnesio_mg":[28,60],"folato_ug":[7,30]},"domanda":{"testo":"C'era olio?","opzioni":["No","Un filo","Abbondante"]}}
+- Corregge o completa un pasto già registrato: {"tipo":"correggi","id":"<id del pasto>","titolo":"...","alimenti":[lista COMPLETA aggiornata, anche le voci che non cambiano],"kcal_min":0,"kcal_max":0,"margini":{},"domanda":null}. Se cambia solo l'orario manda solo giorno, ora, momento.
 - Ha cucinato di più e ne avanza («ne ho fatto per tre», «ne restano due porzioni»): negli alimenti metti solo quello che ha mangiato adesso, e nel pasto aggiungi "avanzano": quante porzioni uguali restano. Con "correggi" vale lo stesso.
 - Vuole togliere un pasto: {"tipo":"elimina","id":"<id del pasto>"}
 - Ha bevuto acqua, oppure caffè, tè o tisane senza zucchero né latte: {"tipo":"bere","nome":"Acqua","ml":500,"giorno":"AAAA-MM-GG","ora":"HH:MM"}; per il caffè e il tè aggiungi "caffeina_mg" (espresso circa 63, moka 95, tè 40). Usala anche se li nomina insieme a un pasto. Le bevande con calorie invece sono alimenti del pasto.
@@ -191,12 +192,12 @@ export function messaggioMargine(a: Archivio, adesso = new Date()): string {
 }
 
 /** Cresce quando le istruzioni per le chat cambiano davvero: la risposta lo riporta, e così Ciba sa se quella chat ne ha di vecchie. */
-export const ISTRUZIONI = 3;
+export const ISTRUZIONI = 4;
 export function promptEsterno(a?: Archivio, bilancia = false): string {
   return `Da qui in poi sei il mio stimatore di pasti. Ogni volta che ti scrivo che cosa ho mangiato o bevuto, o ti mando una foto, rispondi SOLO con un blocco di codice JSON fatto così, che incollo nella mia app Ciba:
 
 \`\`\`json
-{"ciba":2,"istruzioni":${ISTRUZIONI},"pasti":[{"titolo":"Pasta in bianco","momento":"pranzo","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":300,"kcal_max":480}],"bere":[{"nome":"Acqua","ml":500},{"nome":"Espresso","ml":30,"caffeina_mg":63}]}
+{"ciba":2,"istruzioni":${ISTRUZIONI},"pasti":[{"titolo":"Pasta in bianco","momento":"pranzo","alimenti":[{"nome":"pasta di semola, cotta","perche":"piatto piano pieno a metà, circa 90 g a crudo","grammi":230,"min":190,"max":290,"come":"stimata","en":"pasta, cooked","per_100g":{${VALORI_ESEMPIO}}}],"kcal_min":300,"kcal_max":480,"margini":{"proteine_g":[10,18],"carboidrati_g":[58,90],"grassi_g":[1,5],"fibra_g":[2.5,6],"ferro_mg":[0.6,2],"magnesio_mg":[28,60],"folato_ug":[7,30]}}],"bere":[{"nome":"Acqua","ml":500},{"nome":"Espresso","ml":30,"caffeina_mg":63}]}
 \`\`\`
 
 ${REGOLE_STIMA}${bilancia ? `\n- ${REGOLA_BILANCIA}` : ''}

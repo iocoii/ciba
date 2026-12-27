@@ -3,6 +3,7 @@ import scaffale from '../../nucleo/scaffale.json';
 import { giornoDi } from '../../nucleo/calcoli.ts';
 import { slug } from '../../nucleo/applica.ts';
 import { compra } from '../../nucleo/dispensa.ts';
+import { NUTRIENTI } from '../../nucleo/tipi.ts';
 import type { Momento, Riga, Tipi, Tipo, Valori, Voce } from '../../nucleo/tipi.ts';
 
 const S = scaffale as Record<string, Valori>;
@@ -103,6 +104,15 @@ const CENE: Piatto[] = [
     ],
   ],
 ];
+/** Quelli che darebbe un modello: stretti sulle proteine, larghi su vitamine e minerali. */
+const marginiEsempio = (v: Voce[]) =>
+  Object.fromEntries(
+    NUTRIENTI.flatMap(({ k }) => {
+      const t = v.reduce((s, x) => s + ((x.per100[k] ?? 0) * x.grammi) / 100, 0);
+      const [giu, su] = /^vitamina/.test(k) ? [0.5, 1.6] : /_[mu]g$/.test(k) ? [0.65, 1.4] : [0.83, 1.2];
+      return t > 0 && k !== 'energia_kcal' ? [[k, [t * giu, t * su]] as const] : [];
+    }),
+  );
 /** Sempre gli stessi numeri: chi ricarica rivede lo stesso diario. */
 const caso = (n: number) => {
   const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
@@ -159,6 +169,7 @@ export function righeEsempio(adesso = new Date()): Riga[] {
         titolo,
         voci: v,
         margine: { min: Math.round((kcal * 0.85) / 10) * 10, max: Math.round((kcal * 1.2) / 10) * 10 },
+        margini: marginiEsempio(v),
         fonte: { tipo: 'json' },
         creato: new Date(g).setHours(h, m, 0, 0),
       });

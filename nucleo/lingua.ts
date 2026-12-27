@@ -21,7 +21,7 @@ export const DEC = LINGUA === 'en' ? '.' : ',';
 
 /** Lo chiama solo il codice generato: la chiave è il testo italiano, coi buchi numerati. */
 export function __t(k: string, ...x: unknown[]): string {
-  const s = casa?.testi[k] ?? k;
+  const s = casa ? (casa.testi[k] ?? casa.testi[k.replace(/\s+/g, ' ')] ?? k) : k;
   return x.length ? s.replace(/\{(\d+)\}/g, (m, i: string) => (Number(i) < x.length ? String(x[Number(i)]) : m)) : s;
 }
 /** Il nome da mostrare per una cosa che nei dati è scritta in italiano: «cena», «Acqua», un prodotto dello scaffale. */

@@ -19,7 +19,7 @@ import { macroDi } from '../../nucleo/piano.ts';
 import { daTabella } from '../../nucleo/tabella.ts';
 import type { Vai } from './main.tsx';
 import { app, useApp } from './stato.ts';
-import { Barra, Foglio, Foto, kcal, maiusc, n0, n1, stima } from './pezzi.tsx';
+import { Barra, Foglio, Foto, kcal, maiusc, n0, n1, quanto } from './pezzi.tsx';
 import { copia, vibra } from './guscio.ts';
 import {
   conEstremo,
@@ -28,6 +28,8 @@ import {
   fasciaPasto,
   haMargine,
   margineDopo,
+  marginiCon,
+  marginiDopo,
   pastoConEstremo,
   senzaMargine,
 } from '../../nucleo/margine.ts';
@@ -46,7 +48,7 @@ const COME: Record<Voce['come'], string> = {
 const passoDi = (g: number) => (g < 30 ? 1 : g < 200 ? 5 : 10);
 
 /** I tre macro come parti di un intero, in calorie. */
-export function Macro({ v, pasti }: { v: Valori; pasti: Pick<Pasto, 'voci' | 'margine'>[] }) {
+export function Macro({ v, pasti }: { v: Valori; pasti: Pick<Pasto, 'voci' | 'margine' | 'margini'>[] }) {
   const largo = (k: Nutriente) => {
     const f = fasciaGiorno(pasti, k);
     return f && n0(f.min) !== n0(f.max) ? <small className="fra">{fra(f, f.val)}</small> : null;
@@ -252,11 +254,13 @@ function RigaVoce({
 
 export function Nutrienti({
   voci,
+  pasti,
   rif,
   giorni = 1,
   energia,
 }: {
   voci: Voce[];
+  /** per dire fra quanto e quanto */ pasti: Pick<Pasto, 'voci' | 'margine' | 'margini'>[];
   rif?: boolean;
   giorni?: number;
   energia?: number | null;
@@ -276,20 +280,29 @@ export function Nutrienti({
       {NUTRIENTI.map(n => {
         const v = s.valori[n.k];
         const r = rif ? (suo[n.k] ?? rifDi(n.k, chi)) : null;
+        const f = v == null ? null : fasciaGiorno(pasti, n.k);
         if ((n.k === 'alcol_g' || n.k === 'caffeina_mg') && !v) return null;
         return (
           <div key={n.k}>
             <span>{n.nome}</span>
-            {r ? <Barra v={(v ?? 0) / giorni} max={r} /> : <span />}
+            {r ? (
+              <Barra v={(v ?? 0) / giorni} max={r} f={f && { min: f.min / giorni, max: f.max / giorni }} />
+            ) : (
+              <span />
+            )}
             <b>
-              {stima(n.k, v == null ? null : v / giorni)}{' '}
+              {quanto(n.k, v == null ? null : v / giorni)}{' '}
               <small>
                 {n.u}
                 {r ? ` di ${n0(r)}` : ''}
               </small>
             </b>
-            {s.parziali.has(n.k) && v != null && (
-              <em title="Per qualche alimento questo valore non è noto">parziale</em>
+            {(f || (s.parziali.has(n.k) && v != null)) && (
+              <em>
+                {f && `fra ${quanto(n.k, f.min / giorni)} e ${quanto(n.k, f.max / giorni)}`}
+                {f && s.parziali.has(n.k) ? ', ' : ''}
+                {s.parziali.has(n.k) && 'parziale'}
+              </em>
             )}
           </div>
         );
@@ -333,11 +346,19 @@ export function FoglioPasto({
     ult.current = ult.current.map((x, j) => (j === i ? v : x));
     setVoci(ult.current);
   };
-  const salva = (v = ult.current) => void app.pasto(id, { voci: v, margine: margineDopo(p.margine, p.voci, v) });
+  const salva = (v = ult.current) =>
+    void app.pasto(id, {
+      voci: v,
+      margine: margineDopo(p.margine, p.voci, v),
+      margini: marginiDopo(p.margini, p.voci, v),
+    });
   // La barra grande: la linea allarga o stringe tutto il piatto, gli estremi cambiano solo il margine del pasto.
+  const primaDi = fasciaPasto(p);
   const ora = {
     voci,
     margine: margineVivo ?? (voci === p.voci ? p.margine : margineDopo(p.margine, p.voci, voci)),
+    margini:
+      margineVivo && primaDi ? marginiCon(p.margini, voci, primaDi, margineVivo) : marginiDopo(p.margini, p.voci, voci),
   };
   const largo = fasciaPasto(ora);
   const muoviPasto = (m: Mano, k: number) => {
@@ -406,7 +427,7 @@ export function FoglioPasto({
           muovi={muoviPasto}
           fine={m => {
             if (m === 'val') salva();
-            else if (margineVivo) void app.pasto(id, { margine: margineVivo });
+            else if (margineVivo) void app.pasto(id, { margine: margineVivo, margini: ora.margini });
             setMargineVivo(undefined);
           }}
         />
@@ -498,7 +519,7 @@ export function FoglioPasto({
       </div>
       <details className="altro">
         <summary>Tutti i nutrienti</summary>
-        <Nutrienti voci={voci} rif />
+        <Nutrienti voci={voci} pasti={[ora]} rif />
       </details>
       {(p.testo || p.fonte.nome || p.fonte.tipo === 'luna') && (
         <p className="detto-da">
@@ -558,10 +579,10 @@ export function FoglioNutrienti({ giorno, chiudi, apri }: { giorno: string; chiu
         </button>
       )}
       <Macro v={sommaPasti(ps.map(p => p.d)).valori} pasti={ps.map(p => p.d)} />
-      <Nutrienti voci={ps.flatMap(p => p.d.voci)} rif energia={ob.energia} />
+      <Nutrienti voci={ps.flatMap(p => p.d.voci)} pasti={ps.map(p => p.d)} rif energia={ob.energia} />
       <p className="detto-da">
         I riferimenti sono i LARN per un adulto, i tuoi obiettivi per energia e proteine. Il sodio è una quota adeguata,
-        non un traguardo. Vitamine e minerali sono a spanne: nello stesso cibo cambiano molto.
+        non un traguardo.
       </p>
     </Foglio>
   );

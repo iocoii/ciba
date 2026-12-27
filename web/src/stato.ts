@@ -40,7 +40,7 @@ import {
   SISTEMA,
   SISTEMA_SPESA,
 } from '../../nucleo/prompt.ts';
-import { datiPerAnalisi, esporta } from '../../nucleo/formato.ts';
+import { datiPerAnalisi, DOMANDA_PERIODO, esporta } from '../../nucleo/formato.ts';
 import {
   MOMENTI,
   PROFILO_INIZIALE,
@@ -60,12 +60,12 @@ import { obiettivo } from '../../nucleo/corpo.ts';
 import { chiediAvvisi, daSistemare } from './sistemare.ts';
 import { DOMANDA, type Promemoria } from './promemoria.tsx';
 import { aggiungiALista, dalCarrello, giaComprate } from '../../nucleo/lista.ts';
-import { margineDopo } from '../../nucleo/margine.ts';
+import { margineDopo, marginiDopo } from '../../nucleo/margine.ts';
 import { regolaBere, type CosaBevi } from '../../nucleo/bere.ts';
 import { compra } from '../../nucleo/dispensa.ts';
 import { avanzi, daSegnare, radiceRip } from '../../nucleo/ripete.ts';
 import { gruppoDi } from '../../nucleo/scaffale.ts';
-import type { Scelte } from '../../nucleo/menu.ts';
+import { promptSpesa, type PianoLetto } from '../../nucleo/idea.ts';
 import { daRaccontare, frasi, settimana } from '../../nucleo/settimana.ts';
 import { daMostrare, domandaSegnale, segnali, type Segnale } from '../../nucleo/segnali.ts';
 import { DA_GUARDARE, type Fonte } from '../../nucleo/dispositivi.ts';
@@ -118,7 +118,8 @@ export interface Preferenze {
   /** acqua e caffè in Oggi e in Andamento. Assenti: chi usava già Ciba li tiene */ segnaAcqua?: boolean;
   segnaCaffe?: boolean;
   /** per quanti giorni si fa la spesa */ menuGiorni?: number;
-  /** i piatti cambiati a mano nella spesa proposta; valgono pochi giorni */ menu?: Scelte & { dal: string };
+  /** che cosa ha scritto l'ultima volta nella richiesta per la spesa */ menuTesto?: string;
+  /** l'ultima idea arrivata */ piano?: PianoLetto & { dal: string };
   /** facoltative, spente di partenza */ bilancia?: boolean;
   copiaGiorno?: boolean;
   /** true: i segnali incerti li interpreta il modello senza chiedere */ interpreta?: boolean;
@@ -812,7 +813,7 @@ export class App {
       return manda(
         domanda
           ? `${dati}\n\nLA MIA DOMANDA\nUna regola automatica ha notato: «${domanda.titolo}». ${domanda.fatti} Qual è la spiegazione più probabile, quale l'alternativa, e che cosa potrei segnare per distinguerle?`
-          : dati,
+          : `${dati}\n\nLA MIA DOMANDA\n${DOMANDA_PERIODO}`,
       );
     }
     const corr = i.pastoId ? this.a.prendi('pasto', i.pastoId)?.d : undefined;
@@ -1124,6 +1125,11 @@ export class App {
     // È la risposta a un pasto portato in un'altra chat? Allora prende il suo testo, le foto e il giorno, e quello esce dalla coda.
     // Una spesa risponde solo a uno scontrino, un pasto solo a un pasto: altrimenti uno farebbe sparire l'altro.
     const letto = leggi(trovaJson(testo), new Date(), spesa);
+    const piano = letto.azioni.find(z => z.tipo === 'piano');
+    if (piano) {
+      await this.prendiPiano(piano);
+      return 1;
+    }
     const soloSpesa = letto.azioni.length > 0 && letto.azioni.every(z => z.tipo === 'comprato');
     const suo = this.invii.find(i => i.id === perInvio && i.stato === 'altrove' && !!i.spesa === soloSpesa);
     const inv =
@@ -1404,7 +1410,12 @@ export class App {
       'pasto',
       pid,
       c
-        ? { ...c.d, voci: [...c.d.voci, voce], margine: margineDopo(c.d.margine, c.d.voci, [...c.d.voci, voce]) }
+        ? {
+            ...c.d,
+            voci: [...c.d.voci, voce],
+            margine: margineDopo(c.d.margine, c.d.voci, [...c.d.voci, voce]),
+            margini: marginiDopo(c.d.margini, c.d.voci, [...c.d.voci, voce]),
+          }
         : { giorno, ora, momento, titolo: d.nome, voci: [voce], fonte: { tipo: 'mano' }, creato: Date.now() },
     );
     vibra(12);
@@ -1412,7 +1423,7 @@ export class App {
     this.di(c ? `${d.nome}: aggiunto a ${c.d.titolo}` : d.nome, {
       nome: 'Annulla',
       fai: () => {
-        if (c) void this.pasto(pid, { voci: c.d.voci, margine: c.d.margine });
+        if (c) void this.pasto(pid, { voci: c.d.voci, margine: c.d.margine, margini: c.d.margini });
         else void this.togli('pasto', pid, d.nome);
       },
     });
@@ -1486,16 +1497,39 @@ export class App {
       },
     });
   }
-  async nonProporre(id: string, nome: string) {
-    vibra(8);
-    await this.metti('scarto', id, { nome, giorno: giornoDi(new Date()) });
-    this.di(`${nome}: non te lo propongo più`, {
-      nome: 'Annulla',
-      fai: () => {
-        const c = this.a.prendi('scarto', id);
-        if (c) void this.scrivi([{ ...c, via: true, agg: Math.max(Date.now(), c.agg + 1) }]);
-      },
-    });
+  // ---- che cosa comprare ----
+  /** Con un provider l'idea arriva qui; altrimenti il prompt va nella chat che si usa, e si incolla la risposta. */
+  async chiediSpesa(testo: string, giorni: number): Promise<void> {
+    await this.preferenze({ menuTesto: testo.trim() || undefined, menuGiorni: giorni });
+    const p = this.pref.piano;
+    const prima = p?.giorni.flatMap(g => g.pasti).slice(0, 20);
+    const scrivi = (dove: 'chat' | 'app') => promptSpesa(this.a, { giorni, testo, prima }, dove);
+    if (!this.puoChiedere()) {
+      const x = scrivi('chat');
+      if (telefono && !this.pref.chatQuale) return void (await nativo('condividi', { testo: x, foto: [] }));
+      await copia(x);
+      this.di(
+        'Copiato: incollalo nella tua chat, poi torna qui e incolla la risposta',
+        this.pref.chatQuale
+          ? { nome: `Apri ${CHAT[this.pref.chatQuale].nome}`, fai: () => this.apriChat() }
+          : undefined,
+      );
+      return;
+    }
+    const x = await this.chiedi({ sistema: 'Rispondi solo con un oggetto JSON.', testo: scrivi('app'), immagini: [] });
+    const z = leggi(trovaJson(x.testo)).azioni.find(y => y.tipo === 'piano');
+    if (!z) throw new Error('La risposta non era leggibile.');
+    await this.prendiPiano(z);
+  }
+  copiaPromptSpesa(testo: string, giorni: number) {
+    return copia(
+      promptSpesa(this.a, { giorni, testo, prima: this.pref.piano?.giorni.flatMap(g => g.pasti).slice(0, 20) }, 'chat'),
+    );
+  }
+  private async prendiPiano({ giorni, lista, nota }: PianoLetto) {
+    vibra(12);
+    await this.preferenze({ piano: { giorni, lista, ...(nota ? { nota } : {}), dal: giornoDi(new Date()) } });
+    this.di('Il piano è nella pagina Spesa');
   }
   gruppo(nome: string) {
     return gruppoDi(nome);
@@ -1561,7 +1595,7 @@ export class App {
     });
     await salvaCosa('settimana-avviso', lun);
   }
-  mangia(titolo: string, voci: Voce[], giorno: string, margine?: Pasto['margine']) {
+  mangia(titolo: string, voci: Voce[], giorno: string, margine?: Pasto['margine'], margini?: Pasto['margini']) {
     return this.ripeti(
       {
         giorno,
@@ -1570,6 +1604,7 @@ export class App {
         titolo,
         voci,
         ...(margine ? { margine } : {}),
+        ...(margini ? { margini } : {}),
         fonte: { tipo: 'ripetuto' },
         creato: 0,
       },

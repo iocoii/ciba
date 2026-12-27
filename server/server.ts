@@ -1,6 +1,6 @@
 // Il server di Ciba. Non è indispensabile: l'app vive sul telefono. Serve a rispondere al telefono,
 // a tenere una copia dei dati, a portare dentro la band e a far lavorare gli agenti.
-import { menu } from '../nucleo/menu.ts';
+import { promptSpesa } from '../nucleo/idea.ts';
 import { spesa, spesaParole } from '../nucleo/spesa.ts';
 import { frasi, lunediDi, settimana } from '../nucleo/settimana.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
@@ -602,17 +602,10 @@ async function agente(cosa: string, m: string, q: IncomingMessage, r: ServerResp
   }
   if (cosa === 'alimenti' && m === 'GET') return json(r, { alimenti: alimentiUsati(a) });
   if (cosa === 'spesa' && m === 'GET') {
-    const s = spesa(a),
-      x = menu(a);
+    const s = spesa(a);
     return json(r, {
       parole: spesaParole(a).split('\n').filter(Boolean),
-      menu: x && {
-        giorni: x.giorni,
-        piatti: x.piatti.map(y => ({ titolo: y.p.titolo, momento: y.m, volte: y.volte, kcal: Math.round(y.p.kcal) })),
-        da_comprare: x.compra,
-        forse_gia_in_casa: x.casa,
-        al_giorno: x.medie ?? null,
-      },
+      prompt: promptSpesa(a, { giorni: 5 }, 'chat'),
       forse_in_casa: s.casa.map(c => ({
         nome: c.d.nome,
         dice: c.dice,

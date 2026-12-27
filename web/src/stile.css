@@ -5459,7 +5459,7 @@ h2 + .sotto-t {
   min-height: 40px;
 }
 .lista h2,
-.dai-piatti h2 {
+.compro h2 {
   font: 700 22px/1.2 var(--num);
 }
 .lista h2 small {
@@ -5572,105 +5572,106 @@ h2 + .sotto-t {
   background: var(--carta);
   color: var(--ink);
 }
-.dai-piatti header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
-}
-.dai-piatti .passo {
-  margin-left: -12px;
-}
-.dai-piatti .passo b {
-  min-width: 66px;
-  text-align: center;
-}
-.dai-piatti > p {
-  margin: 6px 0 12px;
-  color: var(--ink2);
-  line-height: 1.45;
-}
-.dai-piatti > p b {
-  color: var(--ink);
-}
-.dai-piatti > .medie-m {
-  margin-top: -6px;
-  color: var(--ink);
-  font-weight: 620;
-}
-.dai-piatti ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.da-analizzare {
+  margin: 6px 0 16px;
+  padding: 14px 16px;
   border-radius: 22px;
   background: var(--carta2);
-  overflow: hidden;
 }
-.dai-piatti li + li {
-  border-top: 1px solid var(--riga);
-}
-.dai-piatti li > button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 60px;
-  padding: 9px 14px 9px 16px;
-  text-align: left;
-}
-.dai-piatti li > button span {
-  flex: 1;
-  display: grid;
-}
-.dai-piatti li b {
-  font-weight: 620;
-  font-size: 16.5px;
-  line-height: 1.25;
-}
-.dai-piatti li small {
+.da-analizzare p {
+  margin: 3px 0 12px;
   color: var(--ink2);
+  line-height: 1.42;
 }
-.dai-piatti li em {
-  font: 680 17px var(--num);
-  color: var(--blu);
+.da-analizzare .segmenti {
+  background: var(--carta);
 }
-.dai-piatti li svg {
-  flex: none;
+.da-analizzare .secondario {
+  background: var(--carta);
 }
-.dai-piatti li > button > svg {
-  color: var(--ink2);
-  transition: transform 0.2s;
+.da-analizzare .fila {
+  margin-top: 12px;
 }
-.dai-piatti li.aperto > button > svg {
-  transform: rotate(180deg);
-}
-.dai-piatti li > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 0 16px 14px;
-  animation: appare 0.2s;
-}
-.dai-piatti li > div p {
-  flex-basis: 100%;
+.compro > p {
+  margin: 4px 0 12px;
   color: var(--ink2);
   line-height: 1.45;
 }
-.dai-piatti li .secondario {
-  background: var(--carta);
+.chiedi-s {
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--carta2);
 }
-.dai-piatti > .principale {
+.chiedi-s:focus-within {
+  box-shadow: 0 0 0 2px var(--blu);
+}
+.chiedi-s textarea {
+  display: block;
   width: 100%;
-  margin-bottom: 12px;
-  min-height: 54px;
+  padding: 10px 12px 4px;
+  background: none;
+  outline: none;
+  resize: none;
+  font-size: 17px;
+  line-height: 1.4;
 }
-.dai-piatti > .manca-m {
-  margin: 12px 0 0;
+.chiedi-s .passo {
+  width: fit-content;
 }
-.manca-m .link {
-  margin-left: 6px;
+.chiedi-s .passo b {
+  min-width: 70px;
+  text-align: center;
+}
+.compro .sotto-c .principale {
+  flex: 1 1 auto;
+  min-height: 50px;
+}
+.piano-s {
+  margin-top: 16px;
+  padding: 14px 16px 16px;
+  border-radius: 26px;
+  border: 1.5px solid var(--riga);
+}
+.piano-s header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.piano-s h3 {
+  font: 680 19px var(--num);
+}
+.piano-s p {
+  color: var(--ink2);
+  line-height: 1.45;
+}
+.piano-s dl > div {
+  padding: 10px 0;
+}
+.piano-s dl > div + div {
+  border-top: 1px solid var(--riga);
+}
+.piano-s dt {
+  font-weight: 660;
+}
+.piano-s dd {
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+.piano-s .principale {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 52px;
+}
+.barra {
+  position: relative;
+}
+.barra i + i,
+.barra .forse {
+  position: absolute;
+  inset: 0;
+}
+.barra .forse {
+  opacity: 0.38;
 }
 .riprendi {
   display: flex;

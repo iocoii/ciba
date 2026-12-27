@@ -276,7 +276,7 @@ function Ciba() {
           ) : vista === 'diario' ? (
             <Diario giorno={giorno} vaiGiorno={vaiGiorno} apri={apri} />
           ) : vista === 'spesa' ? (
-            <Spesa apri={apri} vaiOggi={() => vaiGiorno(giornoDi(new Date()))} />
+            <Spesa apri={apri} />
           ) : vista === 'andamento' ? (
             <Andamento vaiGiorno={vaiGiorno} apri={apri} />
           ) : (

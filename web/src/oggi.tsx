@@ -345,7 +345,7 @@ export function SchedaNota({ r }: { r: Riga<'nota'> }) {
               <b>{kcal(s.energia_kcal)}</b>
               <small>{n0(s.proteine_g)} g prot</small>
             </div>
-            <button onClick={() => void app.mangia(p.titolo, p.voci, oggi, p.margine)}>L’ho mangiato</button>
+            <button onClick={() => void app.mangia(p.titolo, p.voci, oggi, p.margine, p.margini)}>L’ho mangiato</button>
           </div>
         );
       })}
