@@ -24,7 +24,6 @@ npm run lingue
 
 ## How the code thinks
 
-- **Names and comments are in Italian.** They describe the domain (`pasto`, `margine`, `spesa`). Keep to it, or write in English and I'll adapt it.
 - **Texts are written in Italian in the code** and translated at build time from `traduzioni/dizionario.json`. A new text needs an entry there: `npm run lingue` tells you which ones are missing. Better translations are very welcome, no code needed.
 - **Numbers that come from a formula live in `nucleo/`,** with the threshold and the source written next to them, and a test.
 - **The model estimates, the app does not invent.** Amounts and margins come from the model or the person. If something is unknown, show that it is unknown.
