@@ -33,7 +33,7 @@
     "vite": "^8.4.5"
   },
   "license": "MIT",
-  "description": "Write what you ate, Ciba does the maths and tells you how wrong it could be. Local-first food diary, no account, no ads.",
+  "description": "A completely free food diary that works with a free account of any AI. No ads, no subscription, no server.",
   "engines": {
     "node": ">=22.18"
   }

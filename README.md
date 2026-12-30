@@ -2,8 +2,8 @@
 
 <h1 align="center">Ciba</h1>
 
-<p align="center"><b>Write what you ate. Ciba does the maths, and tells you how wrong it could be.</b><br>
-A free food diary with no account, no ads and no server. Works with the ChatGPT you already use.</p>
+<p align="center"><b>A completely free food diary that works with a free account of any AI.</b><br>
+ChatGPT, Gemini, Claude, Grok, Meta AI: use the one you already have.</p>
 
 <p align="center">
 <a href="https://UTENTE.github.io/NOME/#esempio"><b>Open the example diary</b></a> ·
@@ -11,50 +11,40 @@ A free food diary with no account, no ads and no server. Works with the ChatGPT 
 <a href="https://github.com/UTENTE/NOME/releases/latest">Download for Android</a>
 </p>
 
+<p align="center"><img src="docs/ciba.webp" width="300" alt="38 seconds of Ciba: you tell a chat what you ate, paste the answer, see the least and the most it could be, and look at the trends"></p>
+
+## How it works
+
+1. Copy Ciba's instructions into your AI chat. Once.
+2. Tell the chat what you ate, in your own words or with a photo.
+3. Paste the answer into Ciba.
+
+That's it. No subscription, no paid version, no ads, no Ciba account. If you have an API key you can add it, and skip the copy and paste.
+
+## It tells you how wrong it could be
+
+Nobody can know the exact calories of a plate of pasta from a sentence. Ciba shows the estimate with the least and the most it could be, and you can drag it if you know better.
+
 ![Today, a meal with its margin of error, the shopping list and trends](docs/schermate.png)
-
-## Why another food diary
-
-**It is honest about errors.** Calorie apps show 583 kcal as if they knew. Ciba shows the estimate, the least and the most it could be, on every food, meal and day. Not convinced? Drag the bar.
-
-**It works without a key.** Copy the instructions into ChatGPT, Gemini, Claude, Grok or Meta AI once. From then on tell that chat what you ate and paste its answer into Ciba. Prefer it automatic? Add an API key and it all happens in the app.
-
-**It shows only what you can use.** No key, no buttons that need one. No watch, no empty sleep charts. Shopping is there only if you ask for it.
-
-## What it does
-
-- **Logs in one line:** text, voice, photo, barcode or nutrition label. Meals you already had come back with one tap, offline.
-- **Gives you a starting point, not a verdict.** The target comes from known formulas, shows how it was worked out, refuses unsafe goals, and is corrected by your own data after a couple of weeks.
-- **Tells you what fits.** Before lunch and dinner it shows the room left and which of *your* meals fit in it.
-- **Helps with the shopping.** It turns what you use, buy and have at home into a prompt, your AI answers with a list, and the list lands in the app, sorted by aisle.
-- **Listens to your body.** Steps, sleep and heart rate from Health Connect (Samsung Health, Fitbit, Garmin, Amazfit, Xiaomi, Gadgetbridge and others) or a CSV file.
-- **Reminds you at your times,** and stays quiet if the meal is already there.
-- **Speaks** English, Italian, Spanish, German and French.
-
-Most of the advice is plain arithmetic with a written threshold, in [`nucleo/segnali.ts`](nucleo/segnali.ts): you can read why it said what it said.
 
 ## Get it
 
 | | |
 |---|---|
-| **Browser, also on iPhone** | [Open it](https://UTENTE.github.io/NOME/) and add it to the Home Screen. It works offline after the first visit. Data stays in that browser, so download a copy now and then. |
-| **Android 9 or later** | [Download the APK](https://github.com/UTENTE/NOME/releases/latest). Adds notifications, a widget, sharing from other apps, an encrypted API key and Health Connect (Android 14). It tells you when a new version is out. |
-| **Your computer** (optional) | A node that keeps a copy and syncs with the phone. Needs Node 22.18: `npm ci && npm run build && npm run server`, then open http://127.0.0.1:8096. |
+| **Browser, also on iPhone** | [Open it](https://UTENTE.github.io/NOME/) and add it to the Home Screen. It works offline after the first visit. |
+| **Android 9 or later** | [Download the APK](https://github.com/UTENTE/NOME/releases/latest). It adds reminders, a widget and steps, sleep and heart rate from Health Connect. |
+| **Your computer**, optional | Keeps a copy and syncs with the phone. Needs Node 22.18: `npm ci && npm run build && npm run server`, then open http://127.0.0.1:8096. |
 
-## Your data
+In English, Italian, Spanish, German and French.
 
-There is no Ciba server, so there is nothing to leak. What leaves your device, and when, is one short table in [PRIVACY.md](PRIVACY.md).
+## Your data stays with you
 
-## Help it grow
+There is no Ciba server. The diary is on your device, and [PRIVACY.md](PRIVACY.md) says in one table what leaves it and when. In the browser, download a copy now and then.
 
-- [Report a problem](https://github.com/UTENTE/NOME/issues/new?template=problema.yml) or [suggest an idea](https://github.com/UTENTE/NOME/issues/new?template=idea.yml). The app has the same buttons in Settings, Help and ideas.
-- Improve a translation or the code: [CONTRIBUTING.md](CONTRIBUTING.md).
-- If it is useful to you, a star helps other people find it.
+## Something wrong, or missing?
 
-## Not medical advice
+[Report a problem](https://github.com/UTENTE/NOME/issues/new?template=problema.yml) or [suggest an idea](https://github.com/UTENTE/NOME/issues/new?template=idea.yml). To improve a translation or the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Amounts are estimates. Allergy warnings look at names and declared labels: they help, they do not replace reading the label. If counting calories makes you feel bad, this is not the tool for you.
+Ciba gives estimates, not medical advice. Its allergy warnings do not replace reading the label. If counting calories makes you feel bad, this is not the tool for you.
 
-## Credits
-
-Some food features were inspired by [Fud AI](https://github.com/apoorvdarshan/fud-ai) (MIT); no code was copied. Data sources and licences are in [NOTICE.md](NOTICE.md). Code is under the [MIT licence](LICENSE).
+Some food features were inspired by [Fud AI](https://github.com/apoorvdarshan/fud-ai) (MIT); no code was copied. Data sources are in [NOTICE.md](NOTICE.md). [MIT licence](LICENSE).
