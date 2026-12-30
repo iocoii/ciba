@@ -22,7 +22,6 @@ import {
   pastoConEstremo,
 } from '../nucleo/margine.ts';
 import { daDire, paeseDi, riguardo } from '../nucleo/riguardo.ts';
-import { CODEX } from '../nucleo/casa.ts';
 import { regolaBere, totaleBere } from '../nucleo/bere.ts';
 const ora = new Date(2026, 11, 23, 21, 0);
 const primo = (t: string) => {
@@ -77,7 +76,7 @@ test('popola gli alimenti, riusa quelli noti, corregge e torna indietro', () => 
       },
       ora,
     ),
-    { fonte: { tipo: 'luna' } },
+    { fonte: { tipo: 'api' } },
   );
   metti(e.righe);
   const id = e.pasti[0];
@@ -94,7 +93,7 @@ test('popola gli alimenti, riusa quelli noti, corregge e torna indietro', () => 
       },
       ora,
     ),
-    { fonte: { tipo: 'luna' } },
+    { fonte: { tipo: 'api' } },
   );
   metti(c.righe);
   assert.equal(Math.round(somma(a.prendi('pasto', id)!.d.voci).valori.energia_kcal!), 48);
@@ -146,7 +145,6 @@ test(
         join(d, 'c.json'),
         JSON.stringify({
           chiave: `chiave-${n}-abcdefghijkl`,
-          codex: { attivo: false },
           api: { fornitore: 'altro', base: `http://127.0.0.1:${porta}/v1`, modello: 'finto', chiave: 'segreta' },
         }),
       );
@@ -274,7 +272,7 @@ test('da bere: acqua e caffè senza farne un pasto, bevande nei pasti, caffeina 
       },
       ora,
     ),
-    { fonte: { tipo: 'luna' } },
+    { fonte: { tipo: 'api' } },
   ).righe.forEach(r => a.accogli(r));
   const b = bereDel(a, g);
   assert.equal(b.ml, 710);
@@ -718,7 +716,7 @@ test('lo stesso messaggio capito due volte non raddoppia, e il codice a barre si
       ora,
     );
   for (let i = 0; i < 2; i++)
-    applica(a, l(), { fonte: { tipo: 'luna' }, seme: 'msg-1' }).righe.forEach(r => a.accogli(r));
+    applica(a, l(), { fonte: { tipo: 'api' }, seme: 'msg-1' }).righe.forEach(r => a.accogli(r));
   assert.equal(a.tutte('pasto').length, 1);
   assert.equal(a.tutte('sorso').length, 1);
   assert.equal(a.prendi('giorno', '2026-12-23')!.d.completo, true);
@@ -834,7 +832,7 @@ test('Health Connect: i giorni letti dal telefono diventano righe a parte e si u
 });
 
 test('fornitori in ordine: si passa al successivo, chi ha finito la quota si salta, e la coda aspetta solo se può servire', async () => {
-  const { aggiungi, chiediATutti, inOrdine, luna, indirizzoBuono } = await import('../nucleo/cervelli.ts');
+  const { aggiungi, chiediATutti, inOrdine, indirizzoBuono } = await import('../nucleo/cervelli.ts');
   const { ErroreMotore } = await import('../nucleo/motori.ts');
   const c = (id: string, acceso = true): Cervello => ({
     id,
@@ -843,7 +841,7 @@ test('fornitori in ordine: si passa al successivo, chi ha finito la quota si sal
     modello: 'm',
     acceso,
   });
-  const l = [c('a'), c('spento', false), c('b'), luna()];
+  const l = [c('a'), c('spento', false), c('b'), c('ultimo')];
   const chi: string[] = [];
   let salvato = 0;
   const x = await chiediATutti(
@@ -864,7 +862,7 @@ test('fornitori in ordine: si passa al successivo, chi ha finito la quota si sal
   assert.ok(l[0].pausa! > Date.now() + 25 * 60_000);
   assert.deepEqual(
     inOrdine(l, false).map(z => z.id),
-    ['b', 'luna', 'a'],
+    ['b', 'ultimo', 'a'],
   );
   await assert.rejects(
     chiediATutti(
@@ -879,7 +877,7 @@ test('fornitori in ordine: si passa al successivo, chi ha finito la quota si sal
   );
   await assert.rejects(
     chiediATutti(
-      [c('k'), luna()],
+      [c('k'), c('r')],
       false,
       async z => {
         throw new ErroreMotore(z.id === 'k' ? 'chiave' : 'rete', z.id === 'k' ? 'Chiave rifiutata.' : 'Non risponde.');
@@ -898,12 +896,12 @@ test('fornitori in ordine: si passa al successivo, chi ha finito la quota si sal
     /imposta un provider API/,
   );
   assert.deepEqual(
-    aggiungi([luna()], c('x')).map(z => z.id),
-    ['x', 'luna'],
+    aggiungi([c('spento', false)], c('x')).map(z => z.id),
+    ['x', 'spento'],
   );
   assert.deepEqual(
-    aggiungi([c('a'), luna()], c('x')).map(z => z.id),
-    ['a', 'x', 'luna'],
+    aggiungi([c('a'), c('spento', false)], c('x')).map(z => z.id),
+    ['a', 'x', 'spento'],
   );
   assert.equal(indirizzoBuono('http://esempio.it/v1'), false);
   assert.equal(indirizzoBuono('http://192.168.1.5:1234/v1'), true);
@@ -938,7 +936,6 @@ test(
         chiave: 'k',
         band: false,
         preferito: 'api',
-        codex: { attivo: false, modello: 'gpt-6-luna', sforzo: 'low' },
         api: { fornitore: 'altro', base: 'http://127.0.0.1:18611/v1', modello: 'uno', chiave: 'segreta-1234' },
       }),
     );
@@ -974,7 +971,7 @@ test(
         c.coda,
         c.acceso,
       ]),
-      [['prima', '1234', true], ...(CODEX ? [['luna', undefined, false]] : [])],
+      [['prima', '1234', true]],
     );
     assert.match((await fai({ azione: 'prova', id: 'prima' })).testo, /"ms":\d/);
     assert.match(
@@ -1008,11 +1005,11 @@ test(
     const q = await fai({ azione: 'prova', id: 'due-prova' });
     assert.equal(q.s, 502);
     assert.match(q.testo, /non viene accettata/);
-    await fai({ azione: 'ordine', ids: ['prima', 'due-prova', 'luna'] });
+    await fai({ azione: 'ordine', ids: ['prima', 'due-prova'] });
     const fin = JSON.parse((await fai({ azione: 'togli', id: 'due-prova' })).testo) as { cervelli: { id: string }[] };
     assert.deepEqual(
       fin.cervelli.map(c => c.id),
-      CODEX ? ['prima', 'luna'] : ['prima'],
+      ['prima'],
     );
     assert.doesNotMatch(readFileSync(cfg, 'utf8'), /sbagliata/);
   },
@@ -1108,7 +1105,7 @@ test('la spesa scritta a mano o in JSON: basta il nome, e comprare non è mangia
   const x = applica(
     a,
     leggi({ azioni: [{ tipo: 'comprato', cose: [{ nome: 'uova', grammi: 360, dura_giorni: 14 }, 'latte'] }] }, ora),
-    { fonte: { tipo: 'luna' }, seme: 'm' },
+    { fonte: { tipo: 'api' }, seme: 'm' },
   );
   assert.deepEqual(
     x.righe.map(r => r.t),
@@ -1117,7 +1114,7 @@ test('la spesa scritta a mano o in JSON: basta il nome, e comprare non è mangia
   x.righe.forEach(r => a.accogli(r));
   assert.equal(a.tutte('dispensa')[0].d.dura, 14);
   assert.equal(x.pasti.length, 0);
-  applica(a, leggi({ azioni: [{ tipo: 'finito', nomi: ['latte'] }] }, ora), { fonte: { tipo: 'luna' } }).righe.forEach(
+  applica(a, leggi({ azioni: [{ tipo: 'finito', nomi: ['latte'] }] }, ora), { fonte: { tipo: 'api' } }).righe.forEach(
     r => a.accogli(r),
   );
   assert.deepEqual(
@@ -1396,7 +1393,7 @@ test('avanzi: a parole o dal pasto, spariscono dopo quattro giorni o se il pasto
       },
       ora,
     ),
-    { fonte: { tipo: 'luna' }, seme: 's' },
+    { fonte: { tipo: 'api' }, seme: 's' },
   );
   e.righe.forEach(r => a.accogli(r));
   assert.deepEqual(
@@ -1405,7 +1402,7 @@ test('avanzi: a parole o dal pasto, spariscono dopo quattro giorni o se il pasto
   );
   assert.equal(avanzi(a, '2026-12-27').length, 0);
   applica(a, leggi({ azioni: [{ tipo: 'correggi', id: e.pasti[0], avanzano: 1 }] }, ora), {
-    fonte: { tipo: 'luna' },
+    fonte: { tipo: 'api' },
   }).righe.forEach(r => a.accogli(r));
   assert.equal(avanzi(a, '2026-12-24')[0].d.porzioni, 1);
   assert.equal(a.prendi('pasto', e.pasti[0])!.d.voci.length, 1);
@@ -1798,7 +1795,7 @@ test('il margine d’errore sta nel JSON e non lo calcola l’app; cambia piatto
   const q = new Date(2026, 11, 28, 12);
   assert.match(messaggioMargine(c, q), /CONSUMO RICAVATO DAI DATI: 2000/);
   const prova = (min: number, max: number) =>
-    applica(c, leggi({ ciba: 2, consumo: { min, max, perche: 'x' } }, q), { fonte: { tipo: 'luna' }, adesso: q }).righe;
+    applica(c, leggi({ ciba: 2, consumo: { min, max, perche: 'x' } }, q), { fonte: { tipo: 'api' }, adesso: q }).righe;
   assert.equal(prova(2100, 2500).length, 0);
   assert.deepEqual(
     prova(1700, 2400).map(r => [r.t, r.id]),

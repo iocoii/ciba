@@ -2,14 +2,12 @@
 // DeepSeek non risponde alle pagine web: aperta da un link, Ciba non lo propone.
 import { soloWeb } from './vetrina.ts';
 import { useEffect, useState } from 'react';
-import { ArrowUp, Check, ChevronRight, KeyRound, Laptop, Plus, Trash2 } from 'lucide-react';
-import { CODEX } from '../../nucleo/casa.ts';
-import { host, indirizzoBuono, LUNA, nomeCervello, type Cervello } from '../../nucleo/cervelli.ts';
+import { ArrowUp, Check, ChevronRight, KeyRound, Plus, Trash2 } from 'lucide-react';
+import { host, indirizzoBuono, nomeCervello, type Cervello } from '../../nucleo/cervelli.ts';
 import { FORNITORI, modelloBuono } from '../../nucleo/motori.ts';
 import { giornoDi, nuovoId, oraDi } from '../../nucleo/calcoli.ts';
 import { quantoFa } from '../../nucleo/band.ts';
 import { app, useApp } from './stato.ts';
-import { chiama } from './pc.ts';
 import { telefono, vibra } from './guscio.ts';
 import { Foglio } from './pezzi.tsx';
 import type { Vai } from './main.tsx';
@@ -23,7 +21,6 @@ const secondi = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
 type Tono = 'bene' | 'male' | 'spento' | 'nuovo';
 function comeSta(c: Cervello, solo: boolean): { t: string; tono: Tono } {
   if (!c.acceso) return { t: 'Spento, non viene usato', tono: 'spento' };
-  if (c.id === LUNA && telefono && !app.nodi.length) return { t: 'Nessun computer collegato', tono: 'spento' };
   const e = c.esito;
   if (!e) return { t: 'Mai usato finora', tono: 'nuovo' };
   if (e.ok)
@@ -34,17 +31,12 @@ function comeSta(c: Cervello, solo: boolean): { t: string; tono: Tono } {
   };
 }
 const sotto = (c: Cervello) =>
-  c.id === LUNA
-    ? telefono
-      ? app.nodi.map(n => n.nome).join(', ') || 'con Codex, dal tuo computer'
-      : `Codex, ${c.modello}`
-    : [c.modello || 'modello da scegliere', c.coda && `chiave …${c.coda}`].filter(Boolean).join(', ');
+  [c.modello || 'modello da scegliere', c.coda && `chiave …${c.coda}`].filter(Boolean).join(', ');
 
 export function Cervelli({ apri, locale }: { apri: Vai['apri']; locale: boolean }) {
   const a = useApp();
-  // Senza un computer collegato Luna non esiste, e non se ne parla.
-  const l = a.cervelli().filter(c => c.id !== LUNA || !telefono || a.nodi.length > 0);
-  const accesi = l.filter(c => c.acceso && (c.id !== LUNA || !telefono || a.nodi.length > 0));
+  const l = a.cervelli();
+  const accesi = l.filter(c => c.acceso);
   const chi = (c: Cervello) =>
     l.filter(x => nomeCervello(x) === nomeCervello(c)).length > 1
       ? `${nomeCervello(c)} con ${c.modello}`
@@ -61,7 +53,9 @@ export function Cervelli({ apri, locale }: { apri: Vai['apri']; locale: boolean 
                 data-rotto={s.tono === 'male' || undefined}
                 disabled={!telefono && !locale}
                 onClick={() => apri({ tipo: 'cervello', id: c.id })}>
-                <span className="posto">{c.id === LUNA ? <Laptop size={19} /> : <KeyRound size={19} />}</span>
+                <span className="posto">
+                  <KeyRound size={19} />
+                </span>
                 <span className="testo">
                   <b>
                     {nomeCervello(c)}
@@ -146,7 +140,7 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
     }
   };
   useEffect(() => {
-    if (id !== LUNA && c0?.coda) void cerca();
+    if (c0?.coda) void cerca();
   }, []);
   const prova = async () => {
     setFa(true);
@@ -192,45 +186,6 @@ export function FoglioCervello({ id, chiudi }: { id: string | null; chiudi: () =
       {dice.t}
     </p>
   );
-  if (CODEX && id === LUNA)
-    return (
-      <Foglio titolo="Luna" chiudi={chiudi} alto>
-        <p className="detto-da">
-          {telefono
-            ? 'Passa dal tuo computer, quindi serve che sia acceso e raggiungibile.'
-            : 'Passa da Codex con il tuo accesso ChatGPT: non serve una chiave.'}
-        </p>
-        {telefono ? (
-          <dl className="scheda-c">
-            {a.nodi.map(n => (
-              <div key={n.id}>
-                <dt>{n.nome}</dt>
-                <dd>
-                  {n.vivo ? 'collegato' : 'non raggiungibile adesso'}
-                  {n.usa ? `. Usa ${n.usa}` : ''}
-                </dd>
-              </div>
-            ))}
-            {!a.nodi.length && (
-              <div>
-                <dt>Computer</dt>
-                <dd>nessuno collegato</dd>
-              </div>
-            )}
-          </dl>
-        ) : (
-          <CodexPc />
-        )}
-        {c0 && <Statistiche c={c0} />}
-        {esito}
-        <div className="fila">
-          <button className="secondario" disabled={fa} onClick={() => void prova()}>
-            Prova adesso
-          </button>
-        </div>
-        {c0 && <Accendi c={c0} />}
-      </Foglio>
-    );
   return (
     <Foglio titolo={c0 ? nomeCervello(c0) : 'Imposta un provider API'} chiudi={annulla} alto>
       {!c0 && !f && <p className="detto-da">Scegli dove hai già un account, o dove vuoi crearlo.</p>}
@@ -433,40 +388,3 @@ const Accendi = ({ c }: { c: Cervello }) => {
     </label>
   );
 };
-function CodexPc() {
-  const a = useApp();
-  const c = a.pc?.codex;
-  const [m, setM] = useState(c?.modello ?? ''),
-    [s, setS] = useState(c?.sforzo ?? 'low');
-  return (
-    <form
-      className="modulo"
-      onSubmit={e => {
-        e.preventDefault();
-        void chiama('/api/config', { codex: { modello: m, sforzo: s } })
-          .then(() => {
-            a.di('Salvato');
-            return a.ricaricaPc();
-          })
-          .catch(x => a.di((x as Error).message, undefined, 'errore'));
-      }}>
-      <label>
-        Modello
-        <input id="cx-m" value={m} onChange={e => setM(e.target.value)} />
-      </label>
-      <label>
-        Ragionamento
-        <select id="cx-s" value={s} onChange={e => setS(e.target.value)}>
-          <option value="low">Leggero</option>
-          <option value="medium">Medio</option>
-          <option value="high">Alto</option>
-        </select>
-      </label>
-      {(m !== c?.modello || s !== c?.sforzo) && (
-        <div className="fila">
-          <button className="principale">Salva</button>
-        </div>
-      )}
-    </form>
-  );
-}

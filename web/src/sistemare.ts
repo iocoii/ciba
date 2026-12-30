@@ -2,7 +2,7 @@
 // Se non ce ne sono non si vede niente. Un computer spento non è fra queste: Ciba non ne ha bisogno.
 import { quantoFa, statoBand } from '../../nucleo/band.ts';
 import { giornoDi, dataDi } from '../../nucleo/calcoli.ts';
-import { LUNA, nomeCervello } from '../../nucleo/cervelli.ts';
+import { nomeCervello } from '../../nucleo/cervelli.ts';
 import { doppioni } from '../../nucleo/doppioni.ts';
 import type { App } from './stato.ts';
 import type { Blocco } from './impostazioni.tsx';
@@ -34,7 +34,6 @@ export function daSistemare(a: App): DaFare[] {
   const usati = a.pronti();
   const rotti = usati.filter(c => c.esito && !c.esito.ok && ROTTI[c.esito.causa ?? '']);
   for (const c of rotti) {
-    if (c.id === LUNA && diretto) continue;
     const tutti = rotti.length === usati.length;
     l.push({
       id: `c-${c.id}`,

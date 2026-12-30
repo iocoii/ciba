@@ -1,7 +1,6 @@
 // Il cuore dell'app: tiene l'archivio in memoria, lo salva qui, manda i messaggi al cervello e si allinea con gli altri nodi.
 // Nessun nodo è necessario agli altri: ognuno ha tutti i dati e quando ne incontra un altro si scambiano le novità.
 import { LINGUA, tn } from '../../nucleo/lingua.ts';
-import { CODEX } from '../../nucleo/casa.ts';
 import { chiaveQui, httpQui } from './chiavi.ts';
 import { diretto, esempio, soloWeb, tieniSenzaRete } from './vetrina.ts';
 import { useSyncExternalStore } from 'react';
@@ -17,16 +16,7 @@ import {
   type ConfigApi,
   type Richiesta,
 } from '../../nucleo/motori.ts';
-import {
-  aggiungi,
-  chiediATutti,
-  LUNA,
-  luna,
-  nomeCervello,
-  PROVA,
-  ripulito,
-  type Cervello,
-} from '../../nucleo/cervelli.ts';
+import { aggiungi, chiediATutti, nomeCervello, PROVA, ripulito, type Cervello } from '../../nucleo/cervelli.ts';
 import { chiama, type StatoPc } from './pc.ts';
 import {
   LETTURA_PERIODO,
@@ -137,13 +127,13 @@ export interface Preferenze {
   /** ultimo formato usato col tocco rapido */ acqua: number;
   caffe: string;
   tema: 'sistema' | 'chiaro' | 'scuro';
-  motore: 'luna' | 'api';
+  motore: 'api';
   api: ConfigApi;
   chiaveApi: boolean;
 }
 interface Risposta {
   testo: string;
-  motore: 'luna' | 'api';
+  motore: 'api';
   modello?: string;
   nome?: string;
 }
@@ -201,7 +191,7 @@ export class App {
   } | null = null;
   pref: Preferenze = {
     tema: 'sistema',
-    motore: 'luna',
+    motore: 'api',
     api: { fornitore: 'openai', base: '', modello: '' },
     chiaveApi: false,
     promptAlimenti: true,
@@ -252,15 +242,15 @@ export class App {
     this.invii = ((await leggiCosa<Invio[]>('invii')) ?? []).map(i =>
       i.stato === 'capisco' ? { ...i, stato: 'coda' as const } : i,
     );
-    // Fino alla 1.4 c'era una sola chiave: diventa il primo della lista, o il secondo se si preferiva Luna.
+    // Fino alla 1.4 c'era una sola chiave: diventa il primo della lista.
     if (telefono && !this.pref.cervelli) {
       const v = this.pref;
-      const l = [luna()];
+      const l: Cervello[] = [];
       if (v.chiaveApi && v.api.base) {
         const { coda } = await nativo<{ coda: string }>('chiave', { id: 'prima', base: v.api.base }).catch(() => ({
           coda: '',
         }));
-        if (coda) l.splice(v.motore === 'api' ? 0 : 1, 0, { id: 'prima', ...v.api, acceso: true, coda });
+        if (coda) l.push({ id: 'prima', ...v.api, acceso: true, coda });
       }
       await this.preferenze({ cervelli: l });
     }
@@ -677,11 +667,9 @@ export class App {
   scegliVia(f: Funzione, dove: 'app' | 'chat') {
     return this.preferenze({ via: { ...this.pref.via, [f]: dove }, ...(dove === 'chat' ? { chat: true } : {}) });
   }
-  /** I modelli che possono rispondere davvero. Luna conta solo se c'è un computer, e se su quel computer c'è Codex. */
+  /** I modelli che possono rispondere davvero. */
   pronti() {
-    return this.cervelli().filter(
-      c => c.acceso && (c.id !== LUNA || (telefono ? this.nodi.length > 0 : this.pc?.codex?.ce !== false)),
-    );
+    return this.cervelli().filter(c => c.acceso);
   }
   async interpreta(s: Segnale) {
     if (this.invii.some(i => i.segnale === s.id)) return;
@@ -1668,8 +1656,9 @@ export class App {
   // ---- cervelli ----
   /** I fornitori in ordine d'uso. Sul computer sono i suoi, sul telefono quelli del telefono. */
   cervelli(): Cervello[] {
-    const l = diretto ? (this.pref.cervelli ?? (telefono ? [luna()] : [])) : (this.pc?.cervelli ?? []);
-    return CODEX ? l : l.filter(c => c.id !== LUNA);
+    const l = diretto ? (this.pref.cervelli ?? []) : (this.pc?.cervelli ?? []);
+    // Le versioni vecchie potevano salvarne uno senza indirizzo: non può rispondere.
+    return l.filter(c => c.base);
   }
   private salvaCervelli(l: Cervello[]) {
     return this.preferenze({ cervelli: l });
@@ -1732,8 +1721,7 @@ export class App {
     if (!c) throw new Error('Questo fornitore non c’è più.');
     const t = Date.now();
     try {
-      if (c.id === LUNA) await this.daiNodi(PROVA);
-      else await chiediApi(c, segnaposto(c.id), PROVA, httpQui);
+      await chiediApi(c, segnaposto(c.id), PROVA, httpQui);
       const ms = Date.now() - t;
       c.esito = { quando: Date.now(), ok: true, ms };
       return ms;
@@ -1767,7 +1755,7 @@ export class App {
         const m =
           e instanceof ErroreMotore
             ? e
-            : new ErroreMotore('rete', 'Il computer con Luna non risponde.', Date.now() + 40_000);
+            : new ErroreMotore('rete', 'Il computer non risponde bene.', Date.now() + 40_000);
         if (!peggio || peggio.causa === 'rete') peggio = m;
       }
     throw peggio!;
@@ -1775,19 +1763,15 @@ export class App {
   private async chiedi(r: Richiesta): Promise<Risposta> {
     if (!diretto) return this.daiNodi(r);
     const l = this.cervelli().map(c => ({ ...c }));
-    const usabili = l.filter(c => c.id !== LUNA || this.nodi.length > 0);
     return chiediATutti(
-      usabili,
+      l,
       r.immagini.length > 0,
-      async c =>
-        c.id === LUNA
-          ? this.daiNodi(r)
-          : {
-              testo: await chiediApi(c, segnaposto(c.id), r, httpQui),
-              motore: 'api' as const,
-              modello: c.modello,
-              nome: nomeCervello(c),
-            },
+      async c => ({
+        testo: await chiediApi(c, segnaposto(c.id), r, httpQui),
+        motore: 'api' as const,
+        modello: c.modello,
+        nome: nomeCervello(c),
+      }),
       () => {
         const m = new Map(l.map(c => [c.id, c]));
         void this.salvaCervelli(

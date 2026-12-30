@@ -7,8 +7,9 @@ import { lingue } from './strumenti/lingue.ts';
 const vetrina = (dove: string): Plugin => ({
   name: 'vetrina',
   transformIndexHtml: () => {
-    const titolo = 'Ciba, il diario alimentare che fa i conti da solo';
-    const dice = 'Scrivi o fotografa che cosa hai mangiato. Niente account, i dati restano sul tuo dispositivo.';
+    const titolo = 'Ciba, a free food diary that works with any AI';
+    const dice =
+      'Tell your AI chat what you ate and paste the answer. No ads, no subscription, no account: your data stays on your device.';
     const meta = (attrs: Record<string, string>) => ({ tag: 'meta', attrs, injectTo: 'head' as const });
     return [
       meta({ name: 'description', content: dice }),

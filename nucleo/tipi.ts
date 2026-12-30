@@ -68,7 +68,7 @@ export interface Pasto {
   margine?: { min: number; max: number };
   /** lo stesso per gli altri nutrienti dell'intero pasto, stimato insieme alle calorie */ margini?: Margini;
   fonte: {
-    tipo: 'luna' | 'api' | 'json' | 'ripetuto' | 'storico' | 'mano';
+    tipo: 'api' | 'json' | 'ripetuto' | 'storico' | 'mano';
     modello?: string;
     /** il fornitore che ha risposto */ nome?: string;
   };

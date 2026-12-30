@@ -528,12 +528,10 @@ export function FoglioPasto({
         <summary>Tutti i nutrienti</summary>
         <Nutrienti voci={voci} pasti={[ora]} rif />
       </details>
-      {(p.testo || p.fonte.nome || p.fonte.tipo === 'luna') && (
+      {(p.testo || p.fonte.nome) && (
         <p className="detto-da">
           {p.testo ? `Hai scritto: «${p.testo}». ` : ''}
-          {p.fonte.nome || p.fonte.tipo === 'luna'
-            ? `Capito da ${p.fonte.nome ?? 'Luna'}${p.fonte.modello ? `, ${p.fonte.modello}` : ''}.`
-            : ''}
+          {p.fonte.nome ? `Capito da ${p.fonte.nome}${p.fonte.modello ? `, ${p.fonte.modello}` : ''}.` : ''}
         </p>
       )}
       <div className="fondo">

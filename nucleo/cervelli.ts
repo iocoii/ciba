@@ -12,20 +12,10 @@ export interface Cervello extends ConfigApi {
   /** fino a quando saltarlo, per esempio perché ha finito la quota */ pausa?: number;
   /** il modello ha detto che non vede le foto */ cieco?: boolean;
 }
-export const LUNA = 'luna';
-export const luna = (modello = 'gpt-6-luna', acceso = true): Cervello => ({
-  id: LUNA,
-  fornitore: LUNA,
-  base: '',
-  modello,
-  acceso,
-});
 export const nomeCervello = (c: { fornitore: string; base: string }) =>
-  c.fornitore === LUNA
-    ? 'Luna'
-    : c.fornitore === 'altro'
-      ? host(c.base) || 'Un altro'
-      : (FORNITORI.find(f => f.id === c.fornitore)?.nome ?? c.fornitore);
+  c.fornitore === 'altro'
+    ? host(c.base) || 'Un altro'
+    : (FORNITORI.find(f => f.id === c.fornitore)?.nome ?? c.fornitore);
 export const host = (u: string) => {
   try {
     return new URL(u).hostname;
@@ -93,9 +83,9 @@ export async function chiediATutti<T>(
   if (!attesa) throw dice;
   throw new ErroreMotore(attesa.causa, dice.message, attesa.riprova);
 }
-/** Il primo che aggiungi passa davanti a Luna; i successivi fanno da riserva a quelli che hai già. */
+/** Chi aggiungi fa da riserva a quelli accesi che hai già, e passa davanti a quelli spenti. */
 export function aggiungi<T extends Cervello>(l: T[], c: T): T[] {
-  const i = l.findLastIndex(x => x.id !== LUNA && x.acceso) + 1;
+  const i = l.findLastIndex(x => x.acceso) + 1;
   return l.toSpliced(i, 0, c);
 }
 /** Un cambiamento fatto a mano cancella pause ed errori vecchi. */

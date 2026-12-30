@@ -9,8 +9,6 @@ import { homedir, hostname, networkInterfaces } from 'node:os';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CODEX } from '../nucleo/casa.ts';
-import { chiediCodex, type ConfigCodex } from './codex.ts';
 import { Deposito, idFotoValido } from './deposito.ts';
 import { copiaGiornaliera } from './copie.ts';
 import { importaBand, ripartiBand } from './band.ts';
@@ -24,8 +22,6 @@ import {
   chiediATutti,
   host,
   indirizzoBuono,
-  LUNA,
-  luna,
   nomeCervello,
   PROVA,
   type Cervello,
@@ -58,10 +54,9 @@ interface Config {
   fileBand?: string;
   reteDiCasa: boolean;
   /** la rete su cui è stata accesa: altrove resta chiusa */ casa?: string;
-  /** chi capisce i pasti, in ordine. «luna» è Codex, con le sue impostazioni qui sotto */ cervelli: (Cervello & {
+  /** chi capisce i pasti, in ordine */ cervelli: (Cervello & {
     chiave?: string;
   })[];
-  codex: ConfigCodex;
   nodi: Nodo[];
 }
 /** Un altro computer con Ciba: PC e server si allineano fra loro, senza che uno comandi. */
@@ -79,20 +74,18 @@ function caricaConfig(): Config {
     chiave: randomBytes(24).toString('base64url'),
     band: true,
     reteDiCasa: false,
-    cervelli: CODEX ? [luna()] : [],
-    codex: { modello: 'gpt-6-luna', sforzo: 'low' },
+    cervelli: [],
     nodi: [],
   };
   let c = base;
   if (existsSync(CONFIG)) {
     const l = JSON.parse(readFileSync(CONFIG, 'utf8'));
-    const { preferito, api, ...x } = l;
-    const { attivo, ...codex } = { ...base.codex, ...l.codex };
-    // Fino alla 1.4 c'era una chiave sola accanto a Codex.
+    const { preferito: _p, codex: _c, api, ...x } = l;
+    // Fino alla 1.4 c'era una chiave sola.
     if (!x.cervelli) {
-      x.cervelli = [luna(codex.modello, attivo !== false)];
+      x.cervelli = [];
       if (api?.base && api.modello && api.chiave)
-        x.cervelli.splice(preferito === 'api' ? 0 : 1, 0, {
+        x.cervelli.push({
           id: 'prima',
           fornitore: api.fornitore,
           base: api.base,
@@ -102,8 +95,9 @@ function caricaConfig(): Config {
           coda: api.chiave.slice(-4),
         });
     }
-    c = { ...base, ...x, codex };
-    if (!CODEX) c.cervelli = c.cervelli.filter(z => z.id !== LUNA);
+    c = { ...base, ...x };
+    // Le versioni vecchie potevano salvarne uno senza indirizzo: non può rispondere.
+    c.cervelli = c.cervelli.filter(z => z.base);
   }
   salvaConfig(c);
   return c;
@@ -231,10 +225,12 @@ setTimeout(() => void allinea(), 1500);
 const unCervello = async (
   c: Config['cervelli'][number],
   r: Richiesta,
-): Promise<{ testo: string; motore: 'luna' | 'api'; modello: string; nome: string }> =>
-  c.id === LUNA
-    ? { testo: await chiediCodex(config.codex, r), motore: 'luna', modello: config.codex.modello, nome: 'Luna' }
-    : { testo: await chiediApi(c, c.chiave ?? '', r, http), motore: 'api', modello: c.modello, nome: nomeCervello(c) };
+): Promise<{ testo: string; motore: 'api'; modello: string; nome: string }> => ({
+  testo: await chiediApi(c, c.chiave ?? '', r, http),
+  motore: 'api',
+  modello: c.modello,
+  nome: nomeCervello(c),
+});
 const cervello = (r: Richiesta) =>
   chiediATutti(
     config.cervelli,
@@ -284,7 +280,7 @@ async function gestisciCervelli(b: {
     if (!k) throw new Rifiuto(400, 'Manca la chiave.');
     if (!n.modello?.trim()) throw new Rifiuto(400, 'Manca il modello.');
     const nuovo = {
-      id: c?.id ?? (/^[\w-]{3,60}$/.test(n.id) && n.id !== LUNA ? n.id : nuovoId()),
+      id: c?.id ?? (/^[\w-]{3,60}$/.test(n.id) ? n.id : nuovoId()),
       fornitore: String(n.fornitore),
       base: n.base.trim(),
       modello: n.modello.trim(),
@@ -295,7 +291,7 @@ async function gestisciCervelli(b: {
       ultimo: c?.ultimo,
     };
     config.cervelli = c ? l.map(x => (x === c ? nuovo : x)) : aggiungi(l, nuovo);
-  } else if (b.azione === 'togli' && c && c.id !== LUNA) config.cervelli = l.filter(x => x !== c);
+  } else if (b.azione === 'togli' && c) config.cervelli = l.filter(x => x !== c);
   else if (b.azione === 'accendi' && c) {
     c.acceso = !!b.acceso;
     delete c.pausa;
@@ -408,17 +404,12 @@ const codiceApk = () => {
     return undefined;
   }
 };
-/** Chi scarica Ciba di solito non ha Codex: allora Luna non va mostrata come pronta. */
-const codexCe = () => CODEX && (E.PATH ?? '').split(':').some(p => p && existsSync(join(p, 'codex')));
 const statoPubblico = () => ({
   ciba: 1,
   nome: hostname(),
   apk: codiceApk(),
   band: config.band,
-  cervelli: config.cervelli.map(({ chiave: _k, ...c }) =>
-    c.id === LUNA ? { ...c, modello: config.codex.modello } : c,
-  ),
-  codex: { modello: config.codex.modello, sforzo: config.codex.sforzo, ce: codexCe() },
+  cervelli: config.cervelli.map(({ chiave: _k, ...c }) => c),
   nodi: config.nodi.map(n => ({ nome: n.nome, url: n.url, vivo: n.vivo, visto: n.visto })),
 });
 
@@ -471,7 +462,7 @@ async function rispondi(q: IncomingMessage, r: ServerResponse) {
     if (p === '/api/collega' && m === 'GET')
       return json(r, { ...collegamento(), reteDiCasa: config.reteDiCasa, apk: existsSync(APK) });
     if (p === '/api/config' && m === 'POST') {
-      const b = await corpoJson<{ band?: boolean; reteDiCasa?: boolean; codex?: Partial<Config['codex']> }>(q);
+      const b = await corpoJson<{ band?: boolean; reteDiCasa?: boolean }>(q);
       const c: Config = structuredClone(config);
       if (typeof b.reteDiCasa === 'boolean') {
         c.reteDiCasa = b.reteDiCasa;
@@ -482,10 +473,6 @@ async function rispondi(q: IncomingMessage, r: ServerResponse) {
         }
       }
       if (typeof b.band === 'boolean') c.band = b.band;
-      if (b.codex) {
-        if (b.codex.modello && /^[\w.:-]{1,80}$/.test(b.codex.modello)) c.codex.modello = b.codex.modello;
-        if (b.codex.sforzo && /^(low|medium|high|xhigh)$/.test(b.codex.sforzo)) c.codex.sforzo = b.codex.sforzo;
-      }
       const prima = config.band;
       config = c;
       salvaConfig(c);
