@@ -6,9 +6,9 @@
 ChatGPT, Gemini, Claude, Grok, Meta AI: use the one you already have.</p>
 
 <p align="center">
-<a href="https://UTENTE.github.io/NOME/#esempio"><b>Open the example diary</b></a> ·
-<a href="https://UTENTE.github.io/NOME/">Use it in the browser</a> ·
-<a href="https://github.com/UTENTE/NOME/releases/latest">Download for Android</a>
+<a href="https://iocoii.github.io/ciba/#esempio"><b>Open the example diary</b></a> ·
+<a href="https://iocoii.github.io/ciba/">Use it in the browser</a> ·
+<a href="https://github.com/iocoii/ciba/releases/latest">Download for Android</a>
 </p>
 
 <p align="center"><img src="docs/ciba.webp" width="300" alt="38 seconds of Ciba: you tell a chat what you ate, paste the answer, see the least and the most it could be, and look at the trends"></p>
@@ -31,8 +31,8 @@ Nobody can know the exact calories of a plate of pasta from a sentence. Ciba sho
 
 | | |
 |---|---|
-| **Browser, also on iPhone** | [Open it](https://UTENTE.github.io/NOME/) and add it to the Home Screen. It works offline after the first visit. |
-| **Android 9 or later** | [Download the APK](https://github.com/UTENTE/NOME/releases/latest). It adds reminders, a widget and steps, sleep and heart rate from Health Connect. |
+| **Browser, also on iPhone** | [Open it](https://iocoii.github.io/ciba/) and add it to the Home Screen. It works offline after the first visit. |
+| **Android 9 or later** | [Download the APK](https://github.com/iocoii/ciba/releases/latest). It adds reminders, a widget and steps, sleep and heart rate from Health Connect. |
 | **Your computer**, optional | Keeps a copy and syncs with the phone. Needs Node 22.18: `npm ci && npm run build && npm run server`, then open http://127.0.0.1:8096. |
 
 In English, Italian, Spanish, German and French.
@@ -43,7 +43,7 @@ There is no Ciba server. The diary is on your device, and [PRIVACY.md](PRIVACY.m
 
 ## Something wrong, or missing?
 
-[Report a problem](https://github.com/UTENTE/NOME/issues/new?template=problema.yml) or [suggest an idea](https://github.com/UTENTE/NOME/issues/new?template=idea.yml). To improve a translation or the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
+[Report a problem](https://github.com/iocoii/ciba/issues/new?template=problema.yml) or [suggest an idea](https://github.com/iocoii/ciba/issues/new?template=idea.yml). To improve a translation or the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Ciba gives estimates, not medical advice. Its allergy warnings do not replace reading the label. If counting calories makes you feel bad, this is not the tool for you.
 
