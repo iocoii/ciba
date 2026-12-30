@@ -173,6 +173,20 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
     const t = setTimeout(() => qui.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 260);
     return () => clearTimeout(t);
   }, []);
+  const incolla = (
+    <button
+      className={i.stato === 'altrove' ? 'si' : undefined}
+      onClick={() =>
+        void incollaSubito(
+          (testo, perche) => apri?.({ tipo: 'json', testo, perche, spesa: i.spesa, perInvio: i.id }),
+          i.spesa,
+          i.id,
+        )
+      }>
+      <ClipboardPaste size={15} />
+      Incolla la risposta
+    </button>
+  );
   return (
     <article ref={qui} className={`invio ${i.stato}`}>
       {i.foto[0] && <Foto id={i.foto[0]} className="mini" />}
@@ -220,18 +234,7 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
         </p>
         {i.stato === 'altrove' && (
           <div className="azioni">
-            <button
-              className="si"
-              onClick={() =>
-                void incollaSubito(
-                  (testo, perche) => apri?.({ tipo: 'json', testo, perche, spesa: i.spesa, perInvio: i.id }),
-                  i.spesa,
-                  i.id,
-                )
-              }>
-              <ClipboardPaste size={15} />
-              Incolla la risposta
-            </button>
+            {incolla}
             {app.puoChiedere() && <button onClick={() => void app.riprova(i.id)}>Fallo capire a Ciba</button>}
             <button aria-label="Scarta" onClick={() => void app.scartaInvio(i.id)}>
               <X size={16} />
@@ -254,6 +257,8 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
               <RotateCcw size={15} />
               Riprova
             </button>
+            {/* La chat può averlo ricevuto lo stesso: la risposta si deve poter incollare. */}
+            {i.chat && i.stato === 'fermo' && incolla}
             <button
               onClick={() => void app.portaAltrove(i.id).catch(e => app.di((e as Error).message, undefined, 'errore'))}>
               Usa un’altra chat

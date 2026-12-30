@@ -152,7 +152,13 @@ export interface Avviso {
   testo: string;
   azione?: { nome: string; fai: () => void };
   tono?: 'errore';
+  /** Una domanda che aspetta un sì: cambiare schermata non la toglie. */
+  resta?: boolean;
 }
+
+/** Quello che si chiede e quello che si salva devono essere la stessa cosa. */
+const indirizziDi = (q: URLSearchParams) => (q.get('u') ?? '').split(',').filter(x => /^https?:\/\/[\w.:-]+$/.test(x));
+const nomeDi = (q: URLSearchParams) => (q.get('n') ?? 'computer').slice(0, 40);
 
 export const CHAT = {
   chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/' },
@@ -177,6 +183,7 @@ export class App {
   invii: Invio[] = [];
   nodi: Nodo[] = [];
   avviso: Avviso | null = null;
+  private versoLaChat = new Set<string>();
   pronta = false;
   online = false;
   ultimoArrivo: string[] = [];
@@ -872,7 +879,9 @@ export class App {
   /** In modalità chat ogni messaggio parte subito verso la chat, e qui resta la scheda per incollare la risposta. */
   private async inviaAllaChat(id: string) {
     const i = this.invii.find(x => x.id === id);
-    if (!i) return;
+    // Due tocchi di fila aprirebbero due volte la condivisione.
+    if (!i || this.versoLaChat.has(id)) return;
+    this.versoLaChat.add(id);
     i.chat = true;
     try {
       await this.portaAltrove(i.id);
@@ -880,6 +889,8 @@ export class App {
       // Resta fermo e lo dice: se passasse da solo al provider farebbe il contrario di quello che ha scelto.
       Object.assign(i, { stato: 'fermo', errore: 'Non è ancora arrivato alla tua chat.' });
       await this.salvaInvii();
+    } finally {
+      this.versoLaChat.delete(id);
     }
   }
   prompt() {
@@ -1176,7 +1187,7 @@ export class App {
       return 1;
     }
     const soloSpesa = letto.azioni.length > 0 && letto.azioni.every(z => z.tipo === 'comprato');
-    const suo = this.invii.find(i => i.id === perInvio && i.stato === 'altrove' && !!i.spesa === soloSpesa);
+    const suo = this.invii.find(i => i.id === perInvio && i.stato !== 'capisco' && !!i.spesa === soloSpesa);
     const inv =
       suo ??
       this.invii
@@ -1889,8 +1900,9 @@ export class App {
   /** Un link si può aprire da qualunque pagina: prima di dare il diario a un computer si dice a quale, e si aspetta un sì. */
   chiediCollega(testo: string) {
     const q = new URLSearchParams(testo.slice(testo.search(/[?#]/) + 1));
-    const dove = (q.get('u') ?? '').split(',')[0].replace(/^https?:\/\//, '');
-    const nome = (q.get('n') ?? 'computer').slice(0, 40);
+    // Tutti gli indirizzi, interi: il diario va al primo che risponde, non per forza al primo della lista.
+    const dove = indirizziDi(q).join(', ');
+    const nome = nomeDi(q);
     if (!q.get('k') || !dove) return this.di('Questo codice non è di Ciba', undefined, 'errore');
     this.di(
       `Vuoi collegare ${nome} (${dove})? Riceverà tutto il tuo diario. Fallo solo se è un tuo computer.`,
@@ -1898,12 +1910,13 @@ export class App {
       undefined,
       30_000,
     );
+    this.avviso!.resta = true;
   }
   async collega(testo: string) {
     const q = new URLSearchParams(testo.slice(testo.search(/[?#]/) + 1));
     const chiave = q.get('k'),
-      u = (q.get('u') ?? '').split(',').filter(x => /^https?:\/\/[\w.:-]+$/.test(x)),
-      nome = q.get('n') ?? 'computer';
+      u = indirizziDi(q),
+      nome = nomeDi(q);
     if (!chiave || !u.length) {
       this.di('Questo codice non è di Ciba', undefined, 'errore');
       return false;

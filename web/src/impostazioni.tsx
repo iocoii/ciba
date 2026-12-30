@@ -149,7 +149,9 @@ function Segnali() {
           type="checkbox"
           role="switch"
           checked={a.pref.segnali !== false}
-          onChange={e => void a.preferenze({ segnali: e.target.checked, ciSta: a.conCiSta() })}
+          onChange={e =>
+            void a.preferenze(e.target.checked ? { segnali: true } : { segnali: false, ciSta: a.conCiSta() })
+          }
         />
       </label>
       {a.conModello() && (
@@ -246,7 +248,14 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
           ],
         ] as [Blocco, string][])
       : []),
-    ['consigli', a.pref.segnali === false && !a.conCiSta() ? 'Consigli spenti' : 'Una cosa alla volta'],
+    [
+      'consigli',
+      a.pref.segnali !== false
+        ? 'Una cosa alla volta'
+        : a.conCiSta()
+          ? 'Che cosa ci sta a pranzo e a cena'
+          : 'Consigli spenti',
+    ],
     ...(soloWeb
       ? []
       : ([

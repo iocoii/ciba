@@ -108,7 +108,7 @@ function Ciba() {
       return;
     }
     vibra(8);
-    a.avviso = null;
+    if (!a.avviso?.resta) a.avviso = null;
     if (vista === 'oggi') history.pushState({ v }, '');
     passa(() => setVista(v));
   };
@@ -119,7 +119,7 @@ function Ciba() {
       return;
     }
     if (f.tipo === 'settimana' && f.lun > (a.pref.settimanaVista ?? '')) void a.preferenze({ settimanaVista: f.lun });
-    a.avviso = null;
+    if (!a.avviso?.resta) a.avviso = null;
     history.pushState({ f: 1 }, '');
     setFogli(l => [...l, f]);
   };

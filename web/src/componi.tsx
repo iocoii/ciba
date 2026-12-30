@@ -124,7 +124,7 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
         try {
           const x = await prendiFoto(f);
           setFoto(l => [...l, x]);
-          if (app.avviso) {
+          if (app.avviso && !app.avviso.resta) {
             app.avviso = null;
             app.cambia();
           }
@@ -328,7 +328,7 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           aria-expanded={menu}
           onClick={e => {
             e.stopPropagation();
-            if (app.avviso) {
+            if (app.avviso && !app.avviso.resta) {
               app.avviso = null;
               app.cambia();
             }

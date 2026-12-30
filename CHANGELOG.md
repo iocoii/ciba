@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.2
+
+- Security: when a link asks to connect Ciba to a computer, it now shows every address the diary could go to, in full. The question also stays there if you change screen.
+- With your own chat: if sharing the message failed, you can still paste the answer. Tapping Try again twice no longer shares it twice.
+- Settings: turning “One thing at a time” back on also brings back “What fits at lunch and dinner”, unless you turned that one off yourself.
+
 ## 2.8.1
 
 - Security: a link that connects Ciba to a computer now asks first, and says which computer. Before, opening one was enough to share the diary with it.
