@@ -36,6 +36,7 @@ import {
 import { FasciaMargine, fra } from './fascia-margine.tsx';
 import { useTreMani, type Mano } from './tre-mani.ts';
 import { SiSegna } from './ripete.tsx';
+import { SchedaInvio } from './oggi.tsx';
 
 const COME: Record<Voce['come'], string> = {
   detta: 'detta da te',
@@ -315,9 +316,11 @@ export function FoglioPasto({
   id,
   chiudi,
   apriAlimento,
+  apri,
 }: {
   id: string;
   chiudi: () => void;
+  apri: Vai['apri'];
   apriAlimento: (id: string) => void;
 }) {
   const a = useApp();
@@ -482,7 +485,11 @@ export function FoglioPasto({
           </button>
         </form>
       )}
-      {inv && (
+      {/* Portata in una chat, o ferma con un errore: servono gli stessi tasti di Oggi, «Incolla» compreso. */}
+      {inv && (inv.stato === 'altrove' || (inv.stato !== 'capisco' && inv.errore)) && (
+        <SchedaInvio i={inv} apri={apri} />
+      )}
+      {inv && (inv.stato === 'capisco' || (inv.stato !== 'altrove' && !inv.errore)) && (
         <p className="stato correzione">
           {inv.stato === 'capisco' ? (
             <>
@@ -658,8 +665,14 @@ export function FoglioAlimento({ id, chiudi }: { id: string; chiudi: () => void 
     if (nonTorna(per100) && !soloStime) app.di('Le calorie non tornano con i macro: salvo lo stesso');
     await app.metti('alimento', id, d);
     for (const p of a.a.tutte('pasto'))
-      if (p.d.voci.some(x => x.alimento === id))
-        await app.pasto(p.id, { voci: p.d.voci.map(x => (x.alimento === id ? { ...x, nome: d.nome, per100 } : x)) });
+      if (p.d.voci.some(x => x.alimento === id)) {
+        const voci = p.d.voci.map(x => (x.alimento === id ? { ...x, nome: d.nome, per100 } : x));
+        await app.pasto(p.id, {
+          voci,
+          margine: margineDopo(p.d.margine, p.d.voci, voci),
+          margini: marginiDopo(p.d.margini, p.d.voci, voci),
+        });
+      }
     app.di('Aggiornato, anche nei pasti già registrati');
     chiudi();
   };

@@ -2946,3 +2946,16 @@ test('che cosa ci sta segue l’obiettivo: chi dimagrisce non sfora, chi cresce 
   assert.notEqual(famiglia('Wholemeal bread'), famiglia('Wholemeal pasta'));
   assert.equal(famiglia('Pane integrale'), 'pane');
 });
+
+test('ogni paese ha almeno un contatto da mostrare', () => {
+  const c = JSON.parse(readFileSync(join(import.meta.dirname, '../nucleo/contatti.json'), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+  const paesi = Object.values(c).flatMap(x => (x && typeof x === 'object' ? Object.values(x as object) : []));
+  const voci = [...Object.values(c), ...paesi].filter(x => x && typeof x === 'object' && 'chi' in x) as {
+    chi: unknown[];
+  }[];
+  assert.ok(voci.length >= 6);
+  assert.ok(voci.every(x => x.chi.length > 0));
+});

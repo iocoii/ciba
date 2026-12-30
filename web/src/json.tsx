@@ -106,11 +106,13 @@ export function FoglioJson({
   perche,
   chiudi,
   spesa,
+  perInvio,
 }: {
   iniziale: string;
   perche: string;
   chiudi: () => void;
   spesa?: boolean;
+  /** il messaggio a cui risponde, se si sa */ perInvio?: string;
 }) {
   const [t, setT] = useState(iniziale);
   const oggi = giornoDi(new Date());
@@ -133,7 +135,7 @@ export function FoglioJson({
   }, [t]);
   const aggiungi = () =>
     void app
-      .importa(t, false, spesa)
+      .importa(t, false, spesa, perInvio)
       .then(chiudi)
       .catch(e => app.di((e as Error).message, undefined, 'errore'));
   const n = pasti.length + resto.length;

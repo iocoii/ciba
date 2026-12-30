@@ -64,7 +64,7 @@ export function FoglioSettimana({ lun: inizio, chiudi, apri }: { lun: string; ch
     .filter(x => x.d.domanda === titolo)
     .sort((x, y) => y.agg - x.agg)[0];
   const leggi = () => {
-    if (nota) void app.scrivi([{ ...nota, via: true, agg: Date.now() }]);
+    if (nota) void app.scrivi([{ ...nota, via: true, agg: Math.max(Date.now(), nota.agg + 1) }]);
     void app.leggiPeriodo(lun, s.a < oggi ? s.a : oggi, titolo);
   };
   const fatti = [

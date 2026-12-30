@@ -22,7 +22,7 @@ import { giorniFa } from '../../nucleo/band.ts';
 import { avanzi } from '../../nucleo/ripete.ts';
 import { sembraJson } from '../../nucleo/json.ts';
 import { app, CHAT, useApp } from './stato.ts';
-import { prendiFoto, type FotoPresa } from './foto.ts';
+import { buttaFoto, prendiFoto, type FotoPresa } from './foto.ts';
 import { copia, nativo, telefono, vibra } from './guscio.ts';
 import { incollaSubito } from './json.tsx';
 import type { Vai } from './main.tsx';
@@ -296,7 +296,13 @@ function Casella({ giorno, apri }: { giorno: string; apri: Vai['apri'] }) {
           {foto.map(f => (
             <span key={f.id}>
               <img src={f.url} alt="Foto da mandare" />
-              <button aria-label="Togli la foto" onClick={() => setFoto(l => l.filter(x => x !== f))}>
+              <button
+                aria-label="Togli la foto"
+                onClick={() => {
+                  setFoto(l => l.filter(x => x !== f));
+                  URL.revokeObjectURL(f.url);
+                  void buttaFoto([f.id]);
+                }}>
                 <X size={14} />
               </button>
             </span>

@@ -14901,5 +14901,19 @@
 "es": "Alimentos",
 "de": "Lebensmittel",
 "fr": "Aliments"
+},
+"Usa questo obiettivo": {
+"it": "Usa questo obiettivo",
+"en": "Use this target",
+"es": "Usa este objetivo",
+"de": "Dieses Ziel verwenden",
+"fr": "Utiliser cet objectif"
+},
+"Vuoi collegare {0} ({1})? Riceverà tutto il tuo diario. Fallo solo se è un tuo computer.": {
+"it": "Vuoi collegare {0} ({1})? Riceverà tutto il tuo diario. Fallo solo se è un tuo computer.",
+"en": "Connect {0} ({1})? It will receive your whole diary. Only do this if it is your own computer.",
+"es": "¿Conectar {0} ({1})? Recibirá todo tu diario. Hazlo solo si es un ordenador tuyo.",
+"de": "{0} ({1}) verbinden? Er erhält dein ganzes Tagebuch. Nur, wenn es dein eigener Computer ist.",
+"fr": "Connecter {0} ({1}) ? Il recevra tout ton journal. Ne le fais que si c’est ton ordinateur."
 }
 }

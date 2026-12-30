@@ -52,7 +52,7 @@ function Contatti() {
           </span>
         </a>
       ))}
-      {c?.chi[0].tel && (
+      {c?.chi[0]?.tel && (
         <a className="copia-riga" href={c.chi[0].sito} target="_blank" rel="noreferrer">
           <Globe size={21} />
           <span>

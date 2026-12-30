@@ -584,7 +584,7 @@ async function agente(cosa: string, m: string, q: IncomingMessage, r: ServerResp
   if (cosa === 'periodo' && m === 'GET') {
     const giorni = [...new Set(a.tutte('pasto').map(p => p.d.giorno))]
       .sort()
-      .slice(-Number(url.searchParams.get('ultimi') ?? 14));
+      .slice(-Math.min(366, Math.max(1, Math.trunc(Number(url.searchParams.get('ultimi'))) || 14)));
     return json(r, {
       nota: 'Solo giorni con pasti registrati: gli altri sono senza dati, non digiuni.',
       giorni: giorni.map(g => {

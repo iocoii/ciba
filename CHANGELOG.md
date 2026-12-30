@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.1
+
+- Security: a link that connects Ciba to a computer now asks first, and says which computer. Before, opening one was enough to share the diary with it.
+- With your own chat: Try again works, and goes to the chat you chose. A correction made from inside a meal has its Paste button there too.
+- When you add the last missing detail in Settings, you can use the suggested target with one tap. Before, it was shown but never applied.
+- Correcting the values of a food also updates the margin of the meals it is in.
+- A photo you remove before sending is really deleted.
+
 ## 2.8.0
 
 - “What fits at lunch and dinner” now follows your goal: if you are losing weight it never suggests a dish that takes you over, if you are gaining it skips the ones that are too small. You can turn it off in Settings, Suggestions and features.

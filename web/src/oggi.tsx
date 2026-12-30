@@ -224,7 +224,7 @@ export function SchedaInvio({ i, apri }: { i: Invio; apri?: Vai['apri'] }) {
               className="si"
               onClick={() =>
                 void incollaSubito(
-                  (testo, perche) => apri?.({ tipo: 'json', testo, perche, spesa: i.spesa }),
+                  (testo, perche) => apri?.({ tipo: 'json', testo, perche, spesa: i.spesa, perInvio: i.id }),
                   i.spesa,
                   i.id,
                 )

@@ -41,7 +41,7 @@ export type FoglioT =
   | { tipo: 'cervello'; id: string | null }
   | { tipo: 'imp'; k: Blocco }
   | { tipo: 'barre'; giorno: string; etichetta?: boolean }
-  | { tipo: 'json'; testo: string; perche: string; spesa?: boolean }
+  | { tipo: 'json'; testo: string; perche: string; spesa?: boolean; perInvio?: string }
   | { tipo: 'comprato'; id: string }
   | /** non è un foglio: porta alla pagina Spesa */ { tipo: 'spesa' };
 export interface Vai {
@@ -184,7 +184,7 @@ function Ciba() {
       setFogli([]);
       setVista('oggi');
       setGiorno(giornoDi(new Date()));
-      if (x.tipo === 'collega') void a.collega(x.testo ?? '');
+      if (x.tipo === 'collega') a.chiediCollega(x.testo ?? '');
       else if (x.tipo === 'foto') composizione.foto((x.foto ?? []).map(f => daB64(f)));
       else if (x.tipo === 'incolla')
         setTimeout(() => void incollaSubito((testo, perche) => apri({ tipo: 'json', testo, perche })), 350);
@@ -300,7 +300,13 @@ function Ciba() {
       </div>
       <Riparo key={fogli.length} chiudi={chiudi}>
         {f?.tipo === 'pasto' && (
-          <FoglioPasto key={f.id} id={f.id} chiudi={chiudi} apriAlimento={id => apri({ tipo: 'alimento', id })} />
+          <FoglioPasto
+            apri={apri}
+            key={f.id}
+            id={f.id}
+            chiudi={chiudi}
+            apriAlimento={id => apri({ tipo: 'alimento', id })}
+          />
         )}
         {f?.tipo === 'nutrienti' && <FoglioNutrienti giorno={f.giorno} chiudi={chiudi} apri={apri} />}
         {f?.tipo === 'corpo' && <FoglioCorpo giorno={f.giorno} chiudi={chiudi} />}
@@ -311,7 +317,9 @@ function Ciba() {
         {f?.tipo === 'riguardo' && <FoglioRiguardo chiudi={chiudi} />}
         {f?.tipo === 'barre' && <FoglioBarre giorno={f.giorno} etichetta={f.etichetta} chiudi={chiudi} />}
         {f?.tipo === 'bere' && <FoglioBere giorno={f.giorno} chiudi={chiudi} />}
-        {f?.tipo === 'json' && <FoglioJson iniziale={f.testo} perche={f.perche} spesa={f.spesa} chiudi={chiudi} />}
+        {f?.tipo === 'json' && (
+          <FoglioJson iniziale={f.testo} perche={f.perche} spesa={f.spesa} perInvio={f.perInvio} chiudi={chiudi} />
+        )}
         {f?.tipo === 'comprato' && <FoglioComprato key={f.id} id={f.id} chiudi={chiudi} />}
         {f?.tipo === 'alimento' && <FoglioAlimento key={f.id} id={f.id} chiudi={chiudi} />}
       </Riparo>

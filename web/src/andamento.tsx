@@ -131,7 +131,7 @@ export function Andamento({ vaiGiorno, apri }: { vaiGiorno: (g: string) => void;
     .filter(x => LETTURA.test(x.d.domanda))
     .sort((x, y) => y.agg - x.agg)[0];
   const leggi = () => {
-    if (nota) void app.scrivi([{ ...nota, via: true, agg: Date.now() }]);
+    if (nota) void app.scrivi([{ ...nota, via: true, agg: Math.max(Date.now(), nota.agg + 1) }]);
     void app.leggiPeriodo(giorni[0], fino, `Lettura dal ${dataBreve(dataDi(giorni[0]))} al ${dataBreve(dataDi(fino))}`);
   };
   const seg = { D, mira };

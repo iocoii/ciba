@@ -832,6 +832,13 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
                 })
               }
             />
+            {conto && p.energia_kcal == null && (
+              <button
+                className="secondario"
+                onClick={() => metti({ energia_kcal: conto.energia, proteine_g: p.proteine_g ?? conto.proteine })}>
+                Usa questo obiettivo
+              </button>
+            )}
           </>
         )}
       </div>
@@ -853,8 +860,7 @@ function Persona({ apri }: { apri: Vai['apri'] }) {
             id="p-sesso"
             value={p.sesso ?? ''}
             onChange={e =>
-              void a.metti('profilo', 'io', {
-                ...p,
+              metti({
                 sesso: (e.target.value || undefined) as Profilo['sesso'],
                 ...(e.target.value === 'm' ? { gravidanza: undefined } : {}),
               })

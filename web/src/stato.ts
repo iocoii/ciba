@@ -521,19 +521,16 @@ export class App {
     const c = this.a.prendi('pasto', id);
     if (c) return this.metti('pasto', id, { ...c.d, ...cambia });
   }
-  di(testo: string, azione?: Avviso['azione'], tono?: 'errore') {
+  di(testo: string, azione?: Avviso['azione'], tono?: 'errore', dura = azione ? 5500 : 3200) {
     const id = Date.now();
     this.avviso = { id, testo, azione, tono };
     this.cambia();
-    setTimeout(
-      () => {
-        if (this.avviso?.id === id) {
-          this.avviso = null;
-          this.cambia();
-        }
-      },
-      azione ? 5500 : 3200,
-    );
+    setTimeout(() => {
+      if (this.avviso?.id === id) {
+        this.avviso = null;
+        this.cambia();
+      }
+    }, dura);
   }
   async preferenze(p: Partial<Preferenze>) {
     this.pref = { ...this.pref, ...p };
@@ -558,8 +555,9 @@ export class App {
     const chat = !this.puoChiedere()
       ? this.inChat()
       : (dove ?? (this.viaChat(domanda ? 'domande' : 'pasti') ? 'chat' : 'app')) === 'chat';
+    const id = nuovoId();
     this.invii.push({
-      id: nuovoId(),
+      id,
       testo: testo.trim(),
       foto: foto.map(f => f.id),
       oraFoto: foto.map(f => f.ora),
@@ -570,7 +568,7 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (chat) return this.inviaAllaChat();
+    if (chat) return this.inviaAllaChat(id);
     void this.smaltisci();
     if (telefono && !(await leggiCosa('avvisi-chiesti'))) {
       await salvaCosa('avvisi-chiesti', true);
@@ -590,8 +588,9 @@ export class App {
     if (!ids.length) return;
     this.avviso = null;
     vibra(10);
+    const id = nuovoId();
     this.invii.push({
-      id: nuovoId(),
+      id,
       testo: testo.trim(),
       foto: ids,
       oraFoto: [],
@@ -601,13 +600,14 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.viaChat('scontrini')) return this.inviaAllaChat();
+    if (this.viaChat('scontrini')) return this.inviaAllaChat(id);
     void this.smaltisci();
   }
   /** Chiede al cervello di leggere i giorni che si stanno guardando, non gli ultimi e basta. */
   async leggiPeriodo(da: string, a: string, titolo: string) {
+    const id = nuovoId();
     this.invii.push({
-      id: nuovoId(),
+      id,
       testo: LETTURA_PERIODO,
       titolo,
       periodo: { da, a },
@@ -618,7 +618,7 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.viaChat('domande')) return this.inviaAllaChat();
+    if (this.viaChat('domande')) return this.inviaAllaChat(id);
     void this.smaltisci();
   }
   // ---- segnali ----
@@ -678,8 +678,9 @@ export class App {
   }
   async interpreta(s: Segnale) {
     if (this.invii.some(i => i.segnale === s.id)) return;
+    const id = nuovoId();
     this.invii.push({
-      id: nuovoId(),
+      id,
       testo: domandaSegnale(s),
       titolo: s.titolo,
       segnale: s.id,
@@ -691,7 +692,7 @@ export class App {
       stato: 'coda',
     });
     await this.salvaInvii();
-    if (this.viaChat('domande')) return this.inviaAllaChat();
+    if (this.viaChat('domande')) return this.inviaAllaChat(id);
     void this.smaltisci();
   }
   /** Solo se lo si è acceso, e di rado: una domanda ogni tre giorni, sul segnale incerto più importante che non è ancora stato letto. */
@@ -869,9 +870,9 @@ export class App {
     await this.salvaInvii();
   }
   /** In modalità chat ogni messaggio parte subito verso la chat, e qui resta la scheda per incollare la risposta. */
-  private async inviaAllaChat() {
-    const i = this.invii.at(-1);
-    if (i?.stato !== 'coda') return;
+  private async inviaAllaChat(id: string) {
+    const i = this.invii.find(x => x.id === id);
+    if (!i) return;
     i.chat = true;
     try {
       await this.portaAltrove(i.id);
@@ -887,6 +888,8 @@ export class App {
   async riprova(id: string) {
     const i = this.invii.find(x => x.id === id);
     if (i) {
+      // Si riprova da dove si era fermato: se doveva andare alla chat, ci va.
+      if (!this.puoChiedere() || (i.chat && i.stato === 'fermo')) return this.inviaAllaChat(id);
       i.stato = 'coda';
       i.riprova = undefined;
       // «Fallo capire a Ciba» è una scelta: da qui in poi risponde il provider.
@@ -1883,6 +1886,19 @@ export class App {
       }
     return null;
   };
+  /** Un link si può aprire da qualunque pagina: prima di dare il diario a un computer si dice a quale, e si aspetta un sì. */
+  chiediCollega(testo: string) {
+    const q = new URLSearchParams(testo.slice(testo.search(/[?#]/) + 1));
+    const dove = (q.get('u') ?? '').split(',')[0].replace(/^https?:\/\//, '');
+    const nome = (q.get('n') ?? 'computer').slice(0, 40);
+    if (!q.get('k') || !dove) return this.di('Questo codice non è di Ciba', undefined, 'errore');
+    this.di(
+      `Vuoi collegare ${nome} (${dove})? Riceverà tutto il tuo diario. Fallo solo se è un tuo computer.`,
+      { nome: 'Collega', fai: () => void this.collega(testo) },
+      undefined,
+      30_000,
+    );
+  }
   async collega(testo: string) {
     const q = new URLSearchParams(testo.slice(testo.search(/[?#]/) + 1));
     const chiave = q.get('k'),
