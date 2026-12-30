@@ -7,6 +7,8 @@ import { kcal, maiusc, n0, n1 } from './pezzi.tsx';
 import { vibra } from './guscio.ts';
 import type { Vai } from './main.tsx';
 
+/** Le iniziali dei giorni nella lingua di chi legge, dal lunedì. */
+const INIZIALE = new Intl.DateTimeFormat('it-IT', { weekday: 'narrow' });
 export function Diario({
   giorno,
   vaiGiorno,
@@ -83,7 +85,7 @@ export function Diario({
         <div className="segmenti" role="tablist">
           {(['giorni', 'alimenti'] as const).map(s => (
             <button key={s} role="tab" aria-selected={scheda === s} onClick={() => setScheda(s)}>
-              {maiusc(s)}
+              {s === 'giorni' ? 'Giorni' : 'Alimenti'}
             </button>
           ))}
         </div>
@@ -154,9 +156,9 @@ export function Diario({
             </button>
           </div>
           <div className="calendario" key={mese}>
-            {['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x, i) => (
+            {Array.from({ length: 7 }, (_, i) => (
               <span key={i} className="sett">
-                {x}
+                {INIZIALE.format(new Date(2026, 0, 5 + i))}
               </span>
             ))}
             {Array.from({ length: primo }, (_, i) => (

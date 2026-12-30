@@ -130,6 +130,13 @@ function Segnali() {
   const a = useApp();
   return (
     <Gruppo t="Consigli">
+      <Interruttore
+        id="ci-sta"
+        t="Che cosa ci sta a pranzo e a cena"
+        s="Quando un pasto manca ancora, dice quanto resta per il tuo obiettivo e quali dei tuoi piatti ci stanno."
+        si={a.conCiSta()}
+        metti={ciSta => void a.preferenze({ ciSta })}
+      />
       <label className="interruttore">
         <span>
           <b>Una cosa alla volta in Oggi</b>
@@ -142,7 +149,7 @@ function Segnali() {
           type="checkbox"
           role="switch"
           checked={a.pref.segnali !== false}
-          onChange={e => void a.preferenze({ segnali: e.target.checked })}
+          onChange={e => void a.preferenze({ segnali: e.target.checked, ciSta: a.conCiSta() })}
         />
       </label>
       {a.conModello() && (
@@ -239,7 +246,7 @@ export function Impostazioni({ apri }: { apri: Vai['apri'] }) {
           ],
         ] as [Blocco, string][])
       : []),
-    ['consigli', a.pref.segnali === false ? 'Consigli spenti' : 'Una cosa alla volta'],
+    ['consigli', a.pref.segnali === false && !a.conCiSta() ? 'Consigli spenti' : 'Una cosa alla volta'],
     ...(soloWeb
       ? []
       : ([

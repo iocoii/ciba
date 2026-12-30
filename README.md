@@ -25,7 +25,7 @@ That's it. No subscription, no paid version, no ads, no Ciba account. If you hav
 
 Nobody can know the exact calories of a plate of pasta from a sentence. Ciba shows the estimate with the least and the most it could be, and you can drag it if you know better.
 
-![Today, a meal with its margin of error, the shopping list and trends](docs/schermate.png)
+![Today, a meal with its margin of error, trends and the diary](docs/schermate.png)
 
 ## Get it
 

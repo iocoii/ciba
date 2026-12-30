@@ -14,7 +14,7 @@ import { NUTRIENTI, type Nutriente } from './tipi.ts';
 // ---- che cosa mangi ----
 /** Parole che da sole non dicono che cibo è: «petto» può essere di pollo o di tacchino. */
 const GENERICHE =
-  /^(petto|cosc[ea]|fesa|filetto|fettin[ea]|carne|pat[eé]|semi|burro|fiocchi|crema|formaggio|succo|olio|frutti|frutta|insalata|zuppa|piatto|barretta|bastoncini|crocchette|carne|farina|bistecca|braciol[ae])$/i;
+  /^(petto|cosc[ea]|fesa|filetto|fettin[ea]|carne|pat[eé]|semi|burro|fiocchi|crema|formaggio|succo|olio|frutti|frutta|insalata|zuppa|piatto|barretta|bastoncini|crocchette|carne|farina|bistecca|braciol[ae]|whole|wholemeal|wholegrain|wholewheat|canned|tinned|dried|frozen|fresh|smoked|ground|minced|greek|plain|white|brown|red|green|black|sweet|olive|peanut|chicken|turkey|beef|pork|fruit|pechuga|filete|crema|queso|aceite|semillas|blanc|filet|fromage|huile|graines|griechischer)$/i;
 export const nomeCorto = (n: string) =>
   n
     .split(',')[0]

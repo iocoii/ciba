@@ -58,11 +58,26 @@ try {
     await p.locator('[data-id*="-cena"]').first().click();
     await scatta();
     await p.keyboard.press('Escape');
-    for (const v of [2, 3]) {
-      await p.clock.runFor(800);
-      await p.locator('nav button').nth(v).click();
-      await scatta();
-    }
+    await p.clock.runFor(800);
+    await p.locator('nav button').nth(3).click();
+    await scatta();
+    // Il diario si fotografa dopo pranzo: così il giorno di oggi è pieno a metà e si capisce che cosa vuol dire il colore.
+    g.setHours(14, 5, 0, 0);
+    const d = await b.newPage({
+      viewport: { width: 390, height: 800 },
+      deviceScaleFactor: 2,
+      locale: 'en-GB',
+      colorScheme: 'light',
+    });
+    await d.clock.install({ time: g });
+    await d.goto(`${casa}#esempio`);
+    await d.locator('.fascia-esempio').waitFor();
+    await d.addStyleTag({ content: '.fascia-esempio{display:none!important}' });
+    await d.clock.runFor(800);
+    await d.locator('nav button').nth(1).click();
+    await d.clock.runFor(1500);
+    await d.waitForTimeout(400);
+    foto.push((await d.screenshot()).toString('base64'));
     const img = (i: number) => `<img src="data:image/png;base64,${foto[i]}">`;
     const font = readFileSync(
       join(QUI, 'node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2'),

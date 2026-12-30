@@ -64,7 +64,7 @@ export function UnSegnale({ apri }: { apri: Vai['apri'] }) {
   const l = useSegnali();
   // Un dubbio che nessuno può sciogliere non si mostra in prima pagina.
   // Se c'è già «che cosa ci sta a cena», le proteine della sera direbbero la stessa cosa.
-  const doppio = !!ciSta(a.a);
+  const doppio = a.conCiSta() && !!ciSta(a.a);
   const s = daMostrare(
     a.a,
     l.filter(x => (x.certo || a.conModello()) && !(doppio && x.id === 'sera-proteine')),

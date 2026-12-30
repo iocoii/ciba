@@ -10,6 +10,12 @@ export interface CiSta {
   proteine: number;
   tuoi: { r: Riga<'pasto'>; kcal: number; proteine: number }[];
 }
+/**
+ * Di quanto un piatto può stare sotto o sopra lo spazio rimasto. Dipende da che cosa vuole: a chi dimagrisce non si
+ * propone un piatto che lo fa sforare, a chi vuole crescere non se ne propone uno scarso.
+ */
+export const tolleranza = (ritmo = 0): [number, number] =>
+  ritmo < 0 ? [0.3, 0.05] : ritmo > 0 ? [0.1, 0.3] : [0.2, 0.2];
 const media = (l: number[]) => l.reduce((s, x) => s + x, 0) / l.length;
 /**
  * All'ora di pranzo o di cena, se quel pasto non c'è ancora: quanto resta, e quali dei suoi piatti ci stanno.
@@ -45,6 +51,7 @@ export function ciSta(a: Archivio, adesso = new Date()): CiSta | null {
   if (kcal < Math.max(350, suoi.length >= 4 ? media(suoi) * 0.7 : 0)) return null;
   const recenti = new Set([...fatti, ...a.pastiDel(spostaGiorno(oggi, -1))].map(x => x.d.titolo.toLowerCase()));
   const visti = new Set<string>();
+  const [sotto, sopra] = tolleranza(p.ritmo_kg);
   const tuoi = storia
     .filter(x => ['pranzo', 'cena'].includes(x.d.momento))
     .sort((x, y) => y.d.giorno.localeCompare(x.d.giorno))
@@ -55,7 +62,7 @@ export function ciSta(a: Archivio, adesso = new Date()): CiSta | null {
       return !x.d.voci.some(z => allergieIn(p, z.nome, a.prendi('alimento', z.alimento)?.d.allergeni).length);
     })
     .map(r => ({ r, kcal: kc(r).energia_kcal ?? 0, proteine: kc(r).proteine_g ?? 0 }))
-    .filter(x => Math.abs(x.kcal - kcal) <= kcal * 0.25)
+    .filter(x => x.kcal >= kcal * (1 - sotto) && x.kcal <= kcal * (1 + sopra))
     .map(x => ({
       ...x,
       male: Math.abs(x.kcal - kcal) / kcal + (proteine > 10 ? Math.max(0, proteine - x.proteine) / proteine : 0) * 0.7,

@@ -119,6 +119,7 @@ export interface Preferenze {
   /** i promemoria dei pasti. Assente: non gliel'ho ancora chiesto. Vuoto: ha detto di no */ promemoria?: Promemoria[];
   /** l'ultima volta che ha scaricato una copia */ copiaFatta?: string;
   /** false: niente segnali in Oggi */ segnali?: boolean;
+  /** false: a pranzo e a cena non si dice che cosa ci sta. Assente segue i segnali */ ciSta?: boolean;
   /** usa anche ChatGPT o un'altra chat, con copia e incolla. Se non c'è un provider API, i messaggi vanno lì */ chat?: boolean;
   /** la pagina Spesa. Assente: chi usava già Ciba la tiene */ spesa?: boolean;
   /** acqua e caffè in Oggi e in Andamento. Assenti: chi usava già Ciba li tiene */ segnaAcqua?: boolean;
@@ -631,6 +632,9 @@ export class App {
   /** Se mostrare quello che ha bisogno di un modello. Finché il computer non ha risposto si suppone di sì, così niente lampeggia. */
   conModello() {
     return this.puoChiedere() || (!diretto && !this.pc);
+  }
+  conCiSta() {
+    return this.pref.ciSta ?? this.pref.segnali !== false;
   }
   conSpesa() {
     return this.pref.spesa !== false;

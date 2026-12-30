@@ -1459,7 +1459,7 @@ const partenza = (p: Parameters<typeof piano>[0], kg: number, o: Date) => {
   return x && { energia_kcal: x.energia, proteine_g: x.proteine };
 };
 const { doppioni, unisci } = await import('../nucleo/doppioni.ts');
-const { ciSta, ritocchi } = await import('../nucleo/abitudini.ts');
+const { ciSta, ritocchi, tolleranza } = await import('../nucleo/abitudini.ts');
 const { giornoIn, leggiCsv, nomeDispositivo, nomeFonte } = await import('../nucleo/dispositivi.ts');
 const { daMostrare, domandaSegnale, segnali } = await import('../nucleo/segnali.ts');
 const { etichettaDa } = await import('../nucleo/etichetta.ts');
@@ -2896,4 +2896,53 @@ test('le allergie scritte a mano avvisano e arrivano al modello', async () => {
   const a = new Archivio();
   a.accogli({ t: 'profilo', id: 'io', agg: 1, d: p });
   assert.match(promptSpesa(a, { giorni: 3 }, 'chat', ora), /Allergie: latte, Fragole, Sedano rapa, kiwi/);
+});
+
+test('che cosa ci sta segue l’obiettivo: chi dimagrisce non sfora, chi cresce non resta scarso', async () => {
+  const { famiglia } = await import('../nucleo/spesa.ts');
+  const sera = new Date(2026, 11, 23, 19, 30);
+  const con = (ritmo_kg: number, energia_kcal: number) => {
+    const a = new Archivio();
+    a.accogli({
+      t: 'profilo',
+      id: 'io',
+      agg: 1,
+      d: { energia_kcal, proteine_g: 100, ritmo_kg, obiettivo_fisso: true, livello: 'manuale' },
+    });
+    const pasto = (giorno: string, ora: string, momento: 'pranzo' | 'cena', titolo: string, kcal: number) =>
+      a.accogli({
+        t: 'pasto',
+        id: `${giorno}-${momento}`,
+        agg: 1,
+        d: {
+          giorno,
+          ora,
+          momento,
+          titolo,
+          creato: 1,
+          fonte: { tipo: 'mano' },
+          voci: [
+            {
+              nome: titolo,
+              alimento: titolo,
+              grammi: 100,
+              come: 'detta',
+              per100: { energia_kcal: kcal, proteine_g: 30 },
+            },
+          ],
+        },
+      });
+    [600, 700, 800, 900, 1000].forEach((k, i) => pasto(`2026-12-1${i}`, '20:00', 'cena', `Piatto ${k}`, k));
+    pasto('2026-12-23', '13:30', 'pranzo', 'Pranzo di oggi', energia_kcal - 800);
+    const c = ciSta(a, sera)!;
+    assert.equal(c.kcal, 800);
+    return c.tuoi.map(x => x.kcal);
+  };
+  assert.ok(con(-0.5, 1800).length && con(-0.5, 1800).every(k => k <= 840));
+  assert.ok(con(0.25, 2800).length && con(0.25, 2800).every(k => k >= 720));
+  assert.ok(con(0, 2200).every(k => k >= 640 && k <= 960));
+  assert.deepEqual(tolleranza(), [0.2, 0.2]);
+  // In inglese l'aggettivo viene prima: pane e pasta integrali non sono la stessa cosa.
+  assert.notEqual(famiglia('Wholemeal bread'), famiglia('Wholemeal pasta'));
+  assert.equal(famiglia('Pane integrale'), 'pane');
 });

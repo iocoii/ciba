@@ -10,7 +10,7 @@ import { vibra } from './guscio.ts';
 export function CiStaInOggi() {
   const a = useApp();
   const oggi = giornoDi(new Date());
-  if (a.pref.segnali === false) return null;
+  if (!a.conCiSta()) return null;
   const x = ciSta(a.a);
   if (!x || a.pref.ciStaVia === `${oggi} ${x.momento}` || a.invii.some(i => i.stato !== 'fermo')) return null;
   return (

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0
+
+- “What fits at lunch and dinner” now follows your goal: if you are losing weight it never suggests a dish that takes you over, if you are gaining it skips the ones that are too small. You can turn it off in Settings, Suggestions and features.
+- In English, wholemeal bread and wholemeal pasta are no longer counted as the same food.
+- The Diary is fully translated.
+
 ## 2.7.0
 
 First public release.

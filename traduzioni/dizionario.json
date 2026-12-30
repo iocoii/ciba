@@ -14880,5 +14880,26 @@
 "es": "Atención: después del {0} ({1}) no he registrado más comidas, así que hablan de entonces y no de ahora.",
 "de": "Achtung: Nach dem {0} ({1}) habe ich keine weiteren Mahlzeiten erfasst, sie sprechen also von damals und nicht von jetzt.",
 "fr": "Attention : après le {0} ({1}) je n’ai enregistré aucun autre repas, ils parlent donc de l’époque et pas de maintenant."
+},
+"Che cosa ci sta a pranzo e a cena": {
+"it": "Che cosa ci sta a pranzo e a cena",
+"en": "What fits at lunch and dinner",
+"es": "Qué cabe en la comida y la cena",
+"de": "Was mittags und abends noch passt",
+"fr": "Ce qui rentre au déjeuner et au dîner"
+},
+"Quando un pasto manca ancora, dice quanto resta per il tuo obiettivo e quali dei tuoi piatti ci stanno.": {
+"it": "Quando un pasto manca ancora, dice quanto resta per il tuo obiettivo e quali dei tuoi piatti ci stanno.",
+"en": "When a meal is still missing, it says how much is left for your target and which of your own dishes fit.",
+"es": "Cuando falta una comida, dice cuánto queda para tu objetivo y cuáles de tus platos caben.",
+"de": "Wenn eine Mahlzeit noch fehlt, siehst du, wie viel bis zu deinem Ziel übrig ist und welche deiner Gerichte passen.",
+"fr": "Quand un repas manque encore, indique ce qu’il reste pour ton objectif et lesquels de tes plats rentrent."
+},
+"Alimenti": {
+"it": "Alimenti",
+"en": "Foods",
+"es": "Alimentos",
+"de": "Lebensmittel",
+"fr": "Aliments"
 }
 }
