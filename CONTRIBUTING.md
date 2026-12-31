@@ -30,9 +30,9 @@ npm run lingue
 - `server/`: the optional computer that keeps a copy and syncs.
 - `traduzioni/`: the translations.
 
-## How the code thinks
+## A few rules
 
 - **Texts are written in Italian in the code** and translated at build time from `traduzioni/dizionario.json`. A new text needs an entry there: `npm run lingue` tells you which ones are missing. Better translations are very welcome, no code needed.
 - **Numbers that come from a formula live in `nucleo/`,** with the threshold and the source written next to them, and a test.
-- **The model estimates, the app does not invent.** Amounts and margins come from the model or the person. If something is unknown, show that it is unknown.
+- **Amounts and margins come from the model or the person,** never from a default in the code.
 - **Never nudge people to eat less** than is safe, and never judge a day.

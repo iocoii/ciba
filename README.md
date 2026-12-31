@@ -21,9 +21,9 @@ ChatGPT, Gemini, Claude, Grok, Meta AI: use the one you already have.</p>
 
 That's it. No subscription, no paid version, no ads, no Ciba account. If you have an API key you can add it, and skip the copy and paste.
 
-## It tells you how wrong it could be
+## A range, not just a number
 
-Nobody can know the exact calories of a plate of pasta from a sentence. Ciba shows the estimate with the least and the most it could be, and you can drag it if you know better.
+The same plate of pasta can be small or huge. Ciba shows the estimate with its minimum and maximum, and you can drag it to fix it.
 
 ![Today, a meal with its margin of error, trends and the diary](docs/schermate.png)
 
