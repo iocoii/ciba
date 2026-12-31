@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognizerIntent
@@ -104,6 +105,7 @@ class MainActivity : Activity() {
             scelta?.onReceiveValue(null); scelta = k; val immagini = p.acceptTypes.any { it.startsWith("image/") }; if (p.isCaptureEnabled) { scatta(FOTO); return true }
             return runCatching {
                 if (immagini && Build.VERSION.SDK_INT >= 33) startActivityForResult(Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*").putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, minOf(30, MediaStore.getPickImagesMaxLimit())), FILE)
+                else if (p.acceptTypes.contains("application/json")) startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(DocumentsContract.EXTRA_INITIAL_URI, COPIE), FILE)
                 else startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(if (immagini) "image/*" else "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, immagini), FILE); true
             }.getOrElse { scelta = null; false }
         }
@@ -179,5 +181,8 @@ class MainActivity : Activity() {
         }
         override fun salute(id: String, o: JSONObject): JSONObject? { if (Build.VERSION.SDK_INT < 34 || o.getString("azione") != "chiedi") return super.salute(id, o); chiedi(Salute.TUTTI.toTypedArray()) { rispondi(id, true, Salute.stato(this@MainActivity).toString()) }; return null }
     }
-    companion object { @Volatile var viva: MainActivity? = null; private set; private const val FOTO = 1; private const val FILE = 2; private const val VOCE = 3; private const val DIRETTA = 4 }
+    companion object { @Volatile var viva: MainActivity? = null; private set; private const val FOTO = 1; private const val FILE = 2; private const val VOCE = 3; private const val DIRETTA = 4
+        /** Dove Ciba mette le copie: chi sceglie un file parte da lì. */
+        private val COPIE = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents/Ciba")
+    }
 }

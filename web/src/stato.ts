@@ -2006,7 +2006,8 @@ export class App {
         righe.push({
           t: 'pasto',
           id: p.eventoId,
-          agg: Date.now(),
+          // L'istante di allora: se nel frattempo è stato tolto o corretto su un altro dispositivo, vince quello.
+          agg: Date.parse(p.creato) || 0,
           d: {
             giorno: p.data,
             ora: H[m],

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.3
+
+- Android: the diary can no longer vanish on its own. It used to live only in the storage of Android's built-in browser, which can be wiped without asking. It now lives in the app's own database, and the two copies repair each other every time the app opens. Your diary moves over when you update.
+- The daily copy in Documents/Ciba is never replaced by a diary that has lost entries: the fuller copy stays, and the new one is saved next to it.
+- Reinstalled the app? On the first screen tap “I’ve used Ciba before”, then “Restore my diary”: it opens the folder with your daily copies.
+
 ## 2.8.2
 
 - Security: when a link asks to connect Ciba to a computer, it now shows every address the diary could go to, in full. The question also stays there if you change screen.

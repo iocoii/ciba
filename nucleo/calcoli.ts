@@ -70,6 +70,28 @@ export function nonTorna(v: Valori): boolean {
   return scarto > 45 && scarto / Math.max(attesa, v.energia_kcal) > 0.3;
 }
 
+/** Vince la più recente; a parità di istante decide il contenuto. */
+const piuNuova = (r: Riga, ora: Riga) =>
+  r.agg > ora.agg || (r.agg === ora.agg && JSON.stringify(r) > JSON.stringify(ora));
+/** Due copie dello stesso diario: insieme fanno quella intera. Dice anche che cosa manca all'una e all'altra. */
+export function unisciCopie(a: Riga[], b: Riga[]) {
+  const di = (l: Riga[]) => new Map(l.map(r => [`${r.t}/${r.id}`, r]));
+  const x = di(a),
+    y = di(b);
+  const intera: Riga[] = [],
+    mancaAdA: Riga[] = [],
+    mancaAB: Riga[] = [];
+  for (const k of new Set([...x.keys(), ...y.keys()])) {
+    const p = x.get(k),
+      q = y.get(k);
+    const r = p && q ? (piuNuova(q, p) ? q : p) : (p ?? q)!;
+    intera.push(r);
+    if (!p || piuNuova(r, p)) mancaAdA.push(r);
+    if (!q || piuNuova(r, q)) mancaAB.push(r);
+  }
+  return { intera, mancaAdA, mancaAB };
+}
+
 /** Un archivio in memoria, uguale su telefono e server. */
 export class Archivio {
   righe = new Map<string, Riga>();
@@ -91,7 +113,7 @@ export class Archivio {
     if (r.t === 'alimento' && r.d.it) impara(r.d.nome, r.d.it);
     const k = Archivio.chiave(r.t, r.id);
     const ora = this.righe.get(k);
-    if (ora && (ora.agg > r.agg || (ora.agg === r.agg && JSON.stringify(ora) >= JSON.stringify(r)))) return false;
+    if (ora && !piuNuova(r, ora)) return false;
     this.righe.set(k, r);
     if (r.t === 'pasto') this.perGiorno = null;
     return true;

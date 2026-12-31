@@ -14831,5 +14831,47 @@
 "es": "¿Conectar {0} ({1})? Recibirá todo tu diario. Hazlo solo si es un ordenador tuyo.",
 "de": "{0} ({1}) verbinden? Er erhält dein ganzes Tagebuch. Nur, wenn es dein eigener Computer ist.",
 "fr": "Connecter {0} ({1}) ? Il recevra tout ton journal. Ne le fais que si c’est ton ordinateur."
+},
+"Ho già usato Ciba": {
+"it": "Ho già usato Ciba",
+"en": "I’ve used Ciba before",
+"es": "Ya he usado Ciba",
+"de": "Ich habe Ciba schon benutzt",
+"fr": "J’ai déjà utilisé Ciba"
+},
+"Riprendi il mio diario": {
+"it": "Riprendi il mio diario",
+"en": "Restore my diary",
+"es": "Recuperar mi diario",
+"de": "Mein Tagebuch wiederherstellen",
+"fr": "Récupérer mon journal"
+},
+"Si apre la cartella con le copie che Ciba salva ogni giorno: tocca «ciba-ultima».": {
+"it": "Si apre la cartella con le copie che Ciba salva ogni giorno: tocca «ciba-ultima».",
+"en": "This opens the folder where Ciba saves a copy every day: tap “ciba-ultima”.",
+"es": "Se abre la carpeta donde Ciba guarda una copia cada día: toca «ciba-ultima».",
+"de": "Es öffnet sich der Ordner, in dem Ciba jeden Tag eine Kopie speichert: Tippe auf „ciba-ultima“.",
+"fr": "Le dossier où Ciba enregistre une copie chaque jour s’ouvre : touche « ciba-ultima »."
+},
+"Scegli la copia che avevi scaricato.": {
+"it": "Scegli la copia che avevi scaricato.",
+"en": "Choose the copy you downloaded.",
+"es": "Elige la copia que descargaste.",
+"de": "Wähle die Kopie, die du heruntergeladen hast.",
+"fr": "Choisis la copie que tu avais téléchargée."
+},
+"O incolla il link del tuo computer": {
+"it": "O incolla il link del tuo computer",
+"en": "Or paste the link from your computer",
+"es": "O pega el enlace de tu ordenador",
+"de": "Oder füge den Link deines Computers ein",
+"fr": "Ou colle le lien de ton ordinateur"
+},
+"Il tuo diario è tornato": {
+"it": "Il tuo diario è tornato",
+"en": "Your diary is back",
+"es": "Tu diario ha vuelto",
+"de": "Dein Tagebuch ist wieder da",
+"fr": "Ton journal est de retour"
 }
 }

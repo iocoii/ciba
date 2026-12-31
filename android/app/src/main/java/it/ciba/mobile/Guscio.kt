@@ -52,7 +52,7 @@ open class Guscio(protected val c: Context) {
 
     fun rispondi(id: String, ok: Boolean, v: String) = sulPrincipale { js("window.__nativo(${JSONObject.quote(id)},$ok,${JSONObject.quote(v)})") }
     private inner class Ponte {
-        @JavascriptInterface fun chiama(id: String, nome: String, dati: String) { if (!lavori.isShutdown) lavori.execute { runCatching { esegui(id, nome, JSONObject(dati)) }.onSuccess { if (it != null) rispondi(id, true, it.toString()) }.onFailure { rispondi(id, false, it.message ?: it.javaClass.simpleName) } } }
+        @JavascriptInterface fun chiama(id: String, nome: String, dati: String) { if (!lavori.isShutdown) (if (nome.startsWith("dati.")) Dati.coda else lavori).execute { runCatching { esegui(id, nome, JSONObject(dati)) }.onSuccess { if (it != null) rispondi(id, true, it.toString()) }.onFailure { rispondi(id, false, it.message ?: it.javaClass.simpleName) } } }
     }
 
     /** null: la risposta arriva dopo, da un'altra parte. */
@@ -75,6 +75,12 @@ open class Guscio(protected val c: Context) {
             "togliAvvisi" -> Avvisi.togli(c)
             "sfondoFatto" -> sulPrincipale { Sfondo.ora?.fatto(o.optInt("restano")) }
             "salute" -> return salute(id, o)
+            "dati.leggi" -> return Dati.di(c).leggi()
+            "dati.righe" -> Dati.di(c).salva("riga", o.getJSONArray("coppie"))
+            "dati.cose" -> Dati.di(c).salva("cosa", o.getJSONArray("coppie"))
+            "dati.foto" -> return fatto.put("b64", Dati.di(c).leggiFoto(o.getString("id")) ?: JSONObject.NULL)
+            "dati.salvaFoto" -> Dati.di(c).salvaFoto(o.getString("id"), o.getString("b64"))
+            "dati.togliFoto" -> Dati.di(c).togliFoto(o.getString("id"))
             "copiaDati" -> copia(o.getString("nome"), o.getString("testo").toByteArray())
             "salva" -> {
                 val nomeFile = o.getString("nome").replace(Regex("[^\\w.-]"), "_"); val dati = o.getString("testo").toByteArray()
@@ -91,18 +97,34 @@ open class Guscio(protected val c: Context) {
         return when (o.getString("azione")) { "stato" -> Salute.stato(c); "leggi" -> Salute(c).leggi(o.optInt("giorni", 8)); else -> error(Testi.t(c, "Serve l’app aperta")) }
     }
 
-    /** Documenti/Ciba: si vede dal gestore dei file e resta anche se l'app si toglie. */
+    /**
+     * Documenti/Ciba: si vede dal gestore dei file e resta anche se l'app si toglie.
+     * Le righe tolte dal diario restano come segno, quindi un diario può solo crescere. Se quello nuovo ne ha meno, qualcosa è andato perso:
+     * la copia che c'è non si tocca e la nuova va accanto, con un numero (ciba-ultima-2.json).
+     */
     private fun copia(nome: String, dati: ByteArray) {
-        if (Build.VERSION.SDK_INT < 29) { File(c.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), nome).writeBytes(dati); return }
-        val tutti = MediaStore.Files.getContentUri("external"); val dove = "${Environment.DIRECTORY_DOCUMENTS}/Ciba/"
-        // Si ricorda quale file è il suo: se nella cartella ce n'è già uno con quel nome, di un'altra app o di un'installazione di prima, Android ne crea uno accanto,
-        // e cercarlo per nome vorrebbe dire crearne uno nuovo ogni giorno.
-        val mie = c.getSharedPreferences("copie", Context.MODE_PRIVATE)
-        mie.getString(nome, null)?.let { runCatching { c.contentResolver.openOutputStream(Uri.parse(it), "wt")!!.use { f -> f.write(dati) } }.onSuccess { return } }
-        val gia = c.contentResolver.query(tutti, arrayOf(MediaStore.MediaColumns._ID), "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?", arrayOf(nome, dove), null)?.use { if (it.moveToFirst()) ContentUris.withAppendedId(tutti, it.getLong(0)) else null }
-        val u = gia ?: c.contentResolver.insert(tutti, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, "application/json"); put(MediaStore.MediaColumns.RELATIVE_PATH, dove) }) ?: error(Testi.t(c, "Non riesco a salvare la copia"))
+        val quante = quanteRighe(dati); val base = nome.removeSuffix(".json")
+        for (n in 1..9) { val qui = if (n == 1) nome else "$base-$n.json"; if (quanteRighe(copiaLeggi(qui)) > quante) continue; copiaScrivi(qui, dati); return }
+        error(Testi.t(c, "Non riesco a salvare la copia"))
+    }
+    private fun quanteRighe(b: ByteArray?) = if (b == null) 0 else runCatching { JSONObject(String(b)).getJSONArray("righe").length() }.getOrDefault(0)
+    private val tutti = MediaStore.Files.getContentUri("external"); private val dove = "${Environment.DIRECTORY_DOCUMENTS}/Ciba/"
+    private fun vecchiaCartella() = c.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
+    // Si ricorda quale file è il suo: se nella cartella ce n'è già uno con quel nome, di un'altra app o di un'installazione di prima, Android ne crea uno accanto,
+    // e cercarlo per nome vorrebbe dire crearne uno nuovo ogni giorno.
+    private fun mie() = c.getSharedPreferences("copie", Context.MODE_PRIVATE)
+    private fun copiaUri(nome: String): Uri? {
+        mie().getString(nome, null)?.let { Uri.parse(it) }?.let { u -> if (runCatching { c.contentResolver.openInputStream(u)!!.close() }.isSuccess) return u }
+        return c.contentResolver.query(tutti, arrayOf(MediaStore.MediaColumns._ID), "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?", arrayOf(nome, dove), null)?.use { if (it.moveToFirst()) ContentUris.withAppendedId(tutti, it.getLong(0)) else null }
+    }
+    private fun copiaLeggi(nome: String): ByteArray? = runCatching {
+        if (Build.VERSION.SDK_INT < 29) File(vecchiaCartella(), nome).takeIf { it.isFile }?.readBytes() else copiaUri(nome)?.let { u -> c.contentResolver.openInputStream(u)?.use { it.readBytes() } }
+    }.getOrNull()
+    private fun copiaScrivi(nome: String, dati: ByteArray) {
+        if (Build.VERSION.SDK_INT < 29) { File(vecchiaCartella(), nome).writeBytes(dati); return }
+        val u = copiaUri(nome) ?: c.contentResolver.insert(tutti, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, "application/json"); put(MediaStore.MediaColumns.RELATIVE_PATH, dove) }) ?: error(Testi.t(c, "Non riesco a salvare la copia"))
         c.contentResolver.openOutputStream(u, "wt")!!.use { it.write(dati) }
-        mie.edit().putString(nome, u.toString()).apply()
+        mie().edit().putString(nome, u.toString()).apply()
     }
 
     private fun http(o: JSONObject): JSONObject {

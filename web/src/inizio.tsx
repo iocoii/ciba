@@ -1,6 +1,17 @@
 // La prima volta: pochi passi, quasi tutti saltabili. Serve a partire con un numero sensato e con qualcuno che capisca i pasti.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Coffee, Droplet, Eye, Laptop, ShoppingBasket, Watch } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Coffee,
+  Droplet,
+  Eye,
+  FolderOpen,
+  History,
+  ShoppingBasket,
+  Watch,
+} from 'lucide-react';
 import { ScegliAllergie } from './allergie.tsx';
 import { ATTIVITA, daRicontrollare, etaDi, senzaPiano } from '../../nucleo/persona.ts';
 import { piano, ritmoDa } from '../../nucleo/piano.ts';
@@ -10,7 +21,7 @@ import { ScegliLingua } from './lingue.tsx';
 import { haScelto, SceltaStima } from './scelta.tsx';
 import { accendi, accesi, ScegliPromemoria } from './promemoria.tsx';
 import { giornoDi } from '../../nucleo/calcoli.ts';
-import type { Profilo } from '../../nucleo/tipi.ts';
+import type { Profilo, Riga } from '../../nucleo/tipi.ts';
 import { app, useApp } from './stato.ts';
 import { nativo, telefono, vibra } from './guscio.ts';
 import { soloWeb, vaiA } from './vetrina.ts';
@@ -65,6 +76,7 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
     [alt, setAlt] = useState(''),
     [kg, setKg] = useState('');
   const [link, setLink] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
   const [salute, setSalute] = useState<boolean | null>(null);
   const [delicato, setDelicato] = useState<'no' | 'si' | 'boh' | undefined>(undefined);
   const [salta, setSalta] = useState(false);
@@ -100,6 +112,16 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
         .then(x => setSalute(x.c_e))
         .catch(() => setSalute(false));
   }, []);
+  const apriCopia = async (x: File) => {
+    try {
+      const d = JSON.parse(await x.text());
+      if (!d?.ciba_copia || !Array.isArray(d.righe)) throw 0;
+      await a.scrivi(d.righe as Riga[]);
+      a.di('Il tuo diario è tornato');
+    } catch {
+      a.di('Questo file non è leggibile', undefined, 'errore');
+    }
+  };
   // Collegando un altro dispositivo arrivano i suoi dati: non c'è più niente da chiedere.
   useEffect(() => {
     if (!serveInizio()) fatto();
@@ -520,29 +542,50 @@ export function Inizio({ apri, fatto }: { apri: Vai['apri']; fatto: () => void }
           </button>
         )}
         {passo === 0 &&
-          !soloWeb &&
           (link == null ? (
             <button className="link" onClick={() => setLink('')}>
-              <Laptop size={17} /> Uso già Ciba su un altro dispositivo
+              <History size={17} /> Ho già usato Ciba
             </button>
           ) : (
-            <form
-              className="correggi"
-              onSubmit={e => {
-                e.preventDefault();
-                void a.collega(link);
-              }}>
-              <input
-                id="in-link"
-                autoFocus
-                value={link}
-                onChange={e => setLink(e.target.value)}
-                placeholder="Incolla il link dell’altro dispositivo"
-              />
-              <button className="tondo invia" aria-label="Collega" disabled={!link.trim()}>
-                <Check size={20} />
+            <div className="perche-no">
+              <button className="secondario" onClick={() => file.current?.click()}>
+                <FolderOpen size={18} /> Riprendi il mio diario
               </button>
-            </form>
+              <p>
+                {telefono
+                  ? 'Si apre la cartella con le copie che Ciba salva ogni giorno: tocca «ciba-ultima».'
+                  : 'Scegli la copia che avevi scaricato.'}
+              </p>
+              <input
+                ref={file}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={e => {
+                  const x = e.target.files?.[0];
+                  e.target.value = '';
+                  if (x) void apriCopia(x);
+                }}
+              />
+              {!soloWeb && (
+                <form
+                  className="correggi"
+                  onSubmit={e => {
+                    e.preventDefault();
+                    void a.collega(link);
+                  }}>
+                  <input
+                    id="in-link"
+                    value={link}
+                    onChange={e => setLink(e.target.value)}
+                    placeholder="O incolla il link del tuo computer"
+                  />
+                  <button className="tondo invia" aria-label="Collega" disabled={!link.trim()}>
+                    <Check size={20} />
+                  </button>
+                </form>
+              )}
+            </div>
           ))}
         {scelta && !haScelto() && (
           <p className="nota-g">

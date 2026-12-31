@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { leggi, sembraJson, trovaJson } from '../nucleo/json.ts';
 import { annulla, applica } from '../nucleo/applica.ts';
 import type { Cervello } from '../nucleo/cervelli.ts';
-import { Archivio, nonTorna, somma, spostaGiorno } from '../nucleo/calcoli.ts';
+import { Archivio, nonTorna, somma, spostaGiorno, unisciCopie } from '../nucleo/calcoli.ts';
 import { bandDi, pocoPortata, quantoFa, righeBand, statoBand } from '../nucleo/band.ts';
 import { datiPerAnalisi } from '../nucleo/formato.ts';
 import type { Riga } from '../nucleo/tipi.ts';
@@ -772,6 +772,58 @@ test('una copia al giorno, riapribile', async () => {
     1,
   );
   dep.db.close();
+});
+
+test('una copia più piena non si sovrascrive con un diario che ha perso le righe', async () => {
+  const { copiaGiornaliera } = await import('../server/copie.ts');
+  const { Deposito } = await import('../server/deposito.ts');
+  const d = mkdtempSync(join(tmpdir(), 'ciba-copia-'));
+  mkdirSync(join(d, 'copie'));
+  const piena = JSON.stringify({
+    ciba_copia: 1,
+    righe: Array.from({ length: 40 }, (_, i) => ({ t: 'pasto', id: `${i}` })),
+  });
+  for (const f of ['ciba-ultima.json', 'ciba-2026-12.json']) writeFileSync(join(d, 'copie', f), piena);
+  const dep = new Deposito(d);
+  applica(
+    dep.archivio,
+    leggi({ pasti: [{ titolo: 'Mela', alimenti: [{ nome: 'mela', grammi: 1, energia_kcal: 1 }] }] }, ora),
+    { fonte: { tipo: 'json' } },
+  ).righe.forEach(r => dep.scrivi([r]));
+  assert.equal(copiaGiornaliera(dep, d, new Date(2026, 11, 31, 6, 28)), true);
+  for (const f of ['ciba-ultima.json', 'ciba-2026-12.json']) {
+    assert.equal(readFileSync(join(d, 'copie', f), 'utf8'), piena);
+    assert.ok(readFileSync(join(d, 'copie', f.replace('.json', '-2.json')), 'utf8').includes('Mela'));
+  }
+  dep.db.close();
+});
+
+test('due copie dello stesso diario si completano a vicenda, anche se una si è svuotata', () => {
+  const r = (id: string, agg: number, via?: boolean) =>
+    ({ t: 'nota', id, agg, d: { testo: id }, ...(via ? { via } : {}) }) as unknown as Riga;
+  const piena = [r('a', 1), r('b', 5, true), r('c', 3)];
+  const vuota = unisciCopie(piena, []);
+  assert.deepEqual(vuota.intera, piena);
+  assert.deepEqual([vuota.mancaAdA, vuota.mancaAB], [[], piena]);
+  // Una riga tolta resta tolta, una corretta altrove arriva.
+  const m = unisciCopie(piena, [r('b', 2), r('c', 9), r('d', 1)]);
+  assert.deepEqual(
+    m.intera.map(x => [x.id, x.agg, !!x.via]),
+    [
+      ['a', 1, false],
+      ['b', 5, true],
+      ['c', 9, false],
+      ['d', 1, false],
+    ],
+  );
+  assert.deepEqual(
+    [m.mancaAdA.map(x => x.id), m.mancaAB.map(x => x.id)],
+    [
+      ['c', 'd'],
+      ['a', 'b'],
+    ],
+  );
+  assert.deepEqual(unisciCopie(piena, structuredClone(piena)).mancaAB, []);
 });
 
 test('Health Connect: i giorni letti dal telefono diventano righe a parte e si uniscono a quelli della band', () => {
